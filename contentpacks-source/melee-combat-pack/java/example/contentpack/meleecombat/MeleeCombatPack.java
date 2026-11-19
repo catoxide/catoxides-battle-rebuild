@@ -153,7 +153,7 @@ public class MeleeCombatPack implements ContentPack {
     @Override
     public void registerClientRenderers(ClientRenderRegistrar registrar) {
         // 主 mod 在 Dist.CLIENT 的 EntityRenderersEvent.RegisterRenderers 中调用
-        registrar.register(CUSTOM_PROJECTILE, CustomProjectileRenderer::new);
+        registrar.registerEntity(CUSTOM_PROJECTILE, CustomProjectileRenderer::new);
     }
 
     // ===== payload handlers（自 core ModNetworkHandler 迁入，逻辑不变）=====

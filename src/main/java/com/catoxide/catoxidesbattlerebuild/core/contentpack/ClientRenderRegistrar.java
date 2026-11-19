@@ -1,7 +1,9 @@
 package com.catoxide.catoxidesbattlerebuild.core.contentpack;
 
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
@@ -23,5 +25,16 @@ public interface ClientRenderRegistrar {
      * @param provider   渲染器工厂（EntityRendererProvider，raw）
      */
     @SuppressWarnings("rawtypes")
-    void register(DeferredHolder entityType, EntityRendererProvider provider);
+    void registerEntity(DeferredHolder entityType, EntityRendererProvider provider);
+
+    /**
+     * 注册一个方块实体类型的渲染器。
+     * <p>使用 raw 类型避免通配符泛型方法引用的推断问题；
+     * 调用方（pack）传入自己持有的 DeferredHolder 与渲染器工厂。
+     *
+     * @param blockEntityType 方块实体类型 DeferredHolder（pack 在 register() 阶段持有）
+     * @param provider        渲染器工厂（BlockEntityRendererProvider，raw）
+     */
+    @SuppressWarnings("rawtypes")
+    void registerBlockEntity(DeferredHolder blockEntityType, BlockEntityRendererProvider provider);
 }

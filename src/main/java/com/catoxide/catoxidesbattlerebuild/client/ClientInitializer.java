@@ -9,6 +9,7 @@ import com.catoxide.catoxidesbattlerebuild.client.renderer.DataDrivenMobRenderer
 import com.catoxide.catoxidesbattlerebuild.client.renderer.IronSwordRenderer;
 import com.catoxide.catoxidesbattlerebuild.client.renderer.ModularZombie2Renderer;
 import com.catoxide.catoxidesbattlerebuild.client.renderer.ModularZombieRenderer;
+import com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientRenderRegistrar;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackGraph;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackLoader;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackRegistry;
@@ -17,9 +18,13 @@ import com.catoxide.catoxidesbattlerebuild.mob.zombie2.ModularZombie2;
 import com.catoxide.catoxidesbattlerebuild.registry.ModEntities;
 import com.catoxide.catoxidesbattlerebuild.registry.ModWeapons;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,6 +33,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 @EventBusSubscriber(modid = CatoxidesBattleRebuildConstants.MODID, value = Dist.CLIENT)
 public class ClientInitializer {
@@ -72,11 +78,25 @@ public class ClientInitializer {
                 continue;
             }
             try {
-                loaded.pack().registerClientRenderers((holder, provider) ->
-                        event.registerEntityRenderer((net.minecraft.world.entity.EntityType) holder.get(), provider));
-            } catch (Exception e) {
+                ClientRenderRegistrar registrar = new ClientRenderRegistrar() {
+                    @Override
+                    @SuppressWarnings("rawtypes")
+                    public void registerEntity(DeferredHolder entityType, EntityRendererProvider provider) {
+                        event.registerEntityRenderer((EntityType) entityType.get(), provider);
+                    }
+
+                    @Override
+                    @SuppressWarnings("rawtypes")
+                    public void registerBlockEntity(DeferredHolder blockEntityType, BlockEntityRendererProvider provider) {
+                        event.registerBlockEntityRenderer((BlockEntityType) blockEntityType.get(), provider);
+                    }
+                };
+                loaded.pack().registerClientRenderers(registrar);
+            } catch (Exception | LinkageError e) {
+                // LinkageError（NoSuchMethodError 等）= 包的 jar 与当前 core 接口不一致（没重新构建），
+                // 只让这个包失去渲染器，不能让整个客户端起不来
                 LogManager.clientWarn("ClientInitializer", "Failed to register client renderers for pack '{}': {}",
-                        loaded.id(), e.getMessage());
+                        loaded.id(), e.toString());
             }
         }
 

@@ -75,7 +75,7 @@ public class ModularZombie3Pack implements ContentPack {
      */
     @Override
     public void registerClientRenderers(com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientRenderRegistrar registrar) {
-        registrar.register(MODULAR_ZOMBIE_3, ModularZombie3Renderer::new);
+        registrar.registerEntity(MODULAR_ZOMBIE_3, ModularZombie3Renderer::new);
         LogManager.clientInfo("Zombie3Pack", "ModularZombie3Renderer registered via registerClientRenderers");
     }
 
