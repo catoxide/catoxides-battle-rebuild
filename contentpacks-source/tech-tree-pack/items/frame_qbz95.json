@@ -1,0 +1,12 @@
+{
+  "id": "frame_qbz95",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "QBZ-95 Frame",
+    "zh_cn": "QBZ-95枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

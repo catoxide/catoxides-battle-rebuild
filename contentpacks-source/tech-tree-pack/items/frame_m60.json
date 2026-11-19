@@ -1,0 +1,12 @@
+{
+  "id": "frame_m60",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "M60 Frame",
+    "zh_cn": "M60枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

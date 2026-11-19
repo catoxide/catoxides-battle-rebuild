@@ -1,0 +1,12 @@
+{
+  "id": "frame_ak12",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "AK12 Frame",
+    "zh_cn": "AK12枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

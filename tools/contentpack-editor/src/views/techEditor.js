@@ -509,6 +509,15 @@ window.TechEditor = (function () {
         const iconIn = inText(node.icon || TS().DEFAULT_ICON, 'minecraft:paper');
         iconIn.setAttribute('list', 'techItemIds');
         iconIn.addEventListener('input', () => { node.icon = iconIn.value.trim(); });
+        const tierIn = inNum(node.tier == null ? 1 : node.tier, 1, 1);
+        tierIn.max = 6;
+        tierIn.addEventListener('input', () => {
+            node.tier = tierIn.value === '' ? 1 : Math.min(6, Math.max(1, num(tierIn.value, 1)));
+        });
+        const costIn = inNum(node.researchCost == null ? 0 : node.researchCost, 0, 1);
+        costIn.addEventListener('input', () => {
+            node.researchCost = costIn.value === '' ? 0 : Math.max(0, num(costIn.value, 0));
+        });
 
         page.appendChild(section(t('tech.identity'),
             isNew ? null : note(t('tech.idLocked')),
@@ -522,6 +531,10 @@ window.TechEditor = (function () {
             note(t('tech.colRowNote')),
             field(t('tech.icon'), iconIn),
             note(t('tech.iconNote')),
+            el('div', 'row',
+                field(t('tech.tier'), tierIn),
+                field(t('tech.researchCost'), costIn)),
+            note(t('tech.tierNote')),
         ));
 
         // 解锁条件

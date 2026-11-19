@@ -1,0 +1,12 @@
+{
+  "id": "frame_mk18",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "MK18 Frame",
+    "zh_cn": "MK18枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

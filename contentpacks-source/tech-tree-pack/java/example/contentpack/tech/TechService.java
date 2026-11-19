@@ -80,6 +80,128 @@ public final class TechService {
         return boundTable(player);
     }
 
+    // ==================== 研究目标（每张台子一个，节点专属） ====================
+
+    /**
+     * 台子当前研究目标的快照；没有目标时 {@link #hasTarget()} 为 false。
+     *
+     * @param cost 目标节点的解锁所需研究点
+     */
+    public record ActiveResearch(String nodeId, TechNode node, int auto, int manual, int cost) {
+        public static final ActiveResearch NONE = new ActiveResearch("", null, 0, 0, 0);
+
+        public boolean hasTarget() {
+            return node != null;
+        }
+
+        public int total() {
+            return auto + manual;
+        }
+
+        public int autoCap() {
+            return TechTiers.autoCap(cost);
+        }
+
+        public boolean autoComplete() {
+            return TechTiers.autoComplete(auto, cost);
+        }
+    }
+
+    /** 读取台子的研究目标与进度（转换机与界面共用）。 */
+    public static ActiveResearch activeResearch(ServerLevel level, BlockPos pos) {
+        if (level == null || pos == null || level.getServer() == null) {
+            return ActiveResearch.NONE;
+        }
+        TechTableKey table = TechTableKey.of(level, pos);
+        String nodeId = TechSavedData.get(level.getServer().overworld()).activeNode(table);
+        if (nodeId.isEmpty()) {
+            return ActiveResearch.NONE;
+        }
+        TechNode node = tree.node(nodeId);
+        if (node == null) {
+            return ActiveResearch.NONE;
+        }
+        TechSavedData.NodeProgress progress =
+                TechSavedData.get(level.getServer().overworld()).progress(table, nodeId);
+        return new ActiveResearch(nodeId, node, progress.auto(), progress.manual(),
+                node.researchCost());
+    }
+
+    /** 选择 / 停止研究目标（空 nodeId = 停止）。 */
+    public static TargetResult selectResearch(ServerPlayer player, BlockPos tablePos, String nodeId) {
+        if (player.getServer() == null) {
+            return TargetResult.NOT_AT_TABLE;
+        }
+        TableCheck table = checkTable(player, tablePos);
+        if (table == TableCheck.NOT_A_TABLE) {
+            return TargetResult.NOT_AT_TABLE;
+        }
+        if (table == TableCheck.TOO_FAR) {
+            return TargetResult.TOO_FAR;
+        }
+        TechTableKey tableKey = TechTableKey.of(player.serverLevel(), tablePos);
+        TechRequirementEngine.Context context =
+                new TechRequirementEngine.Context(tablePos, TechBlocks.tierAt(player.serverLevel(), tablePos),
+                        tableKey.dimension());
+        TechSavedData data = data(player);
+        if (nodeId == null || nodeId.isEmpty()) {
+            data.setActiveNode(tableKey, "");
+            lastTable.put(player.getUUID(), context);
+            sync(player, context);
+            return TargetResult.CLEARED;
+        }
+        TechNode node = tree.node(nodeId);
+        if (node == null) {
+            return TargetResult.UNKNOWN_NODE;
+        }
+        if (isUnlocked(player, tableKey, nodeId)) {
+            return TargetResult.ALREADY_UNLOCKED;
+        }
+        if (!requirementsMet(player, node.visibleWhen(), context)
+                || !requirementsMet(player, node.requirements(), context)) {
+            return TargetResult.MISSING_REQUIREMENT;
+        }
+        data.setActiveNode(tableKey, nodeId);
+        lastTable.put(player.getUUID(), context);
+        sync(player, context);
+        LogManager.serverInfo(TAG, "%s started research '%s' on table %s",
+                player.getName().getString(), nodeId, tablePos.toShortString());
+        return TargetResult.OK;
+    }
+
+    /** 转换机自动研究加点：只进当前目标节点，封顶 40%，超出丢弃。 */
+    public static int creditAutoPoints(ServerLevel level, BlockPos tablePos, int amount) {
+        ActiveResearch active = activeResearch(level, tablePos);
+        if (!active.hasTarget() || amount <= 0 || level.getServer() == null) {
+            return 0;
+        }
+        TechTableKey table = TechTableKey.of(level, tablePos);
+        return TechSavedData.get(level.getServer().overworld()).addAutoProgress(
+                table, active.nodeId(), amount, active.autoCap());
+    }
+
+    /** 任务奖励研究点：计入当前研究目标的手动进度；没有目标时丢弃。 */
+    public static int creditQuestPoints(ServerPlayer player, int amount) {
+        if (player.getServer() == null || amount <= 0) {
+            return 0;
+        }
+        TechTableKey table = boundTable(player);
+        if (table == null) {
+            return 0;
+        }
+        TechSavedData data = data(player);
+        String nodeId = data.activeNode(table);
+        TechNode node = nodeId.isEmpty() ? null : tree.node(nodeId);
+        if (node == null) {
+            LogManager.serverInfo(TAG, "%s has no active research; %d quest point(s) discarded",
+                    player.getName().getString(), amount);
+            return 0;
+        }
+        int accepted = data.addManualProgress(table, nodeId, amount, node.researchCost());
+        sync(player);
+        return accepted;
+    }
+
     // ==================== 科技点 ====================
 
     /** 玩家当前台子的科技点余额；客户端（无服务端）返回 0，界面用同步下来的值。 */
@@ -349,6 +471,11 @@ public final class TechService {
                 || !requirementsMet(player, node.requirements(), context)) {
             return UnlockResult.MISSING_REQUIREMENT;
         }
+        TechSavedData data = data(player);
+        if (node.researchCost() > 0
+                && data.progress(tableKey, nodeId).total() < node.researchCost()) {
+            return UnlockResult.INSUFFICIENT_RESOURCES;
+        }
         for (TechCost cost : node.costs()) {
             if (!cost.canPay(player, tableKey)) {
                 return UnlockResult.INSUFFICIENT_RESOURCES;
@@ -367,9 +494,12 @@ public final class TechService {
         for (TechCost cost : node.costs()) {
             cost.pay(player, tableKey);
         }
-        TechSavedData data = data(player);
         data.unlock(tableKey, nodeId);
         data.recordUnlockTime(tableKey, nodeId, System.currentTimeMillis());
+        data.clearProgress(tableKey, nodeId);
+        if (nodeId.equals(data.activeNode(tableKey))) {
+            data.setActiveNode(tableKey, "");
+        }
         for (String trigger : node.unlockTriggers()) {
             data.setTrigger(player.getUUID(), trigger, true);
         }
@@ -392,6 +522,10 @@ public final class TechService {
         TechSavedData data = data(player);
         data.unlock(table, nodeId);
         data.recordUnlockTime(table, nodeId, System.currentTimeMillis());
+        data.clearProgress(table, nodeId);
+        if (nodeId.equals(data.activeNode(table))) {
+            data.setActiveNode(table, "");
+        }
         for (String trigger : node.unlockTriggers()) {
             data.setTrigger(player.getUUID(), trigger, true);
         }
@@ -433,6 +567,13 @@ public final class TechService {
                 || !requirementsMet(player, entry.requirements(), context)) {
             return SubmitResult.MISSING_REQUIREMENT;
         }
+        ActiveResearch active = activeResearch(player.serverLevel(), tablePos);
+        if (!active.hasTarget()) {
+            return SubmitResult.NO_TARGET;
+        }
+        if (active.total() >= active.cost()) {
+            return SubmitResult.COMPLETE;
+        }
         long now = System.currentTimeMillis();
         long last = data(player).researchTime(tableKey, researchId);
         if (entry.cooldownTicks() > 0
@@ -448,13 +589,17 @@ public final class TechService {
         for (TechCost cost : entry.costs()) {
             cost.pay(player, tableKey);
         }
+        int awarded = active.autoComplete()
+                ? TechTiers.withManualBonus(entry.points())
+                : entry.points();
         TechSavedData data = data(player);
+        int accepted = data.addManualProgress(tableKey, active.nodeId(), awarded, active.cost());
         data.recordResearchTime(tableKey, researchId, now);
-        data.addPoints(tableKey, entry.points());
         lastTable.put(player.getUUID(), context);
         sync(player, context);
-        LogManager.serverInfo(TAG, "%s submitted research '%s' on table %s (+%d points)",
-                player.getName().getString(), researchId, tablePos.toShortString(), entry.points());
+        LogManager.serverInfo(TAG, "%s submitted research '%s' on table %s (+%d to '%s', %d wasted)",
+                player.getName().getString(), researchId, tablePos.toShortString(),
+                accepted, active.nodeId(), Math.max(0, awarded - accepted));
         return SubmitResult.OK;
     }
 
@@ -537,12 +682,25 @@ public final class TechService {
             return;
         }
         TechTableKey table = key(player, context);
+        TechSavedData data = player == null ? null : data(player);
+        List<TechSyncPayload.ProgressState> progress = new ArrayList<>();
+        String active = "";
+        if (table != null && data != null) {
+            for (Map.Entry<String, TechSavedData.NodeProgress> entry
+                    : data.progressOf(table).entrySet()) {
+                progress.add(new TechSyncPayload.ProgressState(
+                        entry.getKey(), entry.getValue().auto(), entry.getValue().manual()));
+            }
+            active = data.activeNode(table);
+        }
         PacketDistributor.sendToPlayer(player, new TechSyncPayload(
-                table == null ? List.of() : List.copyOf(data(player).unlocked(table)),
-                table == null ? 0 : data(player).points(table),
+                table == null || data == null ? List.of() : List.copyOf(data.unlocked(table)),
+                table == null || data == null ? 0 : data.points(table),
                 visibleNodeIds(player, context),
                 metNodeIds(player, context),
-                researchStates(player, context)));
+                researchStates(player, context),
+                active,
+                progress));
     }
 
     /** 记下玩家正在使用的台子（打开界面时调用，保证后续同步使用正确层级）。 */
@@ -616,6 +774,18 @@ public final class TechService {
         TOO_FAR,
         MISSING_REQUIREMENT,
         COOLDOWN,
-        INSUFFICIENT_RESOURCES
+        INSUFFICIENT_RESOURCES,
+        NO_TARGET,
+        COMPLETE
+    }
+
+    public enum TargetResult {
+        OK,
+        CLEARED,
+        UNKNOWN_NODE,
+        ALREADY_UNLOCKED,
+        MISSING_REQUIREMENT,
+        NOT_AT_TABLE,
+        TOO_FAR
     }
 }

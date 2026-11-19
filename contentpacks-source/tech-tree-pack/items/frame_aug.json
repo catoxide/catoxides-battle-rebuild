@@ -1,0 +1,12 @@
+{
+  "id": "frame_aug",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "AUG Frame",
+    "zh_cn": "AUG枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

@@ -4,6 +4,10 @@ import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
 import java.io.InputStream;
@@ -156,16 +160,22 @@ public final class TechTreeLoader {
         String page = pageOrDefault(json.has("page") ? json.get("page").getAsString() : null, pages);
         int col = json.has("col") ? json.get("col").getAsInt() : 0;
         int row = json.has("row") ? json.get("row").getAsInt() : 0;
+        Integer x = json.has("x") && !json.get("x").isJsonNull() ? json.get("x").getAsInt() : null;
+        Integer z = json.has("z") && !json.get("z").isJsonNull() ? json.get("z").getAsInt() : null;
+        if ((x == null) != (z == null)) {
+            throw new IllegalArgumentException("x 与 z 必须同时给出");
+        }
         ResourceLocation icon = ResourceLocation.parse(required(json, "icon"));
+        CompoundTag iconCustomData = null;
+        if (json.has("iconCustomData") && json.get("iconCustomData").isJsonObject()) {
+            Tag tag = JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, json.get("iconCustomData"));
+            if (tag instanceof CompoundTag compound) {
+                iconCustomData = compound;
+            }
+        }
 
         List<TechRequirement> requirements = parseRequirements(json.get("requirements"));
-        // 旧字段兼容：tableTier / requires 合并为条件
-        int legacyTier = json.has("tableTier") ? json.get("tableTier").getAsInt() : 1;
-        if (legacyTier > 1) {
-            JsonObject params = new JsonObject();
-            params.addProperty("min", legacyTier);
-            requirements.add(0, new TechRequirement("table_tier", params));
-        }
+        // 旧字段兼容：requires 合并为条件（tableTier 已弃用，不再生成台子层级门槛）
         List<String> legacyRequires = strings(json, "requires");
         if (!legacyRequires.isEmpty()) {
             requirements.add(0, techRequirement(legacyRequires));
@@ -186,8 +196,21 @@ public final class TechTreeLoader {
         int resetAfterTicks = json.has("resetAfterTicks") ? json.get("resetAfterTicks").getAsInt() : 0;
         List<TechRequirement> resetWhen = parseRequirements(json.get("resetWhen"));
         List<String> unlockTriggers = strings(json, "onUnlock");
-        return new TechNode(id, title, desc, page, col, row, icon, requirements, costs,
-                rewards, quest, visibleWhen, Math.max(0, resetAfterTicks), resetWhen, unlockTriggers);
+        int tier = json.has("tier") ? json.get("tier").getAsInt() : TechTiers.MIN_TIER;
+        if (tier < TechTiers.MIN_TIER || tier > TechTiers.MAX_TIER) {
+            throw new IllegalArgumentException("tier 越界（应为 "
+                    + TechTiers.MIN_TIER + ".." + TechTiers.MAX_TIER + "）: " + tier);
+        }
+        int researchCost = json.has("researchCost")
+                ? json.get("researchCost").getAsInt()
+                : TechTiers.defaultResearchCost(tier);
+        if (researchCost < 0) {
+            throw new IllegalArgumentException("researchCost 不能为负: " + researchCost);
+        }
+        return new TechNode(id, title, desc, page, col, row, x, z, icon, iconCustomData,
+                requirements, costs, rewards, quest, visibleWhen,
+                Math.max(0, resetAfterTicks), resetWhen, unlockTriggers,
+                tier, Math.max(0, researchCost));
     }
 
     // ==================== 研究项 ====================

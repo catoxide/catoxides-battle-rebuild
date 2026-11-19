@@ -18,10 +18,13 @@ import java.util.List;
  *   <li>{@code visible} 当前可见节点（visibleWhen 由服务端判定）</li>
  *   <li>{@code met} 当前满足解锁条件的节点</li>
  *   <li>{@code research} 可提交研究项状态（可见/冷却）</li>
+ *   <li>{@code activeNode} 当前研究目标（空串 = 没有进行中的研究）</li>
+ *   <li>{@code progress} 各节点专属研究进度（自动 / 手动）</li>
  * </ul>
  */
 public record TechSyncPayload(List<String> unlocked, int points, List<String> visible,
-                              List<String> met, List<ResearchState> research)
+                              List<String> met, List<ResearchState> research,
+                              String activeNode, List<ProgressState> progress)
         implements CustomPacketPayload {
 
     public static final Type<TechSyncPayload> TYPE = new Type<>(
@@ -44,7 +47,17 @@ public record TechSyncPayload(List<String> unlocked, int points, List<String> vi
                         buf.readLong(),
                         ByteBufCodecs.BOOL.decode(buf)));
             }
-            return new TechSyncPayload(unlocked, points, visible, met, research);
+            String activeNode = ByteBufCodecs.STRING_UTF8.decode(buf);
+            int progressSize = ByteBufCodecs.VAR_INT.decode(buf);
+            List<ProgressState> progress = new ArrayList<>(progressSize);
+            for (int i = 0; i < progressSize; i++) {
+                progress.add(new ProgressState(
+                        ByteBufCodecs.STRING_UTF8.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf)));
+            }
+            return new TechSyncPayload(unlocked, points, visible, met, research,
+                    activeNode, progress);
         }
 
         @Override
@@ -59,6 +72,13 @@ public record TechSyncPayload(List<String> unlocked, int points, List<String> vi
                 ByteBufCodecs.BOOL.encode(buf, state.visible());
                 buf.writeLong(state.readyAtMillis());
                 ByteBufCodecs.BOOL.encode(buf, state.ready());
+            }
+            ByteBufCodecs.STRING_UTF8.encode(buf, payload.activeNode());
+            ByteBufCodecs.VAR_INT.encode(buf, payload.progress().size());
+            for (ProgressState state : payload.progress()) {
+                ByteBufCodecs.STRING_UTF8.encode(buf, state.id());
+                ByteBufCodecs.VAR_INT.encode(buf, state.auto());
+                ByteBufCodecs.VAR_INT.encode(buf, state.manual());
             }
         }
     };
@@ -91,5 +111,12 @@ public record TechSyncPayload(List<String> unlocked, int points, List<String> vi
      * @param readyAtMillis  冷却结束时刻（0 = 无冷却），客户端用于倒计时
      */
     public record ResearchState(String id, boolean visible, long readyAtMillis, boolean ready) {
+    }
+
+    /** 单个节点的专属研究进度。 */
+    public record ProgressState(String id, int auto, int manual) {
+        public int total() {
+            return auto + manual;
+        }
     }
 }

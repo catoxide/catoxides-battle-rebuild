@@ -24,7 +24,8 @@ public final class TechNetwork {
             registrar.playToClient(TechSyncPayload.TYPE, TechSyncPayload.CODEC,
                     (payload, context) -> context.enqueueWork(() -> TechClientState.receive(
                             payload.unlocked(), payload.points(), payload.visible(),
-                            payload.met(), payload.research())));
+                            payload.met(), payload.research(),
+                            payload.activeNode(), payload.progress())));
             registrar.playToClient(TechOpenPayload.TYPE, TechOpenPayload.CODEC,
                     (payload, context) -> context.enqueueWork(
                             () -> TechClientState.open(payload.pos(), payload.tier())));
@@ -39,6 +40,8 @@ public final class TechNetwork {
                     TechNetwork::handleSubmit);
             registrar.playToServer(TechUpgradePayload.TYPE, TechUpgradePayload.CODEC,
                     TechNetwork::handleUpgrade);
+            registrar.playToServer(TechResearchTargetPayload.TYPE, TechResearchTargetPayload.CODEC,
+                    TechNetwork::handleResearchTarget);
         });
     }
 
@@ -82,6 +85,28 @@ public final class TechNetwork {
                 case MISSING_REQUIREMENT -> message(player, "tech_tree_pack.msg.missing_requirement");
                 case COOLDOWN -> message(player, "tech_tree_pack.msg.cooldown");
                 case INSUFFICIENT_RESOURCES -> message(player, "tech_tree_pack.msg.insufficient");
+                case NOT_AT_TABLE -> message(player, "tech_tree_pack.msg.not_table");
+                case TOO_FAR -> message(player, "tech_tree_pack.msg.too_far");
+                case NO_TARGET -> message(player, "tech_tree_pack.msg.no_target");
+                case COMPLETE -> message(player, "tech_tree_pack.msg.research_complete");
+            }
+        });
+    }
+
+    private static void handleResearchTarget(TechResearchTargetPayload payload,
+                                             IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            TechService.TargetResult result =
+                    TechService.selectResearch(player, payload.pos(), payload.nodeId());
+            switch (result) {
+                case OK -> message(player, "tech_tree_pack.msg.research_started");
+                case CLEARED -> message(player, "tech_tree_pack.msg.research_stopped");
+                case UNKNOWN_NODE -> message(player, "tech_tree_pack.msg.unknown");
+                case ALREADY_UNLOCKED -> message(player, "tech_tree_pack.msg.already");
+                case MISSING_REQUIREMENT -> message(player, "tech_tree_pack.msg.missing_requirement");
                 case NOT_AT_TABLE -> message(player, "tech_tree_pack.msg.not_table");
                 case TOO_FAR -> message(player, "tech_tree_pack.msg.too_far");
             }

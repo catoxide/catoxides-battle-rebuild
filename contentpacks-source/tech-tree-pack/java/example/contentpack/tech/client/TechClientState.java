@@ -15,6 +15,8 @@ public final class TechClientState {
     private static volatile Set<String> visible = Set.of();
     private static volatile Set<String> met = Set.of();
     private static volatile Map<String, TechSyncPayload.ResearchState> research = Map.of();
+    private static volatile Map<String, TechSyncPayload.ProgressState> progress = Map.of();
+    private static volatile String activeNode = "";
     private static volatile boolean synced;
     private static volatile int points;
     private static volatile BlockPos boundPos;
@@ -24,7 +26,8 @@ public final class TechClientState {
     }
 
     public static void receive(List<String> unlockedIds, int balance, List<String> visibleIds,
-                               List<String> metIds, List<TechSyncPayload.ResearchState> researchStates) {
+                               List<String> metIds, List<TechSyncPayload.ResearchState> researchStates,
+                               String activeNodeId, List<TechSyncPayload.ProgressState> progressStates) {
         unlocked = Set.copyOf(unlockedIds);
         points = balance;
         visible = Set.copyOf(visibleIds);
@@ -32,7 +35,24 @@ public final class TechClientState {
         research = researchStates.stream()
                 .collect(java.util.stream.Collectors.toUnmodifiableMap(
                         TechSyncPayload.ResearchState::id, state -> state));
+        activeNode = activeNodeId == null ? "" : activeNodeId;
+        progress = progressStates.stream()
+                .collect(java.util.stream.Collectors.toUnmodifiableMap(
+                        TechSyncPayload.ProgressState::id, state -> state));
         synced = true;
+    }
+
+    /** 当前研究目标节点 id（空串 = 没有进行中的研究）。 */
+    public static String activeNode() {
+        return activeNode;
+    }
+
+    public static boolean isActive(String nodeId) {
+        return synced && activeNode.equals(nodeId);
+    }
+
+    public static TechSyncPayload.ProgressState progress(String nodeId) {
+        return progress.getOrDefault(nodeId, new TechSyncPayload.ProgressState(nodeId, 0, 0));
     }
 
     /** 是否已收到过服务端快照（收到前界面按「全部可见、条件未确认」展示）。 */

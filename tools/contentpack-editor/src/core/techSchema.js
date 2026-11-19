@@ -92,7 +92,7 @@
     const KNOWN_TREE_KEYS = ['title', 'points', 'pages', 'research', 'table', 'nodes'];
     const KNOWN_NODE_KEYS = ['id', 'title', 'desc', 'page', 'col', 'row', 'icon',
         'requirements', 'costs', 'rewards', 'quest', 'visibleWhen', 'resetAfterTicks',
-        'resetWhen', 'onUnlock'];
+        'resetWhen', 'onUnlock', 'tier', 'researchCost'];
     const KNOWN_RESEARCH_KEYS = ['id', 'title', 'desc', 'page', 'icon', 'requirements',
         'visibleWhen', 'costs', 'points', 'cooldownTicks'];
 
@@ -187,6 +187,8 @@
             resetAfterTicks: 0,
             resetWhen: [],
             onUnlock: [],
+            tier: 1,
+            researchCost: 8,
         };
     }
 
@@ -405,6 +407,18 @@
             const n = Number(node.resetAfterTicks);
             if (!Number.isInteger(n)) errors.push(owner + ' 的 resetAfterTicks 必须是整数: ' + node.resetAfterTicks);
             else if (n < 0) warnings.push(owner + ' 的 resetAfterTicks 为负数（运行期按 0 处理）: ' + n);
+        }
+        if (node.tier !== undefined) {
+            const n = Number(node.tier);
+            if (!Number.isInteger(n) || n < 1 || n > 6) {
+                errors.push(owner + ' 的 tier 必须是 1..6 的整数（决定转换机转速/应力）: ' + node.tier);
+            }
+        }
+        if (node.researchCost !== undefined) {
+            const n = Number(node.researchCost);
+            if (!Number.isInteger(n) || n < 0) {
+                errors.push(owner + ' 的 researchCost 必须是 ≥0 的整数（专属研究点，0 = 不需要）: ' + node.researchCost);
+            }
         }
         const onUnlock = node.onUnlock;
         if (onUnlock !== undefined) {
@@ -642,6 +656,8 @@
             out.resetWhen = node.resetWhen.map(cleanRequirement);
         }
         if (Array.isArray(node.onUnlock) && node.onUnlock.length) out.onUnlock = idList(node.onUnlock);
+        if (node.tier !== undefined) out.tier = asInt(node.tier, 1);
+        if (node.researchCost !== undefined) out.researchCost = asInt(node.researchCost, 0);
         for (const [k, v] of Object.entries(node)) {
             if (k.startsWith('_') || KNOWN_NODE_KEYS.includes(k)) continue;
             out[k] = v;

@@ -1,5 +1,7 @@
 package example.contentpack.tech;
 
+import com.catoxide.catoxidesbattlerebuild.CatoxidesBattleRebuildConstants;
+import com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientRenderRegistrar;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPack;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackContext;
 import com.catoxide.catoxidesbattlerebuild.core.quest.QuestEvents;
@@ -7,15 +9,19 @@ import com.catoxide.catoxidesbattlerebuild.core.quest.QuestSystem;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BatchContentRegistrar;
 import com.catoxide.catoxidesbattlerebuild.core.tech.TechHooks;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
+import example.contentpack.tech.client.StressConverterRenderer;
 import example.contentpack.tech.command.TechCommand;
+import example.contentpack.tech.compat.CreateStressCompat;
 import example.contentpack.tech.network.TechNetwork;
 import example.contentpack.tech.network.TechOpenPayload;
 import example.contentpack.tech.quest.TechQuestBridge;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.TriState;
@@ -24,6 +30,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * 科技树包（v2）：研究台方块 + 任务书式分页 GUI + 数据驱动条件 + 按钮提交研究。
@@ -84,7 +91,7 @@ public class TechTreePack implements ContentPack {
         TechQuestBridge.registerQuests(context, tree);
         QuestSystem.installDefaultDriver();
 
-        // 3.1 完成任务 → 发放科技点（虚拟余额，直接同步给玩家）
+        // 3.1 完成任务 → 研究点计入当前研究目标（没有目标时丢弃，不设通用余额）
         NeoForge.EVENT_BUS.addListener(TechTreePack::onQuestCompleted);
 
         // 4. 网络（S2C 状态/开界面/台子层级；C2S 请求/解锁/提交/升级）
@@ -115,7 +122,7 @@ public class TechTreePack implements ContentPack {
         // 9. 可选联动：Create 应力 → 研究点。桥接类只在 gate 通过后首次引用
         //    （design/PACK_DEPS_AND_LINKAGE.md §4 软依赖三件套）。
         if (ModList.get().isLoaded("create")) {
-            example.contentpack.tech.compat.CreateStressCompat.register(context);
+            CreateStressCompat.register(context);
         } else {
             LogManager.serverInfo(TAG,
                     "Create not installed: stress converter disabled");
@@ -124,12 +131,21 @@ public class TechTreePack implements ContentPack {
         LogManager.serverInfo(TAG, "TechTreePack registered");
     }
 
+    @Override
+    public void registerClientRenderers(ClientRenderRegistrar registrar) {
+        // 注册压力转换器方块实体渲染器（仅在 Create 加载时可用）
+        if (CreateStressCompat.BLOCK_ENTITY != null) {
+            registrar.registerBlockEntity(CreateStressCompat.BLOCK_ENTITY, StressConverterRenderer::new);
+            LogManager.clientStartup(TAG, "Registered StressConverterRenderer via ContentPack interface");
+        }
+    }
+
     private static void onQuestCompleted(QuestEvents.QuestCompletedEvent event) {
         // 记录已完成任务：quest 条件据此判定（任务实例可能被清理/重建）
         TechService.addCompletedQuest(event.player, event.quest.getDefinition().id());
         int points = TechService.questPointReward(event.quest.getDefinition().id());
         if (points > 0) {
-            TechService.addPoints(event.player, points);
+            TechService.creditQuestPoints(event.player, points);
         }
     }
 

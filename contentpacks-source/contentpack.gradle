@@ -117,10 +117,15 @@ tasks.register('contentpackJar', Jar) {
         exclude 'contentpack.disabled'
         exclude 'build.gradle'
         exclude 'settings.gradle'
+        exclude 'gradlew'
+        exclude 'gradlew.bat'
+        exclude 'gradle/**'
         exclude 'build/**'
         exclude '.gradle/**'
         // userdev 会在包目录下生成 runs/（junit 参数文件），不属于包内容
         exclude 'runs/**'
+        // 源数据工作簿（_schematic/）：生成器的输入，不进包
+        exclude '_schematic/**'
         exclude 'bin/**'
         exclude 'out/**'
     }

@@ -32,6 +32,10 @@ public final class TechSavedData extends SavedData {
     private final Map<TechTableKey, Integer> points = new HashMap<>();
     private final Map<TechTableKey, Map<String, Long>> unlockTimes = new HashMap<>();
     private final Map<TechTableKey, Map<String, Long>> researchTimes = new HashMap<>();
+    /** 每个节点自己的研究点进度（自动 / 手动），不与其他节点通用。 */
+    private final Map<TechTableKey, Map<String, NodeProgress>> progress = new HashMap<>();
+    /** 每张台子当前选中的研究目标（节点 id）；没有进行中的研究时为空。 */
+    private final Map<TechTableKey, String> activeNodes = new HashMap<>();
 
     private final Map<UUID, Set<String>> triggers = new HashMap<>();
     private final Map<UUID, Set<String>> completedQuests = new HashMap<>();
@@ -91,7 +95,104 @@ public final class TechSavedData extends SavedData {
         setDirty();
     }
 
-    // ==================== 科技点 ====================
+    // ==================== 节点研究进度 ====================
+
+    /** 单个节点的研究进度；{@code auto + manual} 即已累计点数。 */
+    public record NodeProgress(int auto, int manual) {
+        public static final NodeProgress EMPTY = new NodeProgress(0, 0);
+
+        public NodeProgress {
+            auto = Math.max(0, auto);
+            manual = Math.max(0, manual);
+        }
+
+        public int total() {
+            return auto + manual;
+        }
+
+        public boolean isEmpty() {
+            return auto == 0 && manual == 0;
+        }
+    }
+
+    public NodeProgress progress(TechTableKey table, String nodeId) {
+        Map<String, NodeProgress> map = progress.get(table);
+        return map == null ? NodeProgress.EMPTY : map.getOrDefault(nodeId, NodeProgress.EMPTY);
+    }
+
+    /** 自动研究加点；超出 autoCap 的部分直接丢弃（无溢出）。返回实际入账点数。 */
+    public int addAutoProgress(TechTableKey table, String nodeId, int amount, int autoCap) {
+        if (amount <= 0) {
+            return 0;
+        }
+        NodeProgress current = progress(table, nodeId);
+        int accepted = Math.min(amount, Math.max(0, autoCap - current.auto()));
+        if (accepted <= 0) {
+            return 0;
+        }
+        putProgress(table, nodeId, new NodeProgress(current.auto() + accepted, current.manual()));
+        return accepted;
+    }
+
+    /** 手动提交加点；最多补满 cost，超出部分直接丢弃（无溢出）。返回实际入账点数。 */
+    public int addManualProgress(TechTableKey table, String nodeId, int amount, int cost) {
+        if (amount <= 0) {
+            return 0;
+        }
+        NodeProgress current = progress(table, nodeId);
+        int accepted = Math.min(amount, Math.max(0, cost - current.total()));
+        if (accepted <= 0) {
+            return 0;
+        }
+        putProgress(table, nodeId, new NodeProgress(current.auto(), current.manual() + accepted));
+        return accepted;
+    }
+
+    public void clearProgress(TechTableKey table, String nodeId) {
+        Map<String, NodeProgress> map = progress.get(table);
+        if (map != null && map.remove(nodeId) != null) {
+            if (map.isEmpty()) {
+                progress.remove(table);
+            }
+            setDirty();
+        }
+    }
+
+    /** 同步用：该台子的全部非零节点进度。 */
+    public Map<String, NodeProgress> progressOf(TechTableKey table) {
+        return progress.getOrDefault(table, Map.of());
+    }
+
+    public String activeNode(TechTableKey table) {
+        return activeNodes.getOrDefault(table, "");
+    }
+
+    /** 设置当前研究目标；空串表示停止研究。 */
+    public void setActiveNode(TechTableKey table, String nodeId) {
+        String value = nodeId == null ? "" : nodeId;
+        String previous = activeNodes.get(table);
+        if (value.isEmpty()) {
+            if (previous != null) {
+                activeNodes.remove(table);
+                setDirty();
+            }
+            return;
+        }
+        if (!value.equals(previous)) {
+            activeNodes.put(table, value);
+            setDirty();
+        }
+    }
+
+    private void putProgress(TechTableKey table, String nodeId, NodeProgress value) {
+        if (value.isEmpty()) {
+            return;
+        }
+        progress.computeIfAbsent(table, key -> new HashMap<>()).put(nodeId, value);
+        setDirty();
+    }
+
+    // ==================== 科技点（旧版通用余额，仅调试/兼容保留） ====================
 
     public int points(TechTableKey table) {
         return points.getOrDefault(table, 0);
@@ -180,11 +281,15 @@ public final class TechSavedData extends SavedData {
         tableKeys.addAll(points.keySet());
         tableKeys.addAll(unlockTimes.keySet());
         tableKeys.addAll(researchTimes.keySet());
+        tableKeys.addAll(progress.keySet());
+        tableKeys.addAll(activeNodes.keySet());
         for (TechTableKey table : tableKeys) {
             if (unlocked(table).isEmpty()
                     && points(table) == 0
                     && unlockTimes.getOrDefault(table, Map.of()).isEmpty()
-                    && researchTimes.getOrDefault(table, Map.of()).isEmpty()) {
+                    && researchTimes.getOrDefault(table, Map.of()).isEmpty()
+                    && progressOf(table).isEmpty()
+                    && activeNode(table).isEmpty()) {
                 continue;
             }
             CompoundTag tableTag = writeTableKey(table);
@@ -207,6 +312,19 @@ public final class TechSavedData extends SavedData {
             }
             if (!researchTag.isEmpty()) {
                 tableTag.put("research_times", researchTag);
+            }
+            CompoundTag progressTag = new CompoundTag();
+            for (Map.Entry<String, NodeProgress> entry : progressOf(table).entrySet()) {
+                CompoundTag nodeTag = new CompoundTag();
+                nodeTag.putInt("auto", entry.getValue().auto());
+                nodeTag.putInt("manual", entry.getValue().manual());
+                progressTag.put(entry.getKey(), nodeTag);
+            }
+            if (!progressTag.isEmpty()) {
+                tableTag.put("research_progress", progressTag);
+            }
+            if (!activeNode(table).isEmpty()) {
+                tableTag.putString("active_research", activeNode(table));
             }
             tables.add(tableTag);
         }
@@ -263,6 +381,22 @@ public final class TechSavedData extends SavedData {
                     times.put(key, researchTag.getLong(key));
                 }
                 data.researchTimes.put(table, times);
+            }
+            CompoundTag progressTag = tableTag.getCompound("research_progress");
+            if (!progressTag.isEmpty()) {
+                Map<String, NodeProgress> values = new HashMap<>();
+                for (String key : progressTag.getAllKeys()) {
+                    CompoundTag nodeTag = progressTag.getCompound(key);
+                    values.put(key, new NodeProgress(
+                            nodeTag.getInt("auto"), nodeTag.getInt("manual")));
+                }
+                if (!values.isEmpty()) {
+                    data.progress.put(table, values);
+                }
+            }
+            String active = tableTag.getString("active_research");
+            if (!active.isEmpty()) {
+                data.activeNodes.put(table, active);
             }
         }
 

@@ -1,0 +1,12 @@
+{
+  "id": "barrel_1143mm",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "11.43mm Barrel",
+    "zh_cn": "11.43mm枪管"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

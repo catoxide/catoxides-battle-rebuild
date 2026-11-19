@@ -1,0 +1,12 @@
+{
+  "id": "bolt_hk_t2",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "HK Bolt T2",
+    "zh_cn": "HK枪机T2"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// 已废弃（2026-11-19）：旧的 catalog.json 驱动版本，会覆盖新科技树。
+// 科技树与部件物品改由 build-tree.mjs 生成（源：_schematic/gun-tree-source.xlsx）。
 /**
  * 由 tools/tech-blueprints/catalog.json 生成 tech-tree-pack 的蓝图/钻头物品与研发网。
  *
@@ -218,6 +220,14 @@ function ownerText(part) {
     return `被 ${names.length} 把枪使用：${names.slice(0, 6).join("、")}${names.length > 6 ? " 等" : ""}。`;
 }
 
+/**
+ * 研究点成本：与 tier 同档（8 / 16 / 32 / 64 / 128）。
+ * 必须与 tech-tree-pack 的 TechTiers.defaultResearchCost 保持一致。
+ */
+function researchCostFor(tier) {
+    return 8 << (tier - 1);
+}
+
 function costsFor(part) {
     const tier = part.tier;
     if (tier <= 2) {
@@ -228,18 +238,14 @@ function costsFor(part) {
     }
     if (tier <= 4) {
         return [
-            { type: "tech_point", amount: tier - 2 },
+            { type: "xp_levels", amount: tier },
             { type: "item", item: "create:brass_ingot", amount: 8 },
         ];
     }
     return [
-        { type: "tech_point", amount: 3 },
+        { type: "xp_levels", amount: 4 },
         { type: "item", item: "minecraft:diamond", amount: 4 },
     ];
-}
-
-function tableRequirement(tier) {
-    return { type: "table_tier", min: tier <= 2 ? 1 : tier === 3 ? 2 : 3 };
 }
 
 function caliberRequirement(ammos) {
@@ -260,7 +266,6 @@ function partNode(part, page, col, row) {
         if (!partById.has(parent)) throw new Error(`部件 ${part.id} 的前置 ${parent} 不存在`);
         requirements.push({ type: "tech", nodes: [parent] });
     }
-    requirements.push(tableRequirement(part.tier));
 
     const rewards = [{ item: itemId(blueprintId(part.id)), count: 1 }];
     if (part.kind === "barrel") {
@@ -276,6 +281,8 @@ function partNode(part, page, col, row) {
         col,
         row,
         icon,
+        tier: part.tier,
+        researchCost: researchCostFor(part.tier),
         requirements,
         costs: costsFor(part),
         rewards,
@@ -318,6 +325,8 @@ nodes.push({
     col: 0,
     row: 1,
     icon: "create:andesite_alloy",
+    tier: 1,
+    researchCost: 0,
     requirements: [{ type: "item", item: "create:andesite_alloy", count: 1, consume: false }],
     costs: [{ type: "xp_levels", amount: 1 }],
     rewards: [],
@@ -333,9 +342,10 @@ CALIBER_LAYOUT.forEach((rowIds, row) => {
             col: i + 2,
             row,
             icon: hubIcon(ammo),
+            tier: 1,
+            researchCost: 8,
             requirements: [
                 { type: "tech", nodes: ["create_industry"] },
-                { type: "table_tier", min: 1 },
             ],
             costs: [
                 { type: "xp_levels", amount: 1 },
@@ -444,23 +454,8 @@ const tree = {
     pages: PAGES,
     research,
     table: {
-        maxTier: 3,
-        upgrades: [
-            {
-                to: 2,
-                costs: [
-                    { type: "tech_point", amount: 2 },
-                    { type: "item", item: "create:andesite_alloy", amount: 16 },
-                ],
-            },
-            {
-                to: 3,
-                costs: [
-                    { type: "tech_point", amount: 4 },
-                    { type: "item", item: "create:precision_mechanism", amount: 2 },
-                ],
-            },
-        ],
+        maxTier: 1,
+        upgrades: [],
     },
     nodes,
 };

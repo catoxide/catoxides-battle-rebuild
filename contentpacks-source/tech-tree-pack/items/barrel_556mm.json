@@ -1,0 +1,12 @@
+{
+  "id": "barrel_556mm",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "5.56mm Barrel",
+    "zh_cn": "5.56mm枪管"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

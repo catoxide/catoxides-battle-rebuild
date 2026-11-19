@@ -1,0 +1,12 @@
+{
+  "id": "bolt_smg_t5",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "SMG Bolt T5",
+    "zh_cn": "冲锋枪枪机T5"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

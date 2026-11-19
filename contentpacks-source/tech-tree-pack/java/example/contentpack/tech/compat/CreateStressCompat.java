@@ -2,6 +2,7 @@ package example.contentpack.tech.compat;
 
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackContext;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -10,16 +11,19 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Create 6.0 可选联动的唯一接触点：注册「应力 → 研究点」转换机。
+ * Create 6.0 可选联动的唯一接触点：注册「应力 → 研究点」转换机 + 配套轴方块。
  * <p>本包其它类不 import 任何 Create 类；{@link example.contentpack.tech.TechTreePack} 只在
  * {@code ModList.get().isLoaded("create")} 为真时首次引用本类（软依赖三件套，
  * 见 {@code design/PACK_DEPS_AND_LINKAGE.md} §4）。Create 缺席 ⇒ 本类不加载。
@@ -31,6 +35,7 @@ public final class CreateStressCompat {
     private static final String TAG = "TechTreeCreate";
     private static final String NAMESPACE = "tech_tree_pack";
     public static final String BLOCK_PATH = "stress_converter";
+    public static final String SHAFT_BLOCK_PATH = "stress_converter_shaft";
 
     private static DeferredRegister<Block> BLOCKS;
     private static DeferredRegister<Item> ITEMS;
@@ -39,6 +44,7 @@ public final class CreateStressCompat {
     public static DeferredHolder<Block, StressConverterBlock> BLOCK;
     public static DeferredHolder<Item, Item> ITEM;
     public static DeferredHolder<BlockEntityType<?>, BlockEntityType<StressConverterBlockEntity>> BLOCK_ENTITY;
+    public static DeferredHolder<Block, Block> SHAFT_BLOCK;
 
     private CreateStressCompat() {
     }
@@ -62,6 +68,21 @@ public final class CreateStressCompat {
                         .noOcclusion()
                         .sound(SoundType.METAL)));
 
+        // 注册轴方块（仅渲染用，无方块实体，无物品形态）。
+        // 用 HORIZONTAL_FACING 与转换器一一对应：轴从输出面背面接入，四个朝向各需不同的
+        // 模型摆放（axis 属性表达不了「哪一端在外」）。
+        SHAFT_BLOCK = BLOCKS.register(SHAFT_BLOCK_PATH, () -> new ShaftCarrier(
+                BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.METAL)
+                        .strength(5.0F, 6.0F)
+                        .noOcclusion()
+                        .sound(SoundType.METAL)
+                        // 仅作为渲染模型载体：不掉落、不可采集、无碰撞箱（由主方块处理碰撞）
+                        .noCollission()
+                        .requiresCorrectToolForDrops()
+                        .instabreak()
+                        .noLootTable()));
+
         ITEM = ITEMS.register(BLOCK_PATH, () -> new BlockItem(BLOCK.get(), new Item.Properties()));
 
         BLOCK_ENTITY = BLOCK_ENTITIES.register(BLOCK_PATH, () -> BlockEntityType.Builder
@@ -72,12 +93,47 @@ public final class CreateStressCompat {
         ITEMS.register(context.getModEventBus());
         BLOCK_ENTITIES.register(context.getModEventBus());
 
+        // 转换器界面（打开/快照请求）只在 Create 在场时注册
+        StressConverterNetwork.register(context.getModEventBus());
+
         context.getModEventBus().addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
                 event.accept(ITEM.get());
             }
         });
 
-        LogManager.serverInfo(TAG, "Create detected: registered stress converter at %s", id);
+        LogManager.serverInfo(TAG, "Create detected: registered stress converter + shaft at %s", id);
+    }
+
+    /**
+     * 获取用于渲染的轴方块状态：朝向与转换器一致，blockstate 变体据此把轴摆到背面。
+     * <p>仅在 Create 已加载且注册完成后可用。
+     */
+    public static BlockState getShaftStateForRender(BlockState converterState) {
+        if (SHAFT_BLOCK == null) {
+            return converterState; // 回退（不应发生）
+        }
+        return SHAFT_BLOCK.get().defaultBlockState()
+                .setValue(StressConverterBlock.HORIZONTAL_FACING,
+                        converterState.getValue(StressConverterBlock.HORIZONTAL_FACING));
+    }
+
+    /** 轴模型载体：只参与模型查找，永不放入世界。 */
+    private static final class ShaftCarrier extends HorizontalDirectionalBlock {
+        private static final MapCodec<ShaftCarrier> CODEC = simpleCodec(ShaftCarrier::new);
+
+        private ShaftCarrier(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+            return CODEC;
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
     }
 }

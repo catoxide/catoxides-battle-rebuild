@@ -1,0 +1,12 @@
+{
+  "id": "barrel_338",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "8.58mm Barrel",
+    "zh_cn": "8.58mm枪管"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

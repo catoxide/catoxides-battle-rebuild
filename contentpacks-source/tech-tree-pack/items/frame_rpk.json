@@ -1,0 +1,12 @@
+{
+  "id": "frame_rpk",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "RPK Frame",
+    "zh_cn": "RPK枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

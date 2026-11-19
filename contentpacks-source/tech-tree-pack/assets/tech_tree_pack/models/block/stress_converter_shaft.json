@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "axis": "tech_tree_pack:block/axis",
+    "axis_top": "tech_tree_pack:block/axis_top",
+    "particle": "tech_tree_pack:block/axis"
+  },
+  "elements": [
+    {
+      "from": [6, 4, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "down": { "uv": [6, 6, 10, 10], "texture": "#axis_top" },
+        "up": { "uv": [6, 6, 10, 10], "texture": "#axis_top" },
+        "north": { "uv": [6, 4, 10, 16], "texture": "#axis" },
+        "south": { "uv": [6, 4, 10, 16], "texture": "#axis" },
+        "west": { "uv": [6, 4, 10, 16], "texture": "#axis" },
+        "east": { "uv": [6, 4, 10, 16], "texture": "#axis" }
+      }
+    }
+  ]
+}

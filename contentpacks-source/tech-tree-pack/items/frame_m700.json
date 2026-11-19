@@ -1,0 +1,12 @@
+{
+  "id": "frame_m700",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "M700 Frame",
+    "zh_cn": "M700枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

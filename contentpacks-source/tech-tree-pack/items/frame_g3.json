@@ -1,0 +1,12 @@
+{
+  "id": "frame_g3",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "G3 Frame",
+    "zh_cn": "G3枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

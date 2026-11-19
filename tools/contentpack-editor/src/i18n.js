@@ -283,6 +283,10 @@
             'tech.colRowNote': '运行期网格：列宽 128、行高 64、节点 84×40。工具只做吸附，不会自动排版。',
             'tech.icon': 'icon（物品 id）',
             'tech.iconNote': '界面图标；物品不存在只影响显示（节点仍可解锁）。',
+            'tech.tier': 'tier（研究物品档位 1..6）',
+            'tech.researchCost': 'researchCost（专属研究点）',
+            'tech.tierNote': 'tier 决定转换机最低转速（8/16/32/64/128/256 RPM）与应力倍率（每级 ×2）；'
+                + 'researchCost 是解锁该节点需要的专属研究点，0 = 不需要（与其他节点不通用）。',
             'tech.unlockReq': '解锁条件',
             'tech.unlockReqNote': '全部条件满足才能解锁（数组内是「与」）。tech 条件引用节点 id；trigger 条件等待 TechHooks.TriggerEvent。',
             'tech.visibleWhen': '可见条件',
@@ -1069,6 +1073,11 @@
             'tech.colRowNote': 'Runtime grid: column stride 128, row stride 64, node 84×40. The editor only snaps — it never auto-lays out.',
             'tech.icon': 'icon (item id)',
             'tech.iconNote': 'GUI icon only; a missing item affects rendering, not unlocking.',
+            'tech.tier': 'tier (research item tier 1..6)',
+            'tech.researchCost': 'researchCost (dedicated points)',
+            'tech.tierNote': 'tier sets the converter min speed (8/16/32/64/128/256 RPM) and stress '
+                + 'multiplier (x2 per level); researchCost is this node\'s own point cost, 0 = none '
+                + '(not shared with other nodes).',
             'tech.unlockReq': 'Unlock requirements',
             'tech.unlockReqNote': 'Every requirement must hold (the array is AND). tech requirements reference node ids; trigger requirements wait for a TechHooks.TriggerEvent.',
             'tech.visibleWhen': 'Visibility conditions',

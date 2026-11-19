@@ -1,0 +1,12 @@
+{
+  "id": "barrel_57mm",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "5.7mm Barrel",
+    "zh_cn": "5.7mm枪管"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

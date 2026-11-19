@@ -4,6 +4,8 @@ import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import example.contentpack.tech.TechBlocks;
 import example.contentpack.tech.TechService;
+import example.contentpack.tech.TechTiers;
+import example.contentpack.tech.network.ConverterStatePayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,23 +15,23 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 转换机方块实体：把接入的转速折算成研究点，写入水平朝向（输出面）前方那张研究台。
  *
- * <p>只有「研究台就在输出面相邻格」时才转化；转化条件：
- * 转速 ≥ {@link #MIN_SPEED}（RPM）且网络未过载。转速越高转化越快。
- * 小数部分累积在 {@link #pendingPoints} 里并随方块实体存档。
+ * <p>研究目标由研究台界面指定（每张台子一个）。只有存在目标、转速达到该目标 tier 的最低转速、
+ * 且自动研究还没吃满 40% 时才转化；其它情况应力占用为 0（没有研究不消耗应力）。
+ * 应力占用 = 8 SU × 2^(tier-1)，通过 {@code KineticNetwork.updateStressFor} 动态刷新。
  *
- * <p>数值全部是<b>待实测调参</b>的占位：{@link #POINTS_PER_RPM_TICK} 为每 RPM·tick 产出的研究点，
- * {@link #STRESS_APPLIED} 为机器占用的应力（SU）。接入正式配方后按实际平衡调整。
+ * <p>小数部分累积在 {@link #pendingPoints} 里并随方块实体存档；整数部分交给
+ * {@link TechService#creditAutoPoints} 写入当前目标节点（封顶 40%，超出丢弃）。
  */
 public class StressConverterBlockEntity extends KineticBlockEntity {
 
-    /** 待实测调参：每 RPM·tick 产出的研究点。 */
+    /** 每 RPM·tick 产出的研究点（待实测调参）。 */
     private static final double POINTS_PER_RPM_TICK = 1.0 / 512.0;
-    /** 待实测调参：低于该转速（RPM）不转化。 */
-    private static final float MIN_SPEED = 16.0F;
-    /** 待实测调参：机器占用的应力（SU）。 */
-    private static final float STRESS_APPLIED = 8.0F;
 
     private double pendingPoints;
+    /** 本机累计入账的整数研究点（界面据此播放数据传递动画，不参与结算）。 */
+    private long totalPoints;
+    /** 已经上报给动力学网络的应力值；-1 强制首次刷新。 */
+    private float reportedStress = -1.0F;
 
     public StressConverterBlockEntity(BlockPos pos, BlockState state) {
         super(CreateStressCompat.BLOCK_ENTITY.get(), pos, state);
@@ -37,7 +39,10 @@ public class StressConverterBlockEntity extends KineticBlockEntity {
 
     @Override
     public float calculateStressApplied() {
-        return STRESS_APPLIED;
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return 0.0F;
+        }
+        return desiredStress(serverLevel);
     }
 
     @Override
@@ -53,15 +58,19 @@ public class StressConverterBlockEntity extends KineticBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!(level instanceof ServerLevel serverLevel) || isOverStressed()) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        float desired = desiredStress(serverLevel);
+        if (hasNetwork() && Math.abs(desired - reportedStress) > 0.01F) {
+            getOrCreateNetwork().updateStressFor(this, desired);
+            reportedStress = desired;
+        }
+        if (desired <= 0.0F || isOverStressed()) {
             return;
         }
         float speed = Math.abs(getSpeed());
-        if (speed < MIN_SPEED) {
-            return;
-        }
-        BlockPos target = worldPosition.relative(getBlockState().getValue(HorizontalKineticBlock.HORIZONTAL_FACING));
-        if (!TechBlocks.isResearchTable(serverLevel.getBlockState(target))) {
+        if (speed <= 0.0F) {
             return;
         }
 
@@ -71,13 +80,64 @@ public class StressConverterBlockEntity extends KineticBlockEntity {
             return;
         }
         pendingPoints -= whole;
-        TechService.addPoints(serverLevel, target, whole);
-        setChanged();
+        int accepted = TechService.creditAutoPoints(serverLevel, outputTarget(), whole);
+        if (accepted > 0) {
+            totalPoints += accepted;
+            setChanged();
+        }
+    }
+
+    /** 当前应该占用的应力：有目标、达到最低转速且自动研究未满 40% 时按 tier 计算，否则 0。 */
+    private float desiredStress(ServerLevel serverLevel) {
+        if (!TechBlocks.isResearchTable(serverLevel.getBlockState(outputTarget()))) {
+            return 0.0F;
+        }
+        TechService.ActiveResearch active = TechService.activeResearch(serverLevel, outputTarget());
+        if (!active.hasTarget() || active.cost() <= 0 || active.autoComplete()) {
+            return 0.0F;
+        }
+        int minRpm = TechTiers.minRpm(active.node().tier());
+        // 用理论转速：过载时 getSpeed() 归零，但机器本身仍应计入应力，避免网络每秒抖动
+        if (Math.abs(getTheoreticalSpeed()) < minRpm) {
+            return 0.0F;
+        }
+        return TechTiers.stressImpact(active.node().tier());
+    }
+
+    private BlockPos outputTarget() {
+        return worldPosition.relative(getBlockState().getValue(HorizontalKineticBlock.HORIZONTAL_FACING));
+    }
+
+    /**
+     * 界面快照：转速、研究点增量、应力门槛与输出面研究台的目标/进度。
+     * <p>只在服务端调用；增量与转化条件与 {@link #tick()} 使用同一套判定。
+     */
+    public ConverterStatePayload createState() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        BlockPos target = outputTarget();
+        boolean linked = TechBlocks.isResearchTable(serverLevel.getBlockState(target));
+        TechService.ActiveResearch active = linked
+                ? TechService.activeResearch(serverLevel, target)
+                : TechService.ActiveResearch.NONE;
+        float rpm = Math.abs(getTheoreticalSpeed());
+        boolean overstressed = isOverStressed();
+        int tier = active.hasTarget() ? active.node().tier() : 0;
+        int minRpm = active.hasTarget() ? TechTiers.minRpm(tier) : 0;
+        boolean converting = active.hasTarget() && active.cost() > 0 && !overstressed
+                && !active.autoComplete() && rpm >= minRpm;
+        float pointsPerSecond = converting ? (float) (rpm * POINTS_PER_RPM_TICK * 20.0) : 0.0F;
+        return new ConverterStatePayload(worldPosition,
+                new ConverterStatePayload.Stats(rpm, pointsPerSecond, overstressed, totalPoints, minRpm),
+                new ConverterStatePayload.Link(linked, active.nodeId(), tier,
+                        active.auto(), active.manual(), active.cost()));
     }
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         tag.putDouble("PendingPoints", pendingPoints);
+        tag.putLong("TotalPoints", totalPoints);
         super.write(tag, registries, clientPacket);
     }
 
@@ -85,5 +145,7 @@ public class StressConverterBlockEntity extends KineticBlockEntity {
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         pendingPoints = tag.getDouble("PendingPoints");
+        totalPoints = tag.getLong("TotalPoints");
+        reportedStress = -1.0F;
     }
 }

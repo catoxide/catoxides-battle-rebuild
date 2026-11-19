@@ -1,0 +1,12 @@
+{
+  "id": "bolt_ak_t5",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "AK Bolt T5",
+    "zh_cn": "AK枪机T5"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

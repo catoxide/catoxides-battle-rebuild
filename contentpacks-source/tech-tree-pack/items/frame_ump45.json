@@ -1,0 +1,12 @@
+{
+  "id": "frame_ump45",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "UMP45 Frame",
+    "zh_cn": "UMP45枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

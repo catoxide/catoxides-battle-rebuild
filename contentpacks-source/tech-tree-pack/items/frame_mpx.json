@@ -1,0 +1,12 @@
+{
+  "id": "frame_mpx",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "MPX Frame",
+    "zh_cn": "MPX枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

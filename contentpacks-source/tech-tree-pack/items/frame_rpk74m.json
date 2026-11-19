@@ -1,0 +1,12 @@
+{
+  "id": "frame_rpk74m",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "RPK74M Frame",
+    "zh_cn": "RPK74M枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

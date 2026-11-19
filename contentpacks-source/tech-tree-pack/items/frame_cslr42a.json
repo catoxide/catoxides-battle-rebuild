@@ -1,0 +1,12 @@
+{
+  "id": "frame_cslr42a",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "CS/LR42A Frame",
+    "zh_cn": "CS/LR42A枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

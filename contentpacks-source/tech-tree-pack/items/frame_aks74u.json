@@ -1,0 +1,12 @@
+{
+  "id": "frame_aks74u",
+  "namespace": "tech_tree_pack",
+  "lang": {
+    "en_us": "AKS-74U Frame",
+    "zh_cn": "AKS-74U枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}
