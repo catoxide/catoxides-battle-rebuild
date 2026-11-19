@@ -27,6 +27,7 @@ public final class UiLayoutService implements ScreenLayoutHooks.Effects {
 
         Minecraft minecraft = Minecraft.getInstance();
         int count = minecraft.player == null ? 0 : minecraft.player.getActiveEffects().size();
-        return effects.shiftY(((IScreenPanelAccess) screen).catoxides$panelTop(), screen.getYSize(), count);
+        return effects.shiftY(((IScreenPanelAccess) screen).catoxides$panelTop(),
+                UiLayoutClient.visibleHeight(screen), count);
     }
 }

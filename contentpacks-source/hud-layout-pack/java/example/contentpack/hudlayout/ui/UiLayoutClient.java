@@ -2,6 +2,7 @@ package example.contentpack.hudlayout.ui;
 
 import com.catoxide.catoxidesbattlerebuild.core.ui.IScreenPanelAccess;
 import com.catoxide.catoxidesbattlerebuild.core.ui.IUiEditTarget;
+import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenCuts;
 import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenLayoutHooks;
 import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenPanels;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiEditTargets;
@@ -106,6 +107,17 @@ public final class UiLayoutClient {
         return run == null ? 0 : run.baseTop;
     }
 
+    /**
+     * 面板在屏幕上真正可见的高度：内容包登记了截底就只到截线，否则是原图高度。
+     *
+     * <p>夹边、F8 编辑框、效果列锚点都用这一个口径 —— 截掉的下半块不是面板，
+     * 拿 {@code getYSize()} 会把面板当成还占着那块空间。
+     */
+    public static int visibleHeight(AbstractContainerScreen<?> screen) {
+        Integer cut = ScreenCuts.visibleHeight(screen);
+        return cut == null ? screen.getYSize() : Math.min(cut, screen.getYSize());
+    }
+
     private static void onRender(Screen screen) {
         if (!(screen instanceof AbstractContainerScreen<?> container)) {
             return;
@@ -127,7 +139,7 @@ public final class UiLayoutClient {
 
         UiPanelLayout layout = UiLayoutStore.get(run.panelId);
         int targetLeft = UiGeometry.clampPanel(run.baseLeft + layout.x(), container.width, container.getXSize());
-        int targetTop = UiGeometry.clampPanel(run.baseTop + layout.y(), container.height, container.getYSize());
+        int targetTop = UiGeometry.clampPanel(run.baseTop + layout.y(), container.height, visibleHeight(container));
 
         if (targetLeft != currentLeft) {
             access.catoxides$setPanelLeft(targetLeft);

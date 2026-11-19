@@ -5,6 +5,7 @@ import com.catoxide.catoxidesbattlerebuild.core.ui.IUiEditTarget;
 import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenPanels;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiEditTargets;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiRect;
+import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.hudlayout.client.HudEditorConfig;
 import example.contentpack.hudlayout.client.HudLayoutClient;
 import net.minecraft.client.Minecraft;
@@ -36,6 +37,8 @@ import java.util.List;
  * <p>只能改偏移和效果列锚定；尺寸、布局变体归面板所属的包（契约 §6.6、§6.7）。
  */
 public final class UiEditMode {
+
+    private static final String TAG = "UiEditMode";
 
     private static final int DIM = 0x66000000;
     private static final int OUTLINE = 0xFF22CCFF;
@@ -87,9 +90,15 @@ public final class UiEditMode {
 
     private static void enter(AbstractContainerScreen<?> container) {
         ResourceLocation id = ScreenPanels.idFor(container);
-        boolean panel = id != null && UiLayoutClient.isTracked(container);
+        boolean tracked = UiLayoutClient.isTracked(container);
+        boolean panel = id != null && tracked;
         List<IUiEditTarget> targets = UiEditTargets.present(container);
+        LogManager.clientDebug(TAG, "F8 on %s: panel id=%s tracked=%s, %d edit target(s)",
+                container.getClass().getName(), id, tracked, targets.size());
         if (!panel && targets.isEmpty()) {
+            // 静默不动是这里唯一的失败形态：把屏、登记 id、跟踪状态一起写进日志，不然「按了没反应」无从下手
+            LogManager.clientWarn(TAG, "F8 on %s has nothing editable (panel id=%s, tracked=%s); staying out",
+                    container.getClass().getName(), id, tracked);
             return;
         }
         UiLayoutStore.reloadIfChanged();
@@ -102,6 +111,7 @@ public final class UiEditMode {
         elementDrag = null;
         clearGuides();
         dirty = false;
+        LogManager.clientDebug(TAG, "Entered edit mode on %s (panel %s)", container.getClass().getName(), panelId);
     }
 
     private static void exit() {
@@ -306,8 +316,9 @@ public final class UiEditMode {
             return;
         }
         UiPanelLayout current = UiLayoutStore.get(panelId);
+        int panelHeight = UiLayoutClient.visibleHeight(container);
         UiPanelLayout loose = panelDrag.apply(mouseX, mouseY, HudEditorConfig.snapGrid(),
-                container.width, container.height, container.getXSize(), container.getYSize(), current);
+                container.width, container.height, container.getXSize(), panelHeight, current);
         // 元素跟着面板走，拿它们的线当参照等于自己跟自己比；拖面板只吸屏幕 1/4 线
         List<Integer> xs = new ArrayList<>();
         List<Integer> ys = new ArrayList<>();
@@ -317,7 +328,7 @@ public final class UiEditMode {
         int left = baseLeft + loose.x();
         int top = baseTop + loose.y();
         int[] snappedX = UiSnap.axis(left, container.getXSize(), xs, GUIDE_SNAP);
-        int[] snappedY = UiSnap.axis(top, container.getYSize(), ys, GUIDE_SNAP);
+        int[] snappedY = UiSnap.axis(top, panelHeight, ys, GUIDE_SNAP);
         guideX = snappedX == null ? NO_GUIDE : snappedX[1];
         guideY = snappedY == null ? NO_GUIDE : snappedY[1];
         if (snappedX != null) {
@@ -327,7 +338,7 @@ public final class UiEditMode {
             top = snappedY[0];
         }
         int clampedLeft = UiGeometry.clampPanel(left, container.width, container.getXSize());
-        int clampedTop = UiGeometry.clampPanel(top, container.height, container.getYSize());
+        int clampedTop = UiGeometry.clampPanel(top, container.height, panelHeight);
         if (clampedLeft != left) {
             left = clampedLeft;
             guideX = NO_GUIDE;
@@ -382,13 +393,15 @@ public final class UiEditMode {
 
         int left = access.catoxides$panelLeft();
         int top = access.catoxides$panelTop();
+        int panelWidth = container.getXSize();
+        int panelHeight = UiLayoutClient.visibleHeight(container);
         int screenWidth = container.width;
         int screenHeight = container.height;
-        drawDim(graphics, screenWidth, screenHeight, left, top, container.getXSize(), container.getYSize());
+        drawDim(graphics, screenWidth, screenHeight, left, top, panelWidth, panelHeight);
 
         int[] effects = panelId == null ? null : effectsRect(container, access);
         if (panelId != null) {
-            graphics.renderOutline(left, top, container.getXSize(), container.getYSize(),
+            graphics.renderOutline(left, top, panelWidth, panelHeight,
                     panelDrag != null ? OUTLINE_DRAGGING : OUTLINE);
             if (effects != null) {
                 graphics.renderOutline(effects[0], effects[1], effects[2], effects[3], EFFECTS_OUTLINE);
@@ -397,7 +410,7 @@ public final class UiEditMode {
             UiPanelLayout layout = UiLayoutStore.get(panelId);
             String title = Component.translatable("hudlayout.ui_editor.title", layout.x() + "," + layout.y())
                     .getString();
-            int titleY = top >= 12 ? top - 10 : Math.min(screenHeight - 10, top + container.getYSize() + 2);
+            int titleY = top >= 12 ? top - 10 : Math.min(screenHeight - 10, top + panelHeight + 2);
             graphics.drawString(minecraft.font, title, Math.max(2, left), titleY, 0xFFCCE8FF, true);
         }
 
@@ -440,7 +453,7 @@ public final class UiEditMode {
                                      List<Integer> xs, List<Integer> ys) {
         if (dragged != null) {
             addLines(xs, ys, new UiRect(container.getGuiLeft(), container.getGuiTop(),
-                    container.getXSize(), container.getYSize()));
+                    container.getXSize(), UiLayoutClient.visibleHeight(container)));
             for (IUiEditTarget other : UiEditTargets.present(container)) {
                 if (other != dragged) {
                     addLines(xs, ys, other.baseBounds(container).offset(other.offsetX(), other.offsetY()));
@@ -510,7 +523,7 @@ public final class UiEditMode {
             return null;
         }
         int panelTop = access.catoxides$panelTop();
-        int top = panelTop + effects.shiftY(panelTop, container.getYSize(), count);
+        int top = panelTop + effects.shiftY(panelTop, UiLayoutClient.visibleHeight(container), count);
         return new int[]{effects.horizontalX(access.catoxides$panelLeft(), container.getXSize()), top,
                 EFFECTS_WIDTH, UiEffectsAnchor.blockHeight(count)};
     }
