@@ -18,7 +18,8 @@
     "AbstractContainerMenuInvoker",
     "SlotPositionAccess",
     "MenuTypeCreateMixin",
-    "InventoryMenuMixin"
+    "InventoryMenuMixin",
+    "InventoryMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessMixin",

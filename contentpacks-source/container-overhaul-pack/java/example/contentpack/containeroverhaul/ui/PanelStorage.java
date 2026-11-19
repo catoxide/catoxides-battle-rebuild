@@ -16,8 +16,10 @@ import java.util.UUID;
 /**
  * 侧面板内容的世界存档（服务端权威，按玩家 UUID 存）。
  *
- * <p>客户端不碰存档：它只在自己的菜单里放一个同尺寸的空 {@link SimpleContainer}，
- * 内容由菜单首包与增量包灌进来。所以两侧的槽位数量必须由 {@link SidePanel} 唯一决定。
+ * <p>现在只承担两件事：升级槽的落盘（45–48，由 {@link Upgrades} 的监听器写入），
+ * 以及旧 45 格储物（0–44）的迁移来源 —— 悬浮物品栏本身用的是玩家真实的 {@code Inventory}，
+ * 不再有独立储物空间。旧存档读进来后由 {@link InventoryMigration} 尽量搬空；搬不动的留在这里，
+ * 等 {@code /containeroverhaul sidepanel recover}。
  */
 public final class PanelStorage extends SavedData {
 
