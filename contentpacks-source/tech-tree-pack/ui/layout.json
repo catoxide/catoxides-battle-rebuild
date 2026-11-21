@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "root": {
+    "kind": "row",
+    "size": { "flex": 1 },
+    "children": [
+      {
+        "kind": "column",
+        "size": { "flex": 1 },
+        "children": [
+          { "panel": "tabs", "size": { "fixed": 26 } },
+          { "panel": "canvas", "size": { "flex": 1 }, "min": 96 },
+          { "panel": "research", "size": { "fixed": 62 } }
+        ]
+      },
+      {
+        "kind": "column",
+        "size": { "fixed": 188 },
+        "min": 120,
+        "collapsible": true,
+        "collapsed": false,
+        "collapsedSize": 24,
+        "children": [
+          { "panel": "target", "size": { "fixed": 26 } },
+          { "panel": "progress", "size": { "fixed": 46 } },
+          { "panel": "inventory", "size": { "auto": "inventory-rows" } },
+          { "panel": "delivery", "size": { "fixed": 30 } }
+        ]
+      }
+    ]
+  }
+}
