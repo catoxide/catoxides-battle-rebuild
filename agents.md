@@ -4,6 +4,19 @@
 
 ---
 
+## 0. 工作树分工（2026-11-16）
+
+| 树 | 状态 | 用途 |
+|---|---|---|
+| `catoxides-battle-rebuild-241`（本仓库，分支 `nf241`） | **活跃** | NeoForge 21.1.241；`run/client/mods` 已装 Sable / Create / JEI。新功能与需要 Sable 的验证都在这里做 |
+| `catoxides-battle-rebuild`（221，分支 `Neoforge-1.21.1-map-v2`） | **已弃用，未删除** | 只收尾并提交 221 上遗留的尾巴；不再开新功能 |
+
+- 221 有未完成 / 未提交的尾巴时，**先在 221 做完并提交**，再在 241 继续。
+- 例外：221 开发端无法复现 / 验证的改动（例如 Sable —— 221 的 `run/client/mods` 没有 Sable）直接在 241 实现，不为「先 221」绕路。
+- **复现与验收以开发端为准**（`gradlew runClient` / `scripts/validate-game.ps1`）；不再维护独立测试端。
+
+---
+
 ## 1. 权威分工（谁说了算）
 
 | 问题 | 权威 | 怎么读 |
