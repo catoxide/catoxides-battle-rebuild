@@ -36,11 +36,15 @@ public final class TechTreeMenu extends AbstractContainerMenu {
     private final SimpleContainer delivery = new SimpleContainer(1);
     private final BlockPos tablePos;
     private final int tier;
+    /** 开屏时服务端读到的解锁格数：客户端的策略表不一定与服务端一致，按这里显示。 */
+    private final int unlockedSlots;
 
-    public TechTreeMenu(int containerId, Inventory inventory, BlockPos tablePos, int tier) {
+    public TechTreeMenu(int containerId, Inventory inventory, BlockPos tablePos, int tier,
+                        int unlockedSlots) {
         super(TechMenus.type(), containerId);
         this.tablePos = tablePos;
         this.tier = tier;
+        this.unlockedSlots = unlockedSlots;
 
         addSlot(new Slot(delivery, 0, HIDDEN_SLOT, HIDDEN_SLOT));
         for (int i = 0; i < PlayerInventoryLayout.ITEM_SLOTS; i++) {
@@ -60,6 +64,11 @@ public final class TechTreeMenu extends AbstractContainerMenu {
         return tier;
     }
 
+    /** 屏据此决定物品栏显示几行；锁住的格不摆出来，避免玩家往格子上放东西才被拒。 */
+    public int unlockedSlots() {
+        return unlockedSlots;
+    }
+
     /** 交付槽的服务端读取口：提交时只从这里扣物品。 */
     public Container deliveryContainer() {
         return delivery;
@@ -74,7 +83,9 @@ public final class TechTreeMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         if (index == DELIVERY_SLOT) {
-            if (!moveItemStackTo(stack, ITEM_SLOT_START, SLOT_COUNT, true)) {
+            // 只退回「屏上摆出来的」物品格：护甲/副手格与未解锁格不可见，Shift 进去等于藏物品。
+            int end = ITEM_SLOT_START + Math.min(unlockedSlots, PlayerInventoryLayout.ITEM_SLOTS);
+            if (!moveItemStackTo(stack, ITEM_SLOT_START, end, true)) {
                 return ItemStack.EMPTY;
             }
         } else if (!moveItemStackTo(stack, DELIVERY_SLOT, DELIVERY_SLOT + 1, false)) {

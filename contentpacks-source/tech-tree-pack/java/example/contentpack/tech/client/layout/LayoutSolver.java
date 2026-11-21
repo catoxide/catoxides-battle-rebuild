@@ -76,7 +76,15 @@ public final class LayoutSolver {
 
     public static Solved solve(LayoutNode root, int width, int height,
                                AutoSizes auto, Consumer<String> warning) {
-        return layout(root, 0, 0, Math.max(0, width), Math.max(0, height), auto, warning, "root");
+        return solve(root, new UiRect(0, 0, width, height), auto, warning);
+    }
+
+    /** 从给定视口求整棵树：屏用它留出外边距，自检用全屏矩形。 */
+    public static Solved solve(LayoutNode root, UiRect bounds,
+                               AutoSizes auto, Consumer<String> warning) {
+        return layout(root, bounds.x(), bounds.y(),
+                Math.max(0, bounds.width()), Math.max(0, bounds.height()),
+                auto, warning, "root");
     }
 
     private static Solved layout(LayoutNode node, int x, int y, int width, int height,

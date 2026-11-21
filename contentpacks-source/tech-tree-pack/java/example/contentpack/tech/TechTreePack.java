@@ -5,6 +5,7 @@ import com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientItemExtensionR
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientRenderRegistrar;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPack;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackContext;
+import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryPolicies;
 import com.catoxide.catoxidesbattlerebuild.core.quest.QuestEvents;
 import com.catoxide.catoxidesbattlerebuild.core.quest.QuestSystem;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BatchContentRegistrar;
@@ -207,12 +208,16 @@ public class TechTreePack implements ContentPack {
                     new TechRequirementEngine.Context(event.getPos(), tier);
             TechService.bindTable(player, event.getPos(), tier);
             TechService.sync(player, context);
+            // 解锁数在服务端读取：客户端的策略表在非侧栏菜单里拿不到服务端升级档。
+            int unlockedSlots = PlayerInventoryPolicies.unlockedItemSlots(player);
             player.openMenu(new SimpleMenuProvider(
-                            (id, inventory, p) -> new TechTreeMenu(id, inventory, event.getPos(), tier),
+                            (id, inventory, p) -> new TechTreeMenu(id, inventory, event.getPos(), tier,
+                                    unlockedSlots),
                             net.minecraft.network.chat.Component.translatable("tech_tree_pack.ui.title")),
                     buf -> {
                         buf.writeBlockPos(event.getPos());
                         buf.writeVarInt(tier);
+                        buf.writeVarInt(unlockedSlots);
                     });
         }
     }

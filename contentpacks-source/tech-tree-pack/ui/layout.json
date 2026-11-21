@@ -22,7 +22,7 @@
         "collapsedSize": 24,
         "children": [
           { "panel": "target", "size": { "fixed": 26 } },
-          { "panel": "progress", "size": { "fixed": 46 } },
+          { "panel": "progress", "size": { "flex": 1 }, "min": 46 },
           { "panel": "inventory", "size": { "auto": "inventory-rows" } },
           { "panel": "delivery", "size": { "fixed": 30 } }
         ]

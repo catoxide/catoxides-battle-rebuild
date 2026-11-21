@@ -99,7 +99,7 @@ public final class TechLayoutLoader {
         LayoutNode right = LayoutNode.container(LayoutNode.Kind.COLUMN, LayoutSize.fixed(188), 120,
                 true, false, 24, List.of(
                         LayoutNode.panel(PANEL_TARGET, LayoutSize.fixed(26), PANEL_MIN.get(PANEL_TARGET)),
-                        LayoutNode.panel(PANEL_PROGRESS, LayoutSize.fixed(46), PANEL_MIN.get(PANEL_PROGRESS)),
+                        LayoutNode.panel(PANEL_PROGRESS, LayoutSize.FLEX_ONE, PANEL_MIN.get(PANEL_PROGRESS)),
                         LayoutNode.panel(PANEL_INVENTORY, LayoutSize.auto("inventory-rows"),
                                 PANEL_MIN.get(PANEL_INVENTORY)),
                         LayoutNode.panel(PANEL_DELIVERY, LayoutSize.fixed(30), PANEL_MIN.get(PANEL_DELIVERY))));

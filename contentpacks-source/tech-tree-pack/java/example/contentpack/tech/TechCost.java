@@ -135,7 +135,7 @@ public sealed interface TechCost
     }
 
     /** 单个容器（研究界面的交付槽）里的数量；与 {@link #count(Player, Item)} 分开，避免混口径。 */
-    static int count(Container container, Item item) {
+    public static int count(Container container, Item item) {
         int total = 0;
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
