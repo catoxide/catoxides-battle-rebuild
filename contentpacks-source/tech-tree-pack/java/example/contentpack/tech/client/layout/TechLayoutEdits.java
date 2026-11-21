@@ -1,6 +1,9 @@
 package example.contentpack.tech.client.layout;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
@@ -21,6 +24,55 @@ public final class TechLayoutEdits {
             return root;
         }
         return replace(root, path, 0, edit);
+    }
+
+    /**
+     * 交换两个面板在树里的位置，返回新树；无法交换时返回 {@code null}。
+     *
+     * <p>规则只有两条：同父兄弟交换顺序；分属根的两个孩子（两栏）时整栏换边。
+     * 尺寸跟着节点走——侧栏换到左边仍是原来的固定宽度，不会因为换了位置被重新分配。
+     */
+    public static @Nullable LayoutNode swapPanels(LayoutNode root, String panelA, String panelB) {
+        if (root == null || root.isLeaf() || panelA == null || panelB == null
+                || panelA.equals(panelB)) {
+            return null;
+        }
+        int[] a = findPanel(root, panelA, new int[0]);
+        int[] b = findPanel(root, panelB, new int[0]);
+        if (a == null || b == null) {
+            return null;
+        }
+        if (a.length >= 2 && b.length >= 2 && a[0] == b[0]) {
+            LayoutNode column = root.children().get(a[0]);
+            List<LayoutNode> children = new ArrayList<>(column.children());
+            Collections.swap(children, a[1], b[1]);
+            return replace(root, new int[]{a[0]}, node -> node.withChildren(children));
+        }
+        if (a.length >= 2 && b.length >= 2) {
+            List<LayoutNode> children = new ArrayList<>(root.children());
+            Collections.swap(children, a[0], b[0]);
+            return root.withChildren(children);
+        }
+        if (a.length == 1 && b.length == 1) {
+            List<LayoutNode> children = new ArrayList<>(root.children());
+            Collections.swap(children, a[0], b[0]);
+            return root.withChildren(children);
+        }
+        return null;
+    }
+
+    private static int[] findPanel(LayoutNode node, String panel, int[] prefix) {
+        if (node.isLeaf()) {
+            return node.panel().equals(panel) ? prefix : null;
+        }
+        List<LayoutNode> children = node.children();
+        for (int i = 0; i < children.size(); i++) {
+            int[] found = findPanel(children.get(i), panel, childPath(prefix, i));
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 
     /** 子节点路径：在父路径后面接一个下标。 */

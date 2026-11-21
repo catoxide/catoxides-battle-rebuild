@@ -76,6 +76,9 @@ public final class TechLayoutSelfTest {
         tests.put("writer-roundtrip", TechLayoutSelfTest::testWriterRoundTrip);
         tests.put("edits-size-path", TechLayoutSelfTest::testEditsSizePath);
         tests.put("edits-collapse-path", TechLayoutSelfTest::testEditsCollapsePath);
+        tests.put("edits-swap-siblings", TechLayoutSelfTest::testEditsSwapSiblings);
+        tests.put("edits-swap-columns", TechLayoutSelfTest::testEditsSwapColumns);
+        tests.put("edits-swap-invalid", TechLayoutSelfTest::testEditsSwapInvalid);
         return tests;
     }
 
@@ -388,6 +391,44 @@ public final class TechLayoutSelfTest {
         LayoutNode rightNode = parsed.root().children().get(1);
         require(rightNode.collapsible() && rightNode.collapsed(),
                 "collapsed flag must survive write/parse");
+    }
+
+    private static void testEditsSwapSiblings() {
+        LayoutNode root = TechLayoutLoader.defaults();
+        LayoutNode swapped = TechLayoutEdits.swapPanels(root, "canvas", "research");
+        require(swapped != null, "canvas/research must be swappable siblings");
+        require(root.children().get(0).children().get(1).panel().equals("canvas"),
+                "swap must not mutate the source tree");
+
+        LayoutSolver.Solved left = solveTree(swapped, 400, 300).children().get(0);
+        require(left.children().get(1).panel().equals("research"), "research must move up");
+        require(left.children().get(2).panel().equals("canvas"), "canvas must move down");
+        expectRect(left.children().get(1).rect(), 0, 26, 212, 62);
+        expectRect(left.children().get(2).rect(), 0, 88, 212, 212);
+    }
+
+    private static void testEditsSwapColumns() {
+        LayoutNode root = TechLayoutLoader.defaults();
+        LayoutNode swapped = TechLayoutEdits.swapPanels(root, "tabs", "inventory");
+        require(swapped != null, "panels in different columns must swap the whole columns");
+        require(swapped.children().get(0).collapsible(),
+                "the sidebar (with its fixed width) must stay one node and move left");
+
+        LayoutSolver.Solved solved = solveTree(swapped, 400, 300);
+        expectRect(solved.children().get(0).rect(), 0, 0, 188, 300);
+        expectRect(solved.children().get(1).rect(), 188, 0, 212, 300);
+        expectRect(solved.children().get(1).children().get(0).rect(), 188, 0, 212, 26);
+    }
+
+    private static void testEditsSwapInvalid() {
+        LayoutNode root = TechLayoutLoader.defaults();
+        require(TechLayoutEdits.swapPanels(root, "canvas", "canvas") == null,
+                "same panel must be rejected");
+        require(TechLayoutEdits.swapPanels(root, "canvas", "nope") == null,
+                "unknown panel must be rejected");
+        LayoutNode leaf = LayoutNode.panel("only", LayoutSize.flex(1), 0, 0);
+        require(TechLayoutEdits.swapPanels(leaf, "only", "only") == null,
+                "leaf root has nothing to swap");
     }
 
     // ==================== 工具 ====================

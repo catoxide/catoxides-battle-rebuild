@@ -2,8 +2,6 @@ package example.contentpack.tech.client;
 
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import com.catoxide.catoxidesbattlerebuild.core.inventory.SlotPositions;
-import com.catoxide.catoxidesbattlerebuild.core.ui.IScreenPanelAccess;
-import com.catoxide.catoxidesbattlerebuild.core.ui.IUiEditTarget;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiRect;
 import example.contentpack.tech.TechCost;
 import example.contentpack.tech.TechItems;
@@ -40,6 +38,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -57,8 +56,7 @@ import java.util.Map;
  * <p>槽位坐标是绝对屏幕坐标：{@code leftPos/topPos} 归零、{@code imageWidth/Height} 铺满整屏，
  * 于是原版槽位循环直接落在分栏矩形里，拖放/Shift 移动全走原版语义。
  */
-public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
-        implements IScreenPanelAccess {
+public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> {
 
     private static final int INSET = 6;
     private static final int NODE_W = 84;
@@ -129,6 +127,18 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
     private static final int BACKWARD_COLOR = 0xFFE0C060;
     /** 分栏线常态只留一条淡痕：面板自己的黑边已经隔开了。 */
     private static final int DIVIDER = 0x60FFFFFF;
+    /** F8 布局编辑：压暗整屏 + 描边 + 提示；拖动中的块转黄、悬停的落点转绿。 */
+    private static final int EDIT_DIM = 0x77101010;
+    private static final int EDIT_OUTLINE = 0xFF00E5FF;
+    private static final int EDIT_DRAG = 0xFFFFE100;
+    private static final int EDIT_DROP = 0xFF7FE7B0;
+    private static final int EDIT_TEXT = 0xFFFFFFFF;
+    /** 可换位的部件，按绘制顺序排列（命中也按这个顺序，面板之间不重叠）。 */
+    private static final List<String> EDIT_PANELS = List.of(
+            TechLayoutLoader.PANEL_TABS, TechLayoutLoader.PANEL_CANVAS,
+            TechLayoutLoader.PANEL_RESEARCH, TechLayoutLoader.PANEL_TARGET,
+            TechLayoutLoader.PANEL_PROGRESS, TechLayoutLoader.PANEL_INVENTORY,
+            TechLayoutLoader.PANEL_DELIVERY);
     /** 连线分三遍画：普通 → 蓝 → 黄，后画的不会被先画的细线盖住。 */
     private static final int EDGE_NORMAL = 0;
     private static final int EDGE_REQUIRE = 1;
@@ -183,6 +193,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
     private int[] collapsiblePath;
     private UiRect collapsibleRect;
     private boolean collapsibleCollapsed;
+    /** F8 布局编辑态：松手时把拖动的块与落点上的块对换。 */
+    private boolean layoutEditing;
+    private String draggedPanel;
 
     /** 拖拽时改哪个节点的尺寸：线的左侧/上侧、右侧/下侧、或两者（都是定长时）。 */
     private enum DividerMode {
@@ -225,29 +238,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
     }
 
-    // ==================== 布局包读写口 ====================
-
-    /** 整屏就是容器面板：{@code leftPos/topPos} 由布局包下发的偏移改写。 */
-    @Override
-    public int catoxides$panelLeft() {
-        return leftPos;
-    }
-
-    @Override
-    public int catoxides$panelTop() {
-        return topPos;
-    }
-
-    @Override
-    public void catoxides$setPanelLeft(int left) {
-        leftPos = left;
-    }
-
-    @Override
-    public void catoxides$setPanelTop(int top) {
-        topPos = top;
-    }
-
     /** 原版会在 leftPos/topPos 处画标题与「物品栏」标签；本屏不要这些文字。 */
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -277,14 +267,12 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
         solved = LayoutSolver.solve(tree,
                 new UiRect(INSET, INSET, boundsW, boundsH), this::autoSize, TechLayoutStore::warn);
 
-        // F8 元素偏移叠在引擎矩形上：分栏结构归布局文件，单独挪块归 ui-layout.json。
-        canvas = shift(panelRect(TechLayoutLoader.PANEL_CANVAS), TechUiTargets.canvas());
-        research = shift(panelRect(TechLayoutLoader.PANEL_RESEARCH), TechUiTargets.research());
-        IUiEditTarget rightColumn = TechUiTargets.rightColumn();
-        target = shift(panelRect(TechLayoutLoader.PANEL_TARGET), rightColumn);
-        progress = shift(panelRect(TechLayoutLoader.PANEL_PROGRESS), rightColumn);
-        inventory = shift(panelRect(TechLayoutLoader.PANEL_INVENTORY), rightColumn);
-        delivery = shift(panelRect(TechLayoutLoader.PANEL_DELIVERY), rightColumn);
+        canvas = panelRect(TechLayoutLoader.PANEL_CANVAS);
+        research = panelRect(TechLayoutLoader.PANEL_RESEARCH);
+        target = panelRect(TechLayoutLoader.PANEL_TARGET);
+        progress = panelRect(TechLayoutLoader.PANEL_PROGRESS);
+        inventory = panelRect(TechLayoutLoader.PANEL_INVENTORY);
+        delivery = panelRect(TechLayoutLoader.PANEL_DELIVERY);
 
         targetButton = target == null ? null
                 : new UiRect(target.x() + BUTTON_INSET, target.y() + target.height() - TARGET_BUTTON_H - 3,
@@ -455,7 +443,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
     }
 
     private UiRect collapseButtonRect() {
-        UiRect rect = shift(collapsibleRect, TechUiTargets.rightColumn());
+        UiRect rect = collapsibleRect;
         if (rect == null) {
             return null;
         }
@@ -476,20 +464,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
         }
         LayoutSolver.Solved found = solved.find(panelId);
         return found == null ? null : found.rect();
-    }
-
-    /** F8 基准矩形：引擎解出的原始矩形，不含元素偏移（偏移由目标自己保存）。 */
-    public @Nullable UiRect enginePanelRect(String panelId) {
-        return panelRect(panelId);
-    }
-
-    /** 右列容器的引擎矩形：折叠后是窄条，展开后是四块面板的总高。 */
-    public @Nullable UiRect engineRightColumnRect() {
-        return collapsibleRect;
-    }
-
-    private static @Nullable UiRect shift(@Nullable UiRect rect, IUiEditTarget target) {
-        return rect == null ? null : rect.offset(target.offsetX(), target.offsetY());
     }
 
     private int autoSize(String rule) {
@@ -722,6 +696,80 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
         }
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        if (layoutEditing) {
+            renderLayoutEditor(graphics, mouseX, mouseY);
+        }
+    }
+
+    // ==================== 布局编辑（F8：部件对换） ====================
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_F8) {
+            layoutEditing = !layoutEditing;
+            draggedPanel = null;
+            return true;
+        }
+        if (layoutEditing) {
+            // 编辑态吞掉所有按键：数字键会跟快捷栏换物品，ESC 会关屏。
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                layoutEditing = false;
+                draggedPanel = null;
+            }
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private void renderLayoutEditor(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.fill(0, 0, width, height, EDIT_DIM);
+        String hovered = panelAt(mouseX, mouseY);
+        for (String panel : EDIT_PANELS) {
+            UiRect rect = panelRect(panel);
+            if (rect == null || rect.width() <= 0 || rect.height() <= 0) {
+                continue;
+            }
+            int color = panel.equals(draggedPanel) ? EDIT_DRAG
+                    : panel.equals(hovered) ? EDIT_DROP : EDIT_OUTLINE;
+            outline(graphics, rect, color);
+            graphics.drawString(font, panel, rect.x() + 3, rect.y() + 3, EDIT_TEXT, true);
+        }
+        String hint = tr("tech_tree_pack.ui.layout_edit_hint");
+        graphics.drawCenteredString(font, hint, width / 2, height - 14, EDIT_TEXT);
+    }
+
+    private static void outline(GuiGraphics graphics, UiRect rect, int color) {
+        int x1 = rect.x();
+        int y1 = rect.y();
+        int x2 = x1 + rect.width();
+        int y2 = y1 + rect.height();
+        graphics.fill(x1, y1, x2, y1 + 1, color);
+        graphics.fill(x1, y2 - 1, x2, y2, color);
+        graphics.fill(x1, y1, x1 + 1, y2, color);
+        graphics.fill(x2 - 1, y1, x2, y2, color);
+    }
+
+    private @Nullable String panelAt(double mouseX, double mouseY) {
+        for (String panel : EDIT_PANELS) {
+            UiRect rect = panelRect(panel);
+            if (rect != null && rect.width() > 4 && rect.height() > 4
+                    && rect.contains(mouseX, mouseY)) {
+                return panel;
+            }
+        }
+        return null;
+    }
+
+    /** 松手时对换两个部件：同栏交换顺序，跨栏整栏换边；由纯函数 {@link TechLayoutEdits#swapPanels} 决定。 */
+    private void swapPanels(String dragged, String dropped) {
+        LayoutNode root = layoutTree != null ? layoutTree : TechLayoutStore.current();
+        LayoutNode edited = TechLayoutEdits.swapPanels(root, dragged, dropped);
+        if (edited == null) {
+            return;
+        }
+        layoutOverride = null;
+        TechLayoutStore.apply(edited);
+        updateLayout();
     }
 
     @Override
@@ -1028,7 +1076,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
         }
         graphics.drawString(font, font.plainSubstrByWidth(entry.title(), RESEARCH_CARD_W - 26),
                 x + 23, y + 5, TEXT, false);
-        graphics.drawString(font, font.plainSubstrByWidth(describeCosts(entry.costs()), RESEARCH_CARD_W - 10),
+        String costText = entry.costs().isEmpty()
+                ? tr("tech_tree_pack.ui.no_cost") : describeCosts(entry.costs());
+        graphics.drawString(font, font.plainSubstrByWidth(costText, RESEARCH_CARD_W - 10),
                 x + 5, y + 17, affordable ? OK_COLOR : BAD_COLOR, false);
         graphics.drawString(font, tr(bonus
                         ? "tech_tree_pack.ui.points_reward_bonus" : "tech_tree_pack.ui.points_reward",
@@ -1497,11 +1547,10 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
         if (!collapsibleCollapsed) {
             return;
         }
-        UiRect rect = shift(collapsibleRect, TechUiTargets.rightColumn());
-        if (rect == null) {
+        if (collapsibleRect == null) {
             return;
         }
-        fillPanel(graphics, rect);
+        fillPanel(graphics, collapsibleRect);
     }
 
     /** 常态显示分栏线（可拖提示），悬停/拖动时加粗提亮。 */
@@ -1583,6 +1632,10 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (layoutEditing) {
+            draggedPanel = button == 0 ? panelAt(mouseX, mouseY) : null;
+            return true;
+        }
         if (slotAt(mouseX, mouseY) != null) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
@@ -1652,6 +1705,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button,
                                 double dragX, double dragY) {
+        if (layoutEditing) {
+            return true;
+        }
         if (activeDivider != null) {
             dragDivider(activeDivider, mouseX, mouseY);
             return true;
@@ -1666,6 +1722,16 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (layoutEditing) {
+            if (button == 0 && draggedPanel != null) {
+                String dropped = panelAt(mouseX, mouseY);
+                if (dropped != null && !dropped.equals(draggedPanel)) {
+                    swapPanels(draggedPanel, dropped);
+                }
+            }
+            draggedPanel = null;
+            return true;
+        }
         if (activeDivider != null) {
             activeDivider = null;
             persistOverride();
@@ -1682,6 +1748,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (layoutEditing) {
+            return true;
+        }
         if (insideView(mouseX, mouseY)) {
             if (scrollY != 0) {
                 zoomAt(mouseX, mouseY, scrollY > 0 ? ZOOM_STEP : 1.0 / ZOOM_STEP);
