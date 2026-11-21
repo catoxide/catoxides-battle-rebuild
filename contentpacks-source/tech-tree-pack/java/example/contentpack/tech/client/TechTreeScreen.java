@@ -992,10 +992,10 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
         }
         graphics.enableScissor(panel.x(), panel.y(),
                 panel.x() + panel.width(), panel.y() + panel.height());
-        int x = panel.x();
-        int cardY = panel.y() + RESEARCH_HEADER_H;
+        int x = panel.x() + 2;
+        int cardY = panel.y() + RESEARCH_HEADER_H - 1;
         for (TechTree.Research entry : entries) {
-            if (x + RESEARCH_CARD_W > panel.x() + panel.width()) {
+            if (x + RESEARCH_CARD_W > panel.x() + panel.width() - 2) {
                 break;
             }
             drawResearchCard(graphics, entry, x, cardY);
@@ -1070,11 +1070,11 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
         if (panel == null) {
             return null;
         }
-        int x = panel.x();
-        int cardY = panel.y() + RESEARCH_HEADER_H;
+        int x = panel.x() + 2;
+        int cardY = panel.y() + RESEARCH_HEADER_H - 1;
         int by = cardY + RESEARCH_CARD_H - RESEARCH_BUTTON_H - 2;
         for (TechTree.Research entry : visibleResearch()) {
-            if (x + RESEARCH_CARD_W > panel.x() + panel.width()) {
+            if (x + RESEARCH_CARD_W > panel.x() + panel.width() - 2) {
                 break;
             }
             if (mouseX >= x + 4 && mouseX < x + RESEARCH_CARD_W - 4
