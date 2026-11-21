@@ -82,6 +82,26 @@ public final class TechLayoutStore {
                 .resolve(CONFIG_FILE);
     }
 
+    /**
+     * 把屏上编辑后的布局写进覆盖文件，并立即当作当前布局（不依赖下一帧的 mtime 重读）。
+     *
+     * <p>写失败只记 ERROR、内存布局保持原样：宁可不保存，也不要让界面进入「看起来生效了、
+     * 重启就丢」的状态。
+     */
+    public static synchronized void apply(LayoutNode root) {
+        Path file = configFile();
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, TechLayoutWriter.toJson(root), StandardCharsets.UTF_8);
+            stamp = Files.getLastModifiedTime(file).toMillis();
+            layout = root;
+            WARNED.clear();
+            LogManager.clientInfo(TAG, "已保存布局 %s", file);
+        } catch (IOException e) {
+            LogManager.clientError(TAG, "写入布局 " + file + " 失败: " + e.getMessage());
+        }
+    }
+
     private static @Nullable LayoutNode loadFile(Path file) {
         try {
             JsonElement parsed = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));

@@ -71,6 +71,11 @@ public final class TechLayoutSelfTest {
         tests.put("solve-overflow-auto-first", TechLayoutSelfTest::testSolveOverflowAutoFirst);
         tests.put("solve-overflow-fixed-min", TechLayoutSelfTest::testSolveOverflowFixedMin);
         tests.put("solve-irreducible-clamps", TechLayoutSelfTest::testSolveIrreducibleClamps);
+        tests.put("solve-min-aggregates-width", TechLayoutSelfTest::testSolveMinAggregatesWidth);
+        tests.put("solve-min-aggregates-height", TechLayoutSelfTest::testSolveMinAggregatesHeight);
+        tests.put("writer-roundtrip", TechLayoutSelfTest::testWriterRoundTrip);
+        tests.put("edits-size-path", TechLayoutSelfTest::testEditsSizePath);
+        tests.put("edits-collapse-path", TechLayoutSelfTest::testEditsCollapsePath);
         return tests;
     }
 
@@ -82,6 +87,12 @@ public final class TechLayoutSelfTest {
                 "known panel ids changed: " + TechLayoutLoader.PANEL_MIN.keySet());
         require(TechLayoutLoader.AUTO_RULES.equals(Set.of("inventory-rows", "visible-research")),
                 "known auto rules changed: " + TechLayoutLoader.AUTO_RULES);
+        require(TechLayoutLoader.panelMinWidth("inventory") == 166,
+                "inventory width minimum changed: " + TechLayoutLoader.panelMinWidth("inventory"));
+        require(TechLayoutLoader.panelMinHeight("inventory") == 54,
+                "inventory height minimum changed: " + TechLayoutLoader.panelMinHeight("inventory"));
+        require(TechLayoutLoader.panelMinWidth("canvas") == 96,
+                "panels without a width override must fall back to PANEL_MIN");
     }
 
     private static void testDefaultResource() {
@@ -158,8 +169,16 @@ public final class TechLayoutSelfTest {
     }
 
     private static void testCollapseMinInvalid() {
-        rejects(tree("{\"kind\":\"row\",\"min\":20,\"collapsedSize\":24,"
-                + "\"collapsible\":true,\"children\":[{\"panel\":\"canvas\"}]}"), "collapsedSize");
+        // 声明 20、内容只要 10：聚合后 20 ≤ 24，折叠反而比展开还占地方 → 拒绝
+        rejects(tree("{\"kind\":\"row\",\"min\":20,\"collapsedSize\":24,\"collapsible\":true,"
+                + "\"children\":[{\"panel\":\"tabs\",\"size\":{\"fixed\":10},\"min\":10}]}"),
+                "collapsedSize");
+        // 声明 20 但画布内容需要 96：以聚合值 96 为准，24 < 96 ⇒ 折叠省空间，应通过
+        TechLayoutLoader.Result ok = TechLayoutLoader.parse(parseJson(tree(
+                "{\"kind\":\"row\",\"min\":20,\"collapsedSize\":24,"
+                        + "\"collapsible\":true,\"children\":[{\"panel\":\"canvas\"}]}")));
+        require(ok.ok(), "declared min below collapsedSize is fine when content needs more: "
+                + ok.problems());
     }
 
     private static void testCollapsedWithoutCollapsible() {
@@ -209,8 +228,9 @@ public final class TechLayoutSelfTest {
     }
 
     private static void testSolveAuto() {
+        // 这里只测 auto 取值：把物品栏的 166 宽硬要求压到 10，避免宽度下限盖过 90。
         LayoutSolver.Solved solved = solve(tree("{\"kind\":\"row\",\"children\":["
-                + "{\"panel\":\"inventory\",\"size\":{\"auto\":\"inventory-rows\"}},"
+                + "{\"panel\":\"inventory\",\"minWidth\":10,\"size\":{\"auto\":\"inventory-rows\"}},"
                 + "{\"panel\":\"tabs\",\"size\":{\"flex\":1}}]}"), 300, 100,
                 rule -> "inventory-rows".equals(rule) ? 90 : -1);
         expectRect(solved.find("inventory").rect(), 0, 0, 90, 100);
@@ -275,7 +295,109 @@ public final class TechLayoutSelfTest {
         expectRect(solved.find("canvas").rect(), 0, 62, 300, 58);
     }
 
+    private static void testSolveMinAggregatesWidth() {
+        LayoutNode inventory = LayoutNode.panel(TechLayoutLoader.PANEL_INVENTORY,
+                LayoutSize.flex(1), 166, 54);
+        LayoutNode inner = LayoutNode.container(LayoutNode.Kind.COLUMN,
+                LayoutSize.flex(1), 0, false, false, 0, List.of(inventory));
+        // 列声明宽度 100，但子节点聚合需要 166：以 166 为准
+        LayoutNode left = LayoutNode.container(LayoutNode.Kind.COLUMN,
+                LayoutSize.fixed(100), 0, false, false, 0, List.of(inner));
+        LayoutNode right = LayoutNode.panel(TechLayoutLoader.PANEL_CANVAS,
+                LayoutSize.flex(1), 96);
+        LayoutSolver.Solved solved = solveTree(LayoutNode.container(LayoutNode.Kind.ROW,
+                LayoutSize.FLEX_ONE, 0, false, false, 0, List.of(left, right)), 400, 200);
+        expectRect(solved.children().get(0).rect(), 0, 0, 166, 200);
+        expectRect(solved.children().get(1).rect(), 166, 0, 234, 200);
+    }
+
+    private static void testSolveMinAggregatesHeight() {
+        LayoutNode inventory = LayoutNode.panel(TechLayoutLoader.PANEL_INVENTORY,
+                LayoutSize.flex(1), 166, 54);
+        LayoutNode inner = LayoutNode.container(LayoutNode.Kind.ROW,
+                LayoutSize.fixed(20), 0, false, false, 0, List.of(inventory));
+        LayoutNode canvas = LayoutNode.panel(TechLayoutLoader.PANEL_CANVAS,
+                LayoutSize.flex(1), 96);
+        // 行声明高度 20，但子节点聚合需要 54：竖直分栏里以 54 为准
+        LayoutSolver.Solved solved = solveTree(LayoutNode.container(LayoutNode.Kind.COLUMN,
+                LayoutSize.FLEX_ONE, 0, false, false, 0, List.of(inner, canvas)), 300, 260);
+        expectRect(solved.children().get(0).rect(), 0, 0, 300, 54);
+        expectRect(solved.children().get(1).rect(), 0, 54, 300, 206);
+    }
+
+    // ==================== 写回与编辑 ====================
+
+    private static void testWriterRoundTrip() {
+        LayoutNode original = TechLayoutLoader.defaults();
+        TechLayoutLoader.Result parsed = TechLayoutLoader.parse(
+                parseJson(TechLayoutWriter.toJson(original)));
+        require(parsed.ok(), "writer output must parse: " + parsed.problems());
+
+        List<String> warnings = new ArrayList<>();
+        LayoutSolver.Solved before = LayoutSolver.solve(original, 640, 480, rule -> 90, warnings::add);
+        LayoutSolver.Solved after = LayoutSolver.solve(parsed.root(), 640, 480, rule -> 90, warnings::add);
+        require(warnings.isEmpty(), "round-trip solve must not warn: " + warnings);
+
+        List<LayoutSolver.Solved> beforeLeaves = new ArrayList<>();
+        List<LayoutSolver.Solved> afterLeaves = new ArrayList<>();
+        before.collectLeaves(beforeLeaves);
+        after.collectLeaves(afterLeaves);
+        require(beforeLeaves.size() == afterLeaves.size(),
+                "leaf count changed: " + beforeLeaves.size() + " -> " + afterLeaves.size());
+        for (int i = 0; i < beforeLeaves.size(); i++) {
+            com.catoxide.catoxidesbattlerebuild.core.ui.UiRect expected = beforeLeaves.get(i).rect();
+            require(beforeLeaves.get(i).panel().equals(afterLeaves.get(i).panel()),
+                    "leaf order changed at " + i);
+            expectRect(afterLeaves.get(i).rect(),
+                    expected.x(), expected.y(), expected.width(), expected.height());
+        }
+    }
+
+    private static void testEditsSizePath() {
+        LayoutNode root = TechLayoutLoader.defaults();
+        LayoutNode edited = TechLayoutEdits.replace(root, new int[]{1},
+                node -> node.withSize(LayoutSize.fixed(180)));
+        require(root.children().get(1).size().value() == 188,
+                "edit must not mutate the source tree");
+
+        LayoutSolver.Solved solved = solveTree(edited, 400, 300);
+        expectRect(solved.children().get(1).rect(), 220, 0, 180, 300);
+
+        LayoutNode canvasFixed = TechLayoutEdits.replace(root, new int[]{0, 1},
+                node -> node.withSize(LayoutSize.fixed(100)));
+        LayoutSolver.Solved left = solveTree(canvasFixed, 400, 300).children().get(0);
+        expectRect(left.children().get(1).rect(), 0, 26, 212, 100);
+        expectRect(left.children().get(2).rect(), 0, 126, 212, 62);
+    }
+
+    private static void testEditsCollapsePath() {
+        LayoutNode root = TechLayoutLoader.defaults();
+        LayoutNode collapsed = TechLayoutEdits.replace(root, new int[]{1},
+                node -> node.withCollapsed(true));
+
+        List<String> warnings = new ArrayList<>();
+        LayoutSolver.Solved solved = LayoutSolver.solve(collapsed, 500, 300, rule -> 90, warnings::add);
+        require(warnings.isEmpty(), "collapsed layout must solve without warnings: " + warnings);
+        LayoutSolver.Solved right = solved.children().get(1);
+        expectRect(right.rect(), 476, 0, 24, 300);
+        require(right.children().isEmpty(), "collapsed node must not solve children");
+
+        TechLayoutLoader.Result parsed = TechLayoutLoader.parse(
+                parseJson(TechLayoutWriter.toJson(collapsed)));
+        require(parsed.ok(), "collapsed layout must round-trip: " + parsed.problems());
+        LayoutNode rightNode = parsed.root().children().get(1);
+        require(rightNode.collapsible() && rightNode.collapsed(),
+                "collapsed flag must survive write/parse");
+    }
+
     // ==================== 工具 ====================
+
+    private static LayoutSolver.Solved solveTree(LayoutNode root, int width, int height) {
+        List<String> warnings = new ArrayList<>();
+        LayoutSolver.Solved solved = LayoutSolver.solve(root, width, height, rule -> 90, warnings::add);
+        require(warnings.isEmpty(), "layout must solve without warnings: " + warnings);
+        return solved;
+    }
 
     private static JsonObject resource() {
         try (InputStream in = TechLayoutSelfTest.class.getClassLoader()

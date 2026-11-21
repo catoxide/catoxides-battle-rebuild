@@ -23,8 +23,10 @@ import java.util.Set;
  *   <li>{@code schemaVersion} 必须是 {@link #SCHEMA_VERSION}；</li>
  *   <li>{@code kind} ∈ row|column，容器 {@code children} 非空，{@code panel} 只能出现在叶节点；</li>
  *   <li>{@code size} 四选一且数值在范围内，{@code auto} 的 rule 必须在 {@link #AUTO_RULES} 内；</li>
- *   <li>{@code min} 缺省走面板默认最小值，容器缺省 0；可折叠节点的 {@code min} 必须大于
- *       {@code collapsedSize}，否则折叠反而占更多地方；</li>
+ *   <li>{@code min} 两轴同值，{@code minWidth}/{@code minHeight} 可按轴覆盖；缺省走面板
+ *       catalog 的每轴最小值（容器 0）；</li>
+ *   <li>可折叠节点沿「父容器主轴」的聚合最小尺寸必须大于 {@code collapsedSize}，否则折叠
+ *       反而占更多地方（聚合口径见 {@link LayoutNode#requiredWidth()}）；</li>
  *   <li>同级 ratio 之和 / 总长超订不算坏文件，交给 {@link LayoutSolver} 收敛并 WARN。</li>
  * </ul>
  */
@@ -40,7 +42,7 @@ public final class TechLayoutLoader {
     public static final String PANEL_INVENTORY = "inventory";
     public static final String PANEL_DELIVERY = "delivery";
 
-    /** 已知面板及其缺省最小尺寸（px）。也是「哪些 panel id 合法」的唯一清单。 */
+    /** 已知面板及其缺省最小高度（px，也是宽度未单独声明时的回退）。也是「哪些 panel id 合法」的唯一清单。 */
     public static final Map<String, Integer> PANEL_MIN = Map.of(
             PANEL_TABS, 22,
             PANEL_CANVAS, 96,
@@ -49,6 +51,18 @@ public final class TechLayoutLoader {
             PANEL_PROGRESS, 46,
             PANEL_INVENTORY, 54,
             PANEL_DELIVERY, 30);
+
+    /** 面板内容对宽度的硬要求；未列出的回退 {@link #PANEL_MIN}。物品栏 = 9×18 + 两侧 2px。 */
+    public static final Map<String, Integer> PANEL_MIN_WIDTH = Map.of(
+            PANEL_INVENTORY, 166);
+
+    public static int panelMinWidth(String panel) {
+        return PANEL_MIN_WIDTH.getOrDefault(panel, PANEL_MIN.getOrDefault(panel, 0));
+    }
+
+    public static int panelMinHeight(String panel) {
+        return PANEL_MIN.getOrDefault(panel, 0);
+    }
 
     /** 初版 auto 规则：解锁物品栏行数换算出的高度、可见研究项换算出的高度。 */
     public static final Set<String> AUTO_RULES = Set.of("inventory-rows", "visible-research");
@@ -82,7 +96,19 @@ public final class TechLayoutLoader {
 
         LayoutNode root = parseNode(rootElement.getAsJsonObject(), "root", true,
                 new HashSet<>(), problems);
-        if (root == null || !problems.isEmpty()) {
+        if (root == null) {
+            return new Result(null, problems);
+        }
+        if (root.collapsible()) {
+            int required = root.kind() == LayoutNode.Kind.ROW
+                    ? root.requiredWidth() : root.requiredHeight();
+            if (required <= root.collapsedSize()) {
+                problems.add("root: collapsedSize (" + root.collapsedSize()
+                        + ") 必须小于展开时沿主轴的最小尺寸 (" + required + ")");
+            }
+        }
+        validateCollapse(root, "root", problems);
+        if (!problems.isEmpty()) {
             return new Result(null, problems);
         }
         return new Result(root, problems);
@@ -92,20 +118,24 @@ public final class TechLayoutLoader {
     public static LayoutNode defaults() {
         LayoutNode left = LayoutNode.container(LayoutNode.Kind.COLUMN, LayoutSize.flex(1), 0,
                 false, false, 0, List.of(
-                        LayoutNode.panel(PANEL_TABS, LayoutSize.fixed(26), PANEL_MIN.get(PANEL_TABS)),
-                        LayoutNode.panel(PANEL_CANVAS, LayoutSize.flex(1), PANEL_MIN.get(PANEL_CANVAS)),
-                        LayoutNode.panel(PANEL_RESEARCH, LayoutSize.fixed(62), PANEL_MIN.get(PANEL_RESEARCH))));
+                        panel(PANEL_TABS, LayoutSize.fixed(26)),
+                        panel(PANEL_CANVAS, LayoutSize.flex(1)),
+                        panel(PANEL_RESEARCH, LayoutSize.fixed(62))));
 
-        LayoutNode right = LayoutNode.container(LayoutNode.Kind.COLUMN, LayoutSize.fixed(188), 120,
+        // 右列宽度下限不在这里写：物品栏节点声明了 166 宽，聚合后右列自然窄不过它。
+        LayoutNode right = LayoutNode.container(LayoutNode.Kind.COLUMN, LayoutSize.fixed(188), 0,
                 true, false, 24, List.of(
-                        LayoutNode.panel(PANEL_TARGET, LayoutSize.fixed(26), PANEL_MIN.get(PANEL_TARGET)),
-                        LayoutNode.panel(PANEL_PROGRESS, LayoutSize.FLEX_ONE, PANEL_MIN.get(PANEL_PROGRESS)),
-                        LayoutNode.panel(PANEL_INVENTORY, LayoutSize.auto("inventory-rows"),
-                                PANEL_MIN.get(PANEL_INVENTORY)),
-                        LayoutNode.panel(PANEL_DELIVERY, LayoutSize.fixed(30), PANEL_MIN.get(PANEL_DELIVERY))));
+                        panel(PANEL_TARGET, LayoutSize.fixed(26)),
+                        panel(PANEL_PROGRESS, LayoutSize.FLEX_ONE),
+                        panel(PANEL_INVENTORY, LayoutSize.auto("inventory-rows")),
+                        panel(PANEL_DELIVERY, LayoutSize.fixed(30))));
 
         return LayoutNode.container(LayoutNode.Kind.ROW, LayoutSize.FLEX_ONE, 0,
                 false, false, 0, List.of(left, right));
+    }
+
+    private static LayoutNode panel(String panel, LayoutSize size) {
+        return LayoutNode.panel(panel, size, panelMinWidth(panel), panelMinHeight(panel));
     }
 
     // ==================== 节点 ====================
@@ -150,7 +180,7 @@ public final class TechLayoutLoader {
         }
 
         LayoutSize size = parseSize(json.get("size"), path, problems);
-        int min = readInt(json, "min", 0, path, problems);
+        int[] minima = readMinima(json, path, 0, 0, problems);
         boolean collapsible = readBoolean(json, "collapsible", false, path, problems);
         boolean collapsed = readBoolean(json, "collapsed", false, path, problems);
         int collapsedSize = readInt(json, "collapsedSize", 0, path, problems);
@@ -158,15 +188,31 @@ public final class TechLayoutLoader {
         if (collapsed && !collapsible) {
             problems.add(path + ": collapsed=true 但没有 collapsible=true");
         }
-        if (collapsible && min <= collapsedSize) {
-            problems.add(path + ": min (" + min + ") 必须大于 collapsedSize (" + collapsedSize
-                    + ")，否则折叠不省空间");
-        }
 
         if (kind == null || children.isEmpty()) {
             return null;
         }
-        return LayoutNode.container(kind, size, min, collapsible, collapsed, collapsedSize, children);
+        return LayoutNode.container(kind, size, minima[0], minima[1],
+                collapsible, collapsed, collapsedSize, children);
+    }
+
+    /** 折叠校验要等子树解析完：比较的是聚合后的主轴最小尺寸，不是节点上写的 min。 */
+    private static void validateCollapse(LayoutNode node, String path, List<String> problems) {
+        for (int i = 0; i < node.children().size(); i++) {
+            LayoutNode child = node.children().get(i);
+            String childPath = path + "/child[" + i + "]";
+            if (child.collapsible()) {
+                int required = node.kind() == LayoutNode.Kind.ROW
+                        ? child.requiredWidth() : child.requiredHeight();
+                if (required <= child.collapsedSize()) {
+                    problems.add(childPath + ": collapsedSize (" + child.collapsedSize()
+                            + ") 必须小于展开时沿主轴的最小尺寸 (" + required + ")");
+                }
+            }
+            if (!child.isLeaf()) {
+                validateCollapse(child, childPath, problems);
+            }
+        }
     }
 
     private static LayoutNode parsePanel(JsonObject json, JsonElement panelElement, String path,
@@ -194,8 +240,24 @@ public final class TechLayoutLoader {
         }
 
         LayoutSize size = parseSize(json.get("size"), path, problems);
-        int min = readInt(json, "min", PANEL_MIN.getOrDefault(panel, 0), path, problems);
-        return LayoutNode.panel(panel, size, min);
+        int[] minima = readMinima(json, path, panelMinWidth(panel), panelMinHeight(panel), problems);
+        return LayoutNode.panel(panel, size, minima[0], minima[1]);
+    }
+
+    /** 读 min / minWidth / minHeight：min 两轴同值，单轴键覆盖；负数记问题。 */
+    private static int[] readMinima(JsonObject json, String path, int fallbackWidth,
+                                    int fallbackHeight, List<String> problems) {
+        JsonElement element = json.get("min");
+        Integer scalar = element == null || element.isJsonNull()
+                ? null : readInt(json, "min", 0, path, problems);
+        int width = readInt(json, "minWidth", scalar == null ? fallbackWidth : scalar,
+                path, problems);
+        int height = readInt(json, "minHeight", scalar == null ? fallbackHeight : scalar,
+                path, problems);
+        if (width < 0 || height < 0) {
+            problems.add(path + ": min/minWidth/minHeight 不能为负: " + width + "x" + height);
+        }
+        return new int[]{Math.max(0, width), Math.max(0, height)};
     }
 
     // ==================== size ====================

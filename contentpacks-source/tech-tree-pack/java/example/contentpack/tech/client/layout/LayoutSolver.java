@@ -11,8 +11,10 @@ import java.util.function.Consumer;
  *
  * <p>求解规则（与布局文件校验口径配套，见 {@code design/PLAN_2026-11-21_研究界面容器化与分栏布局.md} §4.2）：
  * <ol>
- *   <li>fixed / auto / ratio 先算出确定长度，并按各自 {@code min} 抬底；</li>
- *   <li>flex 分剩余空间，按权重取整，最后一份吃余数，同样抬到 {@code min}；</li>
+ *   <li>fixed / auto / ratio 先算出确定长度，并按各自主轴最小尺寸抬底
+ *       （{@link LayoutNode#requiredWidth()}/{@link LayoutNode#requiredHeight()}：
+ *       声明值与子树需要聚合取大）；</li>
+ *   <li>flex 分剩余空间，按权重取整，最后一份吃余数，同样抬到最小尺寸；</li>
  *   <li>仍然超订时按「flex → auto/ratio → fixed」让步到 min —— fixed 最晚被压缩，
  *       这就是「最小尺寸钳制顺序 固定→auto→flex」的实际含义；</li>
  *   <li>让步到 min 仍不够时按剩余长度截断并 WARN 一次，不让矩形画出屏外。</li>
@@ -107,7 +109,8 @@ public final class LayoutSolver {
 
         for (int i = 0; i < count; i++) {
             LayoutNode child = children.get(i);
-            mins[i] = Math.max(0, child.min());
+            // 主轴最小尺寸 = 自己的声明与子树聚合的需要取大；交叉轴的最小尺寸由父级收缩时体现。
+            mins[i] = row ? child.requiredWidth() : child.requiredHeight();
             if (child.collapsed()) {
                 // 折叠态优先于 size：校验器已保证 min > collapsedSize，这里不再抬底
                 sizes[i] = Math.max(0, child.collapsedSize());

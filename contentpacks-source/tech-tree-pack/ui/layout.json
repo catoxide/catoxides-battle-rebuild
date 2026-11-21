@@ -16,7 +16,6 @@
       {
         "kind": "column",
         "size": { "fixed": 188 },
-        "min": 120,
         "collapsible": true,
         "collapsed": false,
         "collapsedSize": 24,

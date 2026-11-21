@@ -12,7 +12,10 @@ import example.contentpack.tech.TechTiers;
 import example.contentpack.tech.TechTree;
 import example.contentpack.tech.TechTreeLoader;
 import example.contentpack.tech.TechTreeMenu;
+import example.contentpack.tech.client.layout.LayoutNode;
+import example.contentpack.tech.client.layout.LayoutSize;
 import example.contentpack.tech.client.layout.LayoutSolver;
+import example.contentpack.tech.client.layout.TechLayoutEdits;
 import example.contentpack.tech.client.layout.TechLayoutLoader;
 import example.contentpack.tech.client.layout.TechLayoutStore;
 import example.contentpack.tech.network.TechResearchTargetPayload;
@@ -115,6 +118,11 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     /** 菜单侧约定的藏槽坐标：屏在分栏求解前先把所有槽藏起来，避免首帧误点。 */
     private static final int HIDDEN_SLOT = -9999;
 
+    /** 分栏线的命中宽度（像素）：比线本身宽，方便点中。 */
+    private static final int DIVIDER_HIT = 5;
+    /** 容器至少保留的可拖宽度；叶节点用布局里声明的 min。 */
+    private static final int CONTAINER_FLOOR = 48;
+
     private final TechTree tree;
 
     private String currentPage;
@@ -141,6 +149,28 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     private UiRect targetButton;
     private UiRect upgradeButton;
     private UiRect unlockButton;
+
+    /** 当前求解用的树；拖拽期间用 {@link #layoutOverride} 覆盖 store。 */
+    private LayoutNode layoutTree;
+    private LayoutNode layoutOverride;
+    private final List<Divider> dividers = new ArrayList<>();
+    private Divider activeDivider;
+    private int[] collapsiblePath;
+    private UiRect collapsibleRect;
+    private boolean collapsibleCollapsed;
+
+    /** 拖拽时改哪个节点的尺寸：线的左侧/上侧、右侧/下侧、或两者（都是定长时）。 */
+    private enum DividerMode {
+        LEAD_FIXED,
+        TRAIL_FIXED,
+        BOTH_FIXED
+    }
+
+    /** 一条可拖的分栏线：路径指向父容器，{@code index} 是线左侧/上侧的子节点下标。 */
+    private record Divider(int[] parentPath, int index, boolean row, UiRect hit,
+                           int alongStart, int along, int leadFloor, int trailFloor,
+                           DividerMode mode) {
+    }
 
     public TechTreeScreen(TechTreeMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -192,9 +222,11 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     // ==================== 布局 ====================
 
     private void updateLayout() {
+        LayoutNode tree = layoutOverride != null ? layoutOverride : TechLayoutStore.current();
+        layoutTree = tree;
         int boundsW = Math.max(0, width - INSET * 2);
         int boundsH = Math.max(0, height - INSET * 2);
-        solved = LayoutSolver.solve(TechLayoutStore.current(),
+        solved = LayoutSolver.solve(tree,
                 new UiRect(INSET, INSET, boundsW, boundsH), this::autoSize, TechLayoutStore::warn);
 
         canvas = panelRect(TechLayoutLoader.PANEL_CANVAS);
@@ -216,6 +248,175 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
                         Math.max(0, progress.width() - BUTTON_INSET * 2), UNLOCK_BUTTON_H);
 
         positionSlots();
+
+        dividers.clear();
+        collapsiblePath = null;
+        collapsibleRect = null;
+        collapsibleCollapsed = false;
+        if (solved != null) {
+            collectDecorations(solved, tree, new int[0]);
+        }
+    }
+
+    // ==================== 分栏线与折叠按钮 ====================
+
+    /** 一次遍历同时收集可拖分栏线和可折叠容器（两者都靠 solved 与布局树并行走）。 */
+    private void collectDecorations(LayoutSolver.Solved solvedNode, LayoutNode node, int[] path) {
+        if (solvedNode.isLeaf()) {
+            return;
+        }
+        if (node.collapsible() && collapsiblePath == null) {
+            collapsiblePath = path;
+            collapsibleRect = solvedNode.rect();
+            collapsibleCollapsed = node.collapsed();
+            if (node.collapsed()) {
+                return;
+            }
+        }
+        List<LayoutNode> layoutChildren = node.children();
+        List<LayoutSolver.Solved> solvedChildren = solvedNode.children();
+        int count = Math.min(layoutChildren.size(), solvedChildren.size());
+        for (int i = 0; i + 1 < count; i++) {
+            Divider divider = makeDivider(solvedNode, layoutChildren, i, path);
+            if (divider != null) {
+                dividers.add(divider);
+            }
+        }
+        for (int i = 0; i < count; i++) {
+            collectDecorations(solvedChildren.get(i), layoutChildren.get(i),
+                    TechLayoutEdits.childPath(path, i));
+        }
+    }
+
+    /**
+     * 线两侧节点的尺寸规格决定拖拽改谁：定长侧直接写新长度；flex 侧不动（它自己吃剩余）；
+     * auto 侧不参与（它的长度由规则算，拖它就是制造冲突），所以 auto 相邻的线不给拖。
+     */
+    private static Divider makeDivider(LayoutSolver.Solved parent, List<LayoutNode> children,
+                                       int index, int[] path) {
+        LayoutNode lead = children.get(index);
+        LayoutNode trail = children.get(index + 1);
+        if (lead.collapsed() || trail.collapsed()
+                || lead.size().kind() == LayoutSize.Kind.AUTO) {
+            return null;
+        }
+        DividerMode mode;
+        if (trail.size().kind() == LayoutSize.Kind.FLEX) {
+            mode = DividerMode.LEAD_FIXED;
+        } else if (lead.size().kind() == LayoutSize.Kind.FLEX) {
+            if (trail.size().kind() == LayoutSize.Kind.AUTO) {
+                return null;
+            }
+            mode = DividerMode.TRAIL_FIXED;
+        } else {
+            mode = DividerMode.BOTH_FIXED;
+        }
+
+        boolean row = parent.node().kind() == LayoutNode.Kind.ROW;
+        UiRect rect = parent.rect();
+        int alongStart = row ? rect.x() : rect.y();
+        int along = row ? rect.width() : rect.height();
+        int leadFloor = paneFloor(lead, row);
+        int trailFloor = paneFloor(trail, row);
+        if (along <= leadFloor + trailFloor) {
+            return null;
+        }
+
+        UiRect leadRect = parent.children().get(index).rect();
+        if (row) {
+            int boundary = leadRect.x() + leadRect.width();
+            int x = Math.max(rect.x(), Math.min(rect.x() + rect.width() - DIVIDER_HIT,
+                    boundary - DIVIDER_HIT / 2));
+            return new Divider(path, index, true, new UiRect(x, rect.y(), DIVIDER_HIT, rect.height()),
+                    alongStart, along, leadFloor, trailFloor, mode);
+        }
+        int boundary = leadRect.y() + leadRect.height();
+        int y = Math.max(rect.y(), Math.min(rect.y() + rect.height() - DIVIDER_HIT,
+                boundary - DIVIDER_HIT / 2));
+        return new Divider(path, index, false, new UiRect(rect.x(), y, rect.width(), DIVIDER_HIT),
+                alongStart, along, leadFloor, trailFloor, mode);
+    }
+
+    /** 拖拽下限沿父容器主轴取；容器再兜一个可操作宽度，叶节点用聚合后的最小尺寸。 */
+    private static int paneFloor(LayoutNode node, boolean row) {
+        int required = Math.max(0, row ? node.requiredWidth() : node.requiredHeight());
+        return node.isLeaf() ? required : Math.max(CONTAINER_FLOOR, required);
+    }
+
+    private Divider dividerAt(double mouseX, double mouseY) {
+        for (Divider divider : dividers) {
+            if (divider.hit().contains(mouseX, mouseY)) {
+                return divider;
+            }
+        }
+        return null;
+    }
+
+    /** 拖分栏线：光标换算成线到主轴的偏移，钳在两端的下限之间，再按 mode 写进树。 */
+    private void dragDivider(Divider divider, double mouseX, double mouseY) {
+        if (layoutTree == null) {
+            return;
+        }
+        int position = (int) (divider.row() ? mouseX : mouseY) - divider.alongStart();
+        int lead = Math.max(divider.leadFloor(),
+                Math.min(divider.along() - divider.trailFloor(), position));
+        int trail = divider.along() - lead;
+        LayoutNode base = layoutTree;
+        LayoutNode edited = switch (divider.mode()) {
+            case LEAD_FIXED -> TechLayoutEdits.replace(base,
+                    TechLayoutEdits.childPath(divider.parentPath(), divider.index()),
+                    node -> node.withSize(LayoutSize.fixed(lead)));
+            case TRAIL_FIXED -> TechLayoutEdits.replace(base,
+                    TechLayoutEdits.childPath(divider.parentPath(), divider.index() + 1),
+                    node -> node.withSize(LayoutSize.fixed(trail)));
+            case BOTH_FIXED -> TechLayoutEdits.replace(
+                    TechLayoutEdits.replace(base,
+                            TechLayoutEdits.childPath(divider.parentPath(), divider.index()),
+                            node -> node.withSize(LayoutSize.fixed(lead))),
+                    TechLayoutEdits.childPath(divider.parentPath(), divider.index() + 1),
+                    node -> node.withSize(LayoutSize.fixed(trail)));
+        };
+        if (edited != base) {
+            layoutOverride = edited;
+            updateLayout();
+        }
+    }
+
+    /** 松手才落盘：拖动过程中只改内存树，避免每帧写文件。 */
+    private void persistOverride() {
+        LayoutNode edited = layoutOverride;
+        if (edited == null) {
+            return;
+        }
+        layoutOverride = null;
+        TechLayoutStore.apply(edited);
+        updateLayout();
+    }
+
+    private void toggleCollapsed() {
+        if (collapsiblePath == null || layoutTree == null) {
+            return;
+        }
+        LayoutNode edited = TechLayoutEdits.replace(layoutTree, collapsiblePath,
+                node -> node.withCollapsed(!node.collapsed()));
+        layoutOverride = null;
+        TechLayoutStore.apply(edited);
+        updateLayout();
+    }
+
+    private UiRect collapseButtonRect() {
+        if (collapsibleRect == null) {
+            return null;
+        }
+        int width = collapsibleRect.width();
+        if (collapsibleCollapsed) {
+            int button = Math.max(1, Math.min(18, width));
+            return new UiRect(collapsibleRect.x() + (width - button) / 2,
+                    collapsibleRect.y() + 3, button, 18);
+        }
+        int button = Math.min(14, Math.max(0, width - 4));
+        return new UiRect(collapsibleRect.x() + width - button - 2,
+                collapsibleRect.y() + 2, button, 14);
     }
 
     private UiRect panelRect(String panelId) {
@@ -470,6 +671,8 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         drawDeliveryPanel(graphics);
         drawSlotFrames(graphics);
         drawCollapsedStrip(graphics);
+        drawDividers(graphics, mouseX, mouseY);
+        drawCollapseButton(graphics, mouseX, mouseY);
     }
 
     private void fillPanel(GuiGraphics graphics, UiRect rect) {
@@ -811,11 +1014,17 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
                 ? tr("tech_tree_pack.ui.no_research_target") : activeNode.title();
         String pointsLabel = tr("tech_tree_pack.ui.tech_points", TechClientState.points());
         int pointsW = font.width(pointsLabel);
+        // 折叠按钮压在右列顶栏右上角：给科技点数字让出按钮宽度，文字才不会被按钮盖住。
+        UiRect collapse = collapseButtonRect();
+        int reserve = !collapsibleCollapsed && collapse != null
+                && collapse.y() < panel.y() + panel.height()
+                && collapse.x() + collapse.width() > panel.x() ? collapse.width() + 4 : 0;
         graphics.drawString(font, font.plainSubstrByWidth(
                         tr("tech_tree_pack.ui.research_target", targetTitle),
-                        Math.max(24, innerW - pointsW - 6)),
+                        Math.max(24, innerW - pointsW - 6 - reserve)),
                 ix, panel.y() + 3, activeNode == null ? TEXT_DIM : MET_COLOR, false);
-        graphics.drawString(font, pointsLabel, ix + innerW - pointsW, panel.y() + 3, TEXT_DIM, false);
+        graphics.drawString(font, pointsLabel,
+                ix + Math.max(0, innerW - reserve - pointsW), panel.y() + 3, TEXT_DIM, false);
 
         if (targetButton != null) {
             drawTargetButton(graphics, targetButton);
@@ -1182,38 +1391,54 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         graphics.fill(x + SLOT_CELL - 1, y, x + SLOT_CELL, y + SLOT_CELL, SLOT_DARK);
     }
 
-    /** 右列折叠后只剩一条窄条：画底与展开按钮（按钮交互在拖拽阶段接入）。 */
+    /** 右列折叠后只剩一条窄条：底与边框；展开按钮由 {@link #drawCollapseButton} 统一画。 */
     private void drawCollapsedStrip(GuiGraphics graphics) {
-        LayoutSolver.Solved collapsed = findCollapsed(solved);
-        if (collapsed == null) {
+        if (!collapsibleCollapsed || collapsibleRect == null) {
             return;
         }
-        UiRect rect = collapsed.rect();
+        UiRect rect = collapsibleRect;
         graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height(), PANEL_BG);
         graphics.fill(rect.x(), rect.y(), rect.x() + 1, rect.y() + rect.height(), PANEL_LINE);
-        if (rect.width() >= 20) {
-            int bx = rect.x() + (rect.width() - 18) / 2;
-            int by = rect.y() + 3;
-            graphics.fill(bx, by, bx + 18, by + 18, 0xFF2A2A2A);
-            graphics.fill(bx, by, bx + 18, by + 1, 0xFF777777);
-            graphics.drawString(font, "»", bx + 6, by + 5, TEXT, false);
+    }
+
+    /** 常态显示分栏线（可拖提示），悬停/拖动时加粗提亮。 */
+    private void drawDividers(GuiGraphics graphics, int mouseX, int mouseY) {
+        for (Divider divider : dividers) {
+            UiRect hit = divider.hit();
+            boolean hot = isActive(divider) || hit.contains(mouseX, mouseY);
+            int color = hot ? HIGHLIGHT : PANEL_LINE;
+            int thickness = hot ? 3 : 1;
+            if (divider.row()) {
+                int x = hit.x() + hit.width() / 2 - thickness / 2;
+                graphics.fill(x, hit.y(), x + thickness, hit.y() + hit.height(), color);
+            } else {
+                int y = hit.y() + hit.height() / 2 - thickness / 2;
+                graphics.fill(hit.x(), y, hit.x() + hit.width(), y + thickness, color);
+            }
         }
     }
 
-    private static LayoutSolver.Solved findCollapsed(LayoutSolver.Solved node) {
-        if (node == null) {
-            return null;
+    /** 拖拽中每帧重解，{@link Divider} 记录会重建，所以按路径而不是引用认「同一条线」。 */
+    private boolean isActive(Divider divider) {
+        return activeDivider != null
+                && activeDivider.index() == divider.index()
+                && java.util.Arrays.equals(activeDivider.parentPath(), divider.parentPath());
+    }
+
+    /** 折叠/展开按钮：展开态在右列顶栏右上角，折叠态在窄条中央。 */
+    private void drawCollapseButton(GuiGraphics graphics, int mouseX, int mouseY) {
+        UiRect button = collapseButtonRect();
+        if (button == null || button.width() <= 0 || button.height() <= 0) {
+            return;
         }
-        if (!node.isLeaf() && node.node().collapsed()) {
-            return node;
-        }
-        for (LayoutSolver.Solved child : node.children()) {
-            LayoutSolver.Solved found = findCollapsed(child);
-            if (found != null) {
-                return found;
-            }
-        }
-        return null;
+        boolean hovered = button.contains(mouseX, mouseY);
+        graphics.fill(button.x(), button.y(), button.x() + button.width(),
+                button.y() + button.height(), hovered ? 0xFF3A3A3A : 0xFF2A2A2A);
+        graphics.fill(button.x(), button.y(), button.x() + button.width(), button.y() + 1, 0xFF777777);
+        String glyph = collapsibleCollapsed ? "»" : "«";
+        graphics.drawString(font, glyph,
+                button.x() + (button.width() - font.width(glyph)) / 2,
+                button.y() + (button.height() - 8) / 2, TEXT, false);
     }
 
     // ==================== 交互 ====================
@@ -1253,6 +1478,11 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         if (button != 0) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
+        UiRect collapse = collapseButtonRect();
+        if (collapse != null && collapse.contains(mouseX, mouseY)) {
+            toggleCollapsed();
+            return true;
+        }
         TechTree.Page tab = tabAt(mouseX, mouseY);
         if (tab != null) {
             setPage(tab.id());
@@ -1290,6 +1520,12 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             }
             return true;
         }
+        Divider divider = dividerAt(mouseX, mouseY);
+        if (divider != null) {
+            activeDivider = divider;
+            dragDivider(divider, mouseX, mouseY);
+            return true;
+        }
         if (insideView(mouseX, mouseY)) {
             TechNode hit = nodeAt(mouseX, mouseY);
             if (hit != null) {
@@ -1305,6 +1541,10 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button,
                                 double dragX, double dragY) {
+        if (activeDivider != null) {
+            dragDivider(activeDivider, mouseX, mouseY);
+            return true;
+        }
         if (dragging) {
             panX += dragX;
             panY += dragY;
@@ -1315,8 +1555,18 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (activeDivider != null) {
+            activeDivider = null;
+            persistOverride();
+        }
         dragging = false;
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public void onClose() {
+        persistOverride();
+        super.onClose();
     }
 
     @Override
