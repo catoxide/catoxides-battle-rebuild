@@ -2,6 +2,8 @@ package example.contentpack.tech.client;
 
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import com.catoxide.catoxidesbattlerebuild.core.inventory.SlotPositions;
+import com.catoxide.catoxidesbattlerebuild.core.ui.IScreenPanelAccess;
+import com.catoxide.catoxidesbattlerebuild.core.ui.IUiEditTarget;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiRect;
 import example.contentpack.tech.TechCost;
 import example.contentpack.tech.TechItems;
@@ -37,6 +39,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -54,7 +57,8 @@ import java.util.Map;
  * <p>槽位坐标是绝对屏幕坐标：{@code leftPos/topPos} 归零、{@code imageWidth/Height} 铺满整屏，
  * 于是原版槽位循环直接落在分栏矩形里，拖放/Shift 移动全走原版语义。
  */
-public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> {
+public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu>
+        implements IScreenPanelAccess {
 
     private static final int INSET = 6;
     private static final int NODE_W = 84;
@@ -83,17 +87,36 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     private static final int UNLOCK_BUTTON_H = 20;
 
     private static final int BACKGROUND = 0xF0121212;
-    private static final int PANEL_BG = 0xFF161616;
-    private static final int PANEL_LINE = 0xFF3A3A3A;
-    private static final int SLOT_BG = 0xFF2A2A2A;
-    private static final int SLOT_LIGHT = 0xFF555555;
-    private static final int SLOT_DARK = 0xFF141414;
-    private static final int TEXT = 0xFFEDEDED;
-    private static final int TEXT_DIM = 0xFFB0B0B0;
-    private static final int OK_COLOR = 0xFF8FD07A;
-    private static final int BAD_COLOR = 0xFFFF7070;
-    private static final int MET_COLOR = 0xFFE0C060;
-    private static final int PROGRESS_TRACK = 0xFF3A3A3A;
+    /** 原版容器色板（RESEARCH_2026-11-14_原版UI美术风格.md §3）：板身 / 黑边 / 亮棱 / 暗棱。 */
+    private static final int PANEL_BODY = 0xFFC6C6C6;
+    private static final int PANEL_EDGE = 0xFF000000;
+    private static final int PANEL_LIGHT = 0xFFFFFFFF;
+    private static final int PANEL_DARK = 0xFF555555;
+    /** 槽位色板（同报告 §4）：槽底 / 上左暗棱 / 下右亮棱。 */
+    private static final int SLOT_BODY = 0xFF8B8B8B;
+    private static final int SLOT_DARK = 0xFF373737;
+    private static final int SLOT_LIGHT = 0xFFFFFFFF;
+    /** 浅色板上的正文 / 次要文字。 */
+    private static final int TEXT = 0xFF404040;
+    private static final int TEXT_DIM = 0xFF5A5A5A;
+    /** 树画布是深色视图：卡片文字与状态色另用一套，保证对比度。 */
+    private static final int NODE_TEXT = 0xFFF0F0F0;
+    private static final int NODE_DIM = 0xFF9A9A9A;
+    private static final int NODE_OK = 0xFF8FD07A;
+    private static final int NODE_MET = 0xFFE0C060;
+    /** 按钮沿用原版 button 结构（黑边 + #AAAAAA 顶棱 + #565656 底棱），颜色只表达状态。 */
+    private static final int BUTTON_EDGE = 0xFF000000;
+    private static final int BUTTON_LIGHT = 0xFFAAAAAA;
+    private static final int BUTTON_DARK = 0xFF565656;
+    private static final int BUTTON_ENABLED = 0xFF3E6B25;
+    private static final int BUTTON_DISABLED = 0xFF8B8B8B;
+    private static final int BUTTON_BAD = 0xFF7A2A2A;
+    private static final int BUTTON_DONE = 0xFF2C4A22;
+    private static final int OK_COLOR = 0xFF2C6B1E;
+    private static final int BAD_COLOR = 0xFF9A2222;
+    private static final int MET_COLOR = 0xFF7A5A00;
+    private static final int BAR_OK = 0xFF55AA33;
+    private static final int PROGRESS_TRACK = 0xFF555555;
     /** 自动研究进度（转换机）。 */
     private static final int AUTO_COLOR = 0xFF35C4F0;
     /** 手动研究进度（台内提交 / 任务奖励）。 */
@@ -104,6 +127,8 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     private static final int UNLOCK_HIGHLIGHT = 0xFFE0C060;
     /** 指向反方向的连线（子节点在父节点左侧）：用黄色区分，避免和常规前向连线混在一起。 */
     private static final int BACKWARD_COLOR = 0xFFE0C060;
+    /** 分栏线常态只留一条淡痕：面板自己的黑边已经隔开了。 */
+    private static final int DIVIDER = 0x60FFFFFF;
     /** 连线分三遍画：普通 → 蓝 → 黄，后画的不会被先画的细线盖住。 */
     private static final int EDGE_NORMAL = 0;
     private static final int EDGE_REQUIRE = 1;
@@ -200,6 +225,29 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
     }
 
+    // ==================== 布局包读写口 ====================
+
+    /** 整屏就是容器面板：{@code leftPos/topPos} 由布局包下发的偏移改写。 */
+    @Override
+    public int catoxides$panelLeft() {
+        return leftPos;
+    }
+
+    @Override
+    public int catoxides$panelTop() {
+        return topPos;
+    }
+
+    @Override
+    public void catoxides$setPanelLeft(int left) {
+        leftPos = left;
+    }
+
+    @Override
+    public void catoxides$setPanelTop(int top) {
+        topPos = top;
+    }
+
     /** 原版会在 leftPos/topPos 处画标题与「物品栏」标签；本屏不要这些文字。 */
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -229,12 +277,14 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         solved = LayoutSolver.solve(tree,
                 new UiRect(INSET, INSET, boundsW, boundsH), this::autoSize, TechLayoutStore::warn);
 
-        canvas = panelRect(TechLayoutLoader.PANEL_CANVAS);
-        research = panelRect(TechLayoutLoader.PANEL_RESEARCH);
-        target = panelRect(TechLayoutLoader.PANEL_TARGET);
-        progress = panelRect(TechLayoutLoader.PANEL_PROGRESS);
-        inventory = panelRect(TechLayoutLoader.PANEL_INVENTORY);
-        delivery = panelRect(TechLayoutLoader.PANEL_DELIVERY);
+        // F8 元素偏移叠在引擎矩形上：分栏结构归布局文件，单独挪块归 ui-layout.json。
+        canvas = shift(panelRect(TechLayoutLoader.PANEL_CANVAS), TechUiTargets.canvas());
+        research = shift(panelRect(TechLayoutLoader.PANEL_RESEARCH), TechUiTargets.research());
+        IUiEditTarget rightColumn = TechUiTargets.rightColumn();
+        target = shift(panelRect(TechLayoutLoader.PANEL_TARGET), rightColumn);
+        progress = shift(panelRect(TechLayoutLoader.PANEL_PROGRESS), rightColumn);
+        inventory = shift(panelRect(TechLayoutLoader.PANEL_INVENTORY), rightColumn);
+        delivery = shift(panelRect(TechLayoutLoader.PANEL_DELIVERY), rightColumn);
 
         targetButton = target == null ? null
                 : new UiRect(target.x() + BUTTON_INSET, target.y() + target.height() - TARGET_BUTTON_H - 3,
@@ -405,18 +455,19 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     }
 
     private UiRect collapseButtonRect() {
-        if (collapsibleRect == null) {
+        UiRect rect = shift(collapsibleRect, TechUiTargets.rightColumn());
+        if (rect == null) {
             return null;
         }
-        int width = collapsibleRect.width();
+        int width = rect.width();
         if (collapsibleCollapsed) {
             int button = Math.max(1, Math.min(18, width));
-            return new UiRect(collapsibleRect.x() + (width - button) / 2,
-                    collapsibleRect.y() + 3, button, 18);
+            return new UiRect(rect.x() + (width - button) / 2,
+                    rect.y() + 3, button, 18);
         }
         int button = Math.min(14, Math.max(0, width - 4));
-        return new UiRect(collapsibleRect.x() + width - button - 2,
-                collapsibleRect.y() + 2, button, 14);
+        return new UiRect(rect.x() + width - button - 2,
+                rect.y() + 2, button, 14);
     }
 
     private UiRect panelRect(String panelId) {
@@ -425,6 +476,20 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         }
         LayoutSolver.Solved found = solved.find(panelId);
         return found == null ? null : found.rect();
+    }
+
+    /** F8 基准矩形：引擎解出的原始矩形，不含元素偏移（偏移由目标自己保存）。 */
+    public @Nullable UiRect enginePanelRect(String panelId) {
+        return panelRect(panelId);
+    }
+
+    /** 右列容器的引擎矩形：折叠后是窄条，展开后是四块面板的总高。 */
+    public @Nullable UiRect engineRightColumnRect() {
+        return collapsibleRect;
+    }
+
+    private static @Nullable UiRect shift(@Nullable UiRect rect, IUiEditTarget target) {
+        return rect == null ? null : rect.offset(target.offsetX(), target.offsetY());
     }
 
     private int autoSize(String rule) {
@@ -675,10 +740,27 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         drawCollapseButton(graphics, mouseX, mouseY);
     }
 
-    private void fillPanel(GuiGraphics graphics, UiRect rect) {
-        graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height(), PANEL_BG);
-        graphics.fill(rect.x(), rect.y() + rect.height() - 1,
-                rect.x() + rect.width(), rect.y() + rect.height(), PANEL_LINE);
+    /** 原版容器面板：黑边一圈 + 上左白棱 / 下右暗棱 + 板身。 */
+    private static void fillPanel(GuiGraphics graphics, UiRect rect) {
+        int x = rect.x();
+        int y = rect.y();
+        int w = rect.width();
+        int h = rect.height();
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        graphics.fill(x, y, x + w, y + h, PANEL_BODY);
+        graphics.fill(x, y, x + w, y + 1, PANEL_EDGE);
+        graphics.fill(x, y + h - 1, x + w, y + h, PANEL_EDGE);
+        graphics.fill(x, y, x + 1, y + h, PANEL_EDGE);
+        graphics.fill(x + w - 1, y, x + w, y + h, PANEL_EDGE);
+        if (w < 4 || h < 4) {
+            return;
+        }
+        graphics.fill(x + 1, y + 1, x + w - 1, y + 2, PANEL_LIGHT);
+        graphics.fill(x + 1, y + 1, x + 2, y + h - 1, PANEL_LIGHT);
+        graphics.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, PANEL_DARK);
+        graphics.fill(x + w - 2, y + 1, x + w - 1, y + h - 1, PANEL_DARK);
     }
 
     private void drawTabsPanel(GuiGraphics graphics) {
@@ -695,13 +777,14 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
                 break;
             }
             boolean active = page.id().equals(currentPage);
-            int fill = active ? 0xFF3A3A3A : 0xFF1E1E1E;
-            int border = active ? 0xFFD0D0D0 : 0xFF3F3F3F;
-            graphics.fill(x, tabY, x + tabW, tabY + TAB_ROW_H, fill);
-            graphics.fill(x, tabY, x + tabW, tabY + 1, border);
-            graphics.fill(x, tabY + TAB_ROW_H - 1, x + tabW, tabY + TAB_ROW_H, border);
-            graphics.fill(x, tabY, x + 1, tabY + TAB_ROW_H, border);
-            graphics.fill(x + tabW - 1, tabY, x + tabW, tabY + TAB_ROW_H, border);
+            graphics.fill(x, tabY, x + tabW, tabY + TAB_ROW_H, active ? PANEL_BODY : SLOT_BODY);
+            graphics.fill(x, tabY, x + tabW, tabY + 1, PANEL_EDGE);
+            graphics.fill(x, tabY + TAB_ROW_H - 1, x + tabW, tabY + TAB_ROW_H, PANEL_EDGE);
+            graphics.fill(x, tabY, x + 1, tabY + TAB_ROW_H, PANEL_EDGE);
+            graphics.fill(x + tabW - 1, tabY, x + tabW, tabY + TAB_ROW_H, PANEL_EDGE);
+            if (active) {
+                graphics.fill(x + 1, tabY + 1, x + tabW - 1, tabY + 2, PANEL_LIGHT);
+            }
             Item icon = TechItems.resolve(page.icon());
             if (icon != null) {
                 graphics.renderItem(new ItemStack(icon), x + 2, tabY + 2);
@@ -864,7 +947,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
 
         String state = unlocked ? tr("tech_tree_pack.ui.unlocked")
                 : met ? tr("tech_tree_pack.ui.available") : tr("tech_tree_pack.ui.locked");
-        int stateColor = unlocked ? OK_COLOR : met ? MET_COLOR : 0xFF808080;
+        int stateColor = unlocked ? NODE_OK : met ? NODE_MET : NODE_DIM;
         graphics.drawString(font, font.plainSubstrByWidth(state, NODE_W - 10),
                 x + 5, y + 26, stateColor, false);
         drawProgressBar(graphics, x + 5, y + NODE_H - 5, NODE_W - 10, 3,
@@ -880,7 +963,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         double wy = toContentY(mouseY);
         boolean hovered = wx >= x && wx < x + NODE_W && wy >= y && wy < y + NODE_H;
         if (textW <= maxW || (!hovered && !node.equals(selected))) {
-            graphics.drawString(font, font.plainSubstrByWidth(title, maxW), x + 25, y + 7, TEXT, false);
+            graphics.drawString(font, font.plainSubstrByWidth(title, maxW), x + 25, y + 7, NODE_TEXT, false);
             return;
         }
         int span = textW + 24;
@@ -888,7 +971,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         int offset = phase < 12 ? 0 : phase - 12;
         // 裁剪矩形是屏幕坐标，不随 pose 缩放。
         graphics.enableScissor(screenX(x + 25), screenY(y + 4), screenX(x + NODE_W - 3), screenY(y + 20));
-        graphics.drawString(font, title, x + 25 - offset, y + 7, TEXT, false);
+        graphics.drawString(font, title, x + 25 - offset, y + 7, NODE_TEXT, false);
         graphics.disableScissor();
     }
 
@@ -937,9 +1020,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         boolean enabled = ready && affordable && hasTarget && !targetComplete
                 && TechClientState.boundPos() != null;
 
-        graphics.fill(x, y, x + RESEARCH_CARD_W, y + RESEARCH_CARD_H, 0xFF1E1E1E);
-        graphics.fill(x, y, x + RESEARCH_CARD_W, y + 1, 0xFF3F3F3F);
-        graphics.fill(x, y + RESEARCH_CARD_H - 1, x + RESEARCH_CARD_W, y + RESEARCH_CARD_H, 0xFF3F3F3F);
+        fillPanel(graphics, new UiRect(x, y, RESEARCH_CARD_W, RESEARCH_CARD_H));
 
         Item icon = TechItems.resolve(entry.icon());
         if (icon != null) {
@@ -959,25 +1040,29 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         int bw = RESEARCH_CARD_W - 8;
         String label;
         int color;
+        int textColor = 0xFFFFFFFF;
         if (!ready) {
             label = tr("tech_tree_pack.ui.cooldown", (remaining + 999) / 1000);
-            color = 0xFF3A3220;
+            color = BUTTON_DISABLED;
+            textColor = TEXT;
         } else if (!affordable) {
             label = tr("tech_tree_pack.ui.insufficient");
-            color = 0xFF402222;
+            color = BUTTON_BAD;
         } else if (!hasTarget) {
             label = tr("tech_tree_pack.ui.select_research_first");
-            color = 0xFF2A2A2A;
+            color = BUTTON_DISABLED;
+            textColor = TEXT;
         } else if (targetComplete) {
             label = tr("tech_tree_pack.ui.research_done");
-            color = 0xFF2C3F26;
+            color = BUTTON_DONE;
         } else {
             label = tr("tech_tree_pack.ui.submit");
-            color = enabled ? 0xFF365322 : 0xFF2A2A2A;
+            color = enabled ? BUTTON_ENABLED : BUTTON_DISABLED;
+            if (!enabled) {
+                textColor = TEXT;
+            }
         }
-        graphics.fill(bx, by, bx + bw, by + RESEARCH_BUTTON_H, color);
-        graphics.fill(bx, by, bx + bw, by + 1, 0xFF777777);
-        drawButtonLabel(graphics, label, bx + 2, by + 2, bw - 4, 0xFFFFFFFF);
+        drawButton(graphics, bx, by, bw, RESEARCH_BUTTON_H, color, label, textColor);
     }
 
     private TechTree.Research researchButtonAt(double mouseX, double mouseY) {
@@ -1036,28 +1121,27 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         String active = TechClientState.activeNode();
         String label;
         int color;
+        int textColor = 0xFFFFFFFF;
         boolean enabled = false;
         if (!active.isEmpty()) {
             label = tr("tech_tree_pack.ui.stop_research");
-            color = 0xFF402222;
             enabled = TechClientState.boundPos() != null;
+            color = enabled ? BUTTON_BAD : BUTTON_DISABLED;
         } else if (selected == null || TechClientState.isUnlocked(selected.id())) {
             label = tr("tech_tree_pack.ui.start_research");
-            color = 0xFF2A2A2A;
+            color = BUTTON_DISABLED;
         } else if (!TechClientState.isMet(selected.id())) {
             label = tr("tech_tree_pack.ui.research_unmet");
-            color = 0xFF2A2A2A;
+            color = BUTTON_DISABLED;
         } else {
             label = tr("tech_tree_pack.ui.start_research");
-            color = 0xFF365322;
             enabled = TechClientState.boundPos() != null;
+            color = enabled ? BUTTON_ENABLED : BUTTON_DISABLED;
         }
-        graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height(), color);
-        graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + 1, 0xFF777777);
-        graphics.fill(rect.x(), rect.y() + rect.height() - 1,
-                rect.x() + rect.width(), rect.y() + rect.height(), 0xFF000000);
-        drawButtonLabel(graphics, label, rect.x() + 2, rect.y() + 2,
-                Math.max(0, rect.width() - 4), enabled ? 0xFFFFFFFF : 0xFFB0B0B0);
+        if (!enabled) {
+            textColor = TEXT;
+        }
+        drawButton(graphics, rect.x(), rect.y(), rect.width(), rect.height(), color, label, textColor);
     }
 
     private void drawProgressPanel(GuiGraphics graphics) {
@@ -1070,7 +1154,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             drawUpgradeButton(graphics, upgradeButton);
         }
         int dividerY = Math.min(panel.y() + panel.height() - 1, panel.y() + 20);
-        graphics.fill(panel.x() + 1, dividerY, panel.x() + panel.width() - 1, dividerY + 1, PANEL_LINE);
+        graphics.fill(panel.x() + 1, dividerY, panel.x() + panel.width() - 1, dividerY + 1, PANEL_DARK);
 
         int contentTop = progressContentTop();
         int contentBottom = progressContentBottom();
@@ -1164,22 +1248,21 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         TechTree.TableSpec.Upgrade upgrade = nextUpgrade();
         String label;
         int color;
+        int textColor = 0xFFFFFFFF;
         boolean enabled = false;
         if (upgrade == null) {
             label = tr("tech_tree_pack.ui.upgrade_max");
-            color = 0xFF2A2A2A;
+            color = BUTTON_DISABLED;
         } else {
             boolean ok = canAfford(upgrade.costs());
             label = tr("tech_tree_pack.ui.upgrade_table", roman(upgrade.to()));
-            color = ok ? 0xFF365322 : 0xFF402222;
             enabled = ok && TechClientState.boundPos() != null;
+            color = enabled ? BUTTON_ENABLED : ok ? BUTTON_DISABLED : BUTTON_BAD;
         }
-        graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height(), color);
-        graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + 1, 0xFF777777);
-        graphics.fill(rect.x(), rect.y() + rect.height() - 1,
-                rect.x() + rect.width(), rect.y() + rect.height(), 0xFF000000);
-        drawButtonLabel(graphics, label, rect.x() + 2, rect.y() + 3,
-                Math.max(0, rect.width() - 4), enabled ? 0xFFFFFFFF : 0xFFB0B0B0);
+        if (!enabled) {
+            textColor = TEXT;
+        }
+        drawButton(graphics, rect.x(), rect.y(), rect.width(), rect.height(), color, label, textColor);
     }
 
     /** 两段式进度条：蓝色 = 自动研究（转换机），金色 = 手动（提交物品 / 任务）；已解锁整条变绿。 */
@@ -1188,7 +1271,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         graphics.fill(x, y, x + w, y + h, PROGRESS_TRACK);
         int cost = node.researchCost();
         if (unlocked) {
-            graphics.fill(x, y, x + w, y + h, OK_COLOR);
+            graphics.fill(x, y, x + w, y + h, BAR_OK);
             return;
         }
         if (cost <= 0) {
@@ -1234,6 +1317,26 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             y += 11;
         }
         return y;
+    }
+
+    /** 原版 button 结构：黑边一圈，内侧上亮下暗；板身颜色只表达状态。 */
+    private void drawButton(GuiGraphics graphics, int x, int y, int w, int h,
+                            int body, String label, int labelColor) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        graphics.fill(x, y, x + w, y + h, body);
+        graphics.fill(x, y, x + w, y + 1, BUTTON_EDGE);
+        graphics.fill(x, y + h - 1, x + w, y + h, BUTTON_EDGE);
+        graphics.fill(x, y, x + 1, y + h, BUTTON_EDGE);
+        graphics.fill(x + w - 1, y, x + w, y + h, BUTTON_EDGE);
+        if (h > 3) {
+            graphics.fill(x + 1, y + 1, x + w - 1, y + 2, BUTTON_LIGHT);
+        }
+        if (h > 4) {
+            graphics.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, BUTTON_DARK);
+        }
+        drawButtonLabel(graphics, label, x + 2, y + (h - 8) / 2, w - 4, labelColor);
     }
 
     /** 按钮文字：放得下就居中，放不下就自动横向滚动（marquee）。 */
@@ -1302,11 +1405,11 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             return;
         }
         int x = progress.x() + progress.width() - 4;
-        graphics.fill(x, top, x + 2, bottom, 0xFF2A2A2A);
+        graphics.fill(x, top, x + 2, bottom, PANEL_EDGE);
         int thumbH = Math.max(16, viewH * viewH / lastPanelContentHeight);
         int maxScroll = lastPanelContentHeight - viewH;
         int thumbY = top + (int) ((long) (viewH - thumbH) * panelScroll / maxScroll);
-        graphics.fill(x, thumbY, x + 2, thumbY + thumbH, 0xFF8A8A8A);
+        graphics.fill(x, thumbY, x + 2, thumbY + thumbH, SLOT_BODY);
     }
 
     private void drawUnlockButton(GuiGraphics graphics, UiRect rect) {
@@ -1320,28 +1423,25 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
 
         String label;
         int color;
+        int textColor = 0xFFFFFFFF;
         if (unlocked) {
             label = tr("tech_tree_pack.ui.unlocked");
-            color = 0xFF2C3F26;
+            color = BUTTON_DONE;
         } else if (!met) {
             label = tr("tech_tree_pack.ui.locked");
-            color = 0xFF2A2A2A;
+            color = BUTTON_DISABLED;
+            textColor = TEXT;
         } else if (!researched) {
             label = tr("tech_tree_pack.ui.research_incomplete");
-            color = 0xFF402222;
+            color = BUTTON_BAD;
         } else if (!affordable) {
             label = tr("tech_tree_pack.ui.insufficient");
-            color = 0xFF402222;
+            color = BUTTON_BAD;
         } else {
             label = tr("tech_tree_pack.ui.unlock");
-            color = 0xFF365322;
+            color = BUTTON_ENABLED;
         }
-        graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height(), color);
-        graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + 1, 0xFF777777);
-        graphics.fill(rect.x(), rect.y() + rect.height() - 1,
-                rect.x() + rect.width(), rect.y() + rect.height(), 0xFF000000);
-        drawButtonLabel(graphics, label, rect.x() + 2, rect.y() + 6,
-                Math.max(0, rect.width() - 4), 0xFFFFFFFF);
+        drawButton(graphics, rect.x(), rect.y(), rect.width(), rect.height(), color, label, textColor);
     }
 
     private void drawInventoryPanel(GuiGraphics graphics) {
@@ -1381,24 +1481,27 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         }
     }
 
+    /** 原版 slot 精灵：槽底 #8B8B8B，上左暗棱 #373737、下右亮棱 #FFFFFF（凹槽观感）。 */
     private static void drawSlotFrame(GuiGraphics graphics, UiRect cell) {
         int x = cell.x();
         int y = cell.y();
-        graphics.fill(x, y, x + SLOT_CELL, y + SLOT_CELL, SLOT_BG);
-        graphics.fill(x, y, x + SLOT_CELL, y + 1, SLOT_LIGHT);
-        graphics.fill(x, y, x + 1, y + SLOT_CELL, SLOT_LIGHT);
-        graphics.fill(x, y + SLOT_CELL - 1, x + SLOT_CELL, y + SLOT_CELL, SLOT_DARK);
-        graphics.fill(x + SLOT_CELL - 1, y, x + SLOT_CELL, y + SLOT_CELL, SLOT_DARK);
+        graphics.fill(x, y, x + SLOT_CELL, y + SLOT_CELL, SLOT_BODY);
+        graphics.fill(x, y, x + SLOT_CELL, y + 1, SLOT_DARK);
+        graphics.fill(x, y, x + 1, y + SLOT_CELL, SLOT_DARK);
+        graphics.fill(x, y + SLOT_CELL - 1, x + SLOT_CELL, y + SLOT_CELL, SLOT_LIGHT);
+        graphics.fill(x + SLOT_CELL - 1, y, x + SLOT_CELL, y + SLOT_CELL, SLOT_LIGHT);
     }
 
     /** 右列折叠后只剩一条窄条：底与边框；展开按钮由 {@link #drawCollapseButton} 统一画。 */
     private void drawCollapsedStrip(GuiGraphics graphics) {
-        if (!collapsibleCollapsed || collapsibleRect == null) {
+        if (!collapsibleCollapsed) {
             return;
         }
-        UiRect rect = collapsibleRect;
-        graphics.fill(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height(), PANEL_BG);
-        graphics.fill(rect.x(), rect.y(), rect.x() + 1, rect.y() + rect.height(), PANEL_LINE);
+        UiRect rect = shift(collapsibleRect, TechUiTargets.rightColumn());
+        if (rect == null) {
+            return;
+        }
+        fillPanel(graphics, rect);
     }
 
     /** 常态显示分栏线（可拖提示），悬停/拖动时加粗提亮。 */
@@ -1406,7 +1509,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         for (Divider divider : dividers) {
             UiRect hit = divider.hit();
             boolean hot = isActive(divider) || hit.contains(mouseX, mouseY);
-            int color = hot ? HIGHLIGHT : PANEL_LINE;
+            int color = hot ? HIGHLIGHT : DIVIDER;
             int thickness = hot ? 3 : 1;
             if (divider.row()) {
                 int x = hit.x() + hit.width() / 2 - thickness / 2;
@@ -1432,13 +1535,21 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             return;
         }
         boolean hovered = button.contains(mouseX, mouseY);
-        graphics.fill(button.x(), button.y(), button.x() + button.width(),
-                button.y() + button.height(), hovered ? 0xFF3A3A3A : 0xFF2A2A2A);
-        graphics.fill(button.x(), button.y(), button.x() + button.width(), button.y() + 1, 0xFF777777);
+        int w = button.width();
+        int h = button.height();
+        graphics.fill(button.x(), button.y(), button.x() + w, button.y() + h,
+                hovered ? PANEL_BODY : SLOT_BODY);
+        graphics.fill(button.x(), button.y(), button.x() + w, button.y() + 1, BUTTON_EDGE);
+        graphics.fill(button.x(), button.y() + h - 1, button.x() + w, button.y() + h, BUTTON_EDGE);
+        graphics.fill(button.x(), button.y(), button.x() + 1, button.y() + h, BUTTON_EDGE);
+        graphics.fill(button.x() + w - 1, button.y(), button.x() + w, button.y() + h, BUTTON_EDGE);
+        if (h > 3) {
+            graphics.fill(button.x() + 1, button.y() + 1, button.x() + w - 1, button.y() + 2, PANEL_LIGHT);
+        }
         String glyph = collapsibleCollapsed ? "»" : "«";
         graphics.drawString(font, glyph,
-                button.x() + (button.width() - font.width(glyph)) / 2,
-                button.y() + (button.height() - 8) / 2, TEXT, false);
+                button.x() + (w - font.width(glyph)) / 2,
+                button.y() + (h - 8) / 2, TEXT, false);
     }
 
     // ==================== 交互 ====================
