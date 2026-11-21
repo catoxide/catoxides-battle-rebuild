@@ -1,5 +1,6 @@
 package example.contentpack.tech.compat;
 
+import com.catoxide.catoxidesbattlerebuild.core.registry.DebugStickCompat;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import example.contentpack.tech.network.ConverterOpenPayload;
@@ -56,6 +57,10 @@ public class StressConverterBlock extends HorizontalKineticBlock
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
+        // 调试棒右键交给原版改状态（这里返回 SUCCESS 会吃掉右键，调试棒的 useOn 就轮不到）。
+        if (DebugStickCompat.isDebugSticking(player, player.getMainHandItem())) {
+            return InteractionResult.PASS;
+        }
         if (level instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer, new ConverterOpenPayload(pos.immutable()));
         }

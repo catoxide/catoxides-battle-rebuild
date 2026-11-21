@@ -1,8 +1,5 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "top": "minecraft:block/bookshelf",
-    "side": "minecraft:block/oak_planks",
-    "bottom": "minecraft:block/oak_planks"
+    "particle": "minecraft:block/oak_planks"
   }
 }

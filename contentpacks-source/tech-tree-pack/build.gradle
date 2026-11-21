@@ -16,4 +16,9 @@ dependencies {
     compileOnly 'com.simibubi.create:create-1.21.1:6.0.10-281'
     compileOnly 'dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6'
     compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
+
+    // 可选外部 mod：TaCZ 1.1.8-r2（研究台外观借它的弹药台模型/贴图/渲染语义）。
+    // TaCZ 没有公开 maven，56MB jar 不入库，默认指向本机 mod 库；换机器用 -PtaczJar=<path>。
+    compileOnly files(file(findProperty('taczJar')
+            ?: 'D:/喵喵/PCL/.minecraft/versions/20260714/mods/tacz-neoforge-1.21.1-1.1.8-r2.jar'))
 }

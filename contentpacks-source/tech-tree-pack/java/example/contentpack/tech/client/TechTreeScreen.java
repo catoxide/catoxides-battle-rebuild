@@ -65,9 +65,16 @@ public final class TechTreeScreen extends Screen {
     private static final int AUTO_COLOR = 0xFF35C4F0;
     /** 手动研究进度（台内提交 / 任务奖励）。 */
     private static final int MANUAL_COLOR = 0xFFE0B040;
+    /** 蓝色高亮：选中节点的解锁需求（连线 + 需求节点外框）。 */
     private static final int HIGHLIGHT = 0xFF6FC8FF;
+    /** 黄色高亮：选中节点通向「可解锁」条目的连线，以及这些条目本身。 */
+    private static final int UNLOCK_HIGHLIGHT = 0xFFE0C060;
     /** 指向反方向的连线（子节点在父节点左侧）：用黄色区分，避免和常规前向连线混在一起。 */
     private static final int BACKWARD_COLOR = 0xFFE0C060;
+    /** 连线分三遍画：普通 → 蓝 → 黄，后画的不会被先画的细线盖住。 */
+    private static final int EDGE_NORMAL = 0;
+    private static final int EDGE_REQUIRE = 1;
+    private static final int EDGE_UNLOCKS = 2;
     private static final int TARGET_BUTTON_Y = CONTENT_TOP + 22;
     private static final int UPGRADE_BUTTON_Y = CONTENT_TOP + 44;
     private static final int PANEL_INFO_DIVIDER_Y = CONTENT_TOP + 64;
@@ -301,9 +308,10 @@ public final class TechTreeScreen extends Screen {
         graphics.pose().pushPose();
         graphics.pose().translate((float) (viewLeft() + panX), (float) (viewTop() + panY), 0.0F);
         graphics.pose().scale((float) zoom, (float) zoom, 1.0F);
-        // 高亮连线单独走第二遍：重合时不会被先画的细线盖住。
-        drawEdges(graphics, false);
-        drawEdges(graphics, true);
+        // 高亮连线分层后画：重合时不会被先画的细线盖住。
+        drawEdges(graphics, EDGE_NORMAL);
+        drawEdges(graphics, EDGE_REQUIRE);
+        drawEdges(graphics, EDGE_UNLOCKS);
         for (TechNode node : pageNodes()) {
             drawNode(graphics, node, mouseX, mouseY);
         }
@@ -348,7 +356,7 @@ public final class TechTreeScreen extends Screen {
         return Math.max(54, 24 + font.width(page.title()) + 8);
     }
 
-    private void drawEdges(GuiGraphics graphics, boolean highlightPass) {
+    private void drawEdges(GuiGraphics graphics, int pass) {
         // 线宽按缩放折算，保证屏幕上至少 1 像素：缩小后不会被抹成看不见的发丝线。
         int unit = Math.max(1, (int) Math.ceil(1.0 / zoom));
         for (TechNode node : pageNodes()) {
@@ -357,8 +365,7 @@ public final class TechTreeScreen extends Screen {
                 if (from == null || !onPage(from) || !TechClientState.isVisible(from.id())) {
                     continue;
                 }
-                boolean highlight = selected == node && selectedParents.contains(require);
-                if (highlight != highlightPass) {
+                if (edgePass(node, require) != pass) {
                     continue;
                 }
                 int x1 = nodeX(from) + NODE_W;
@@ -367,15 +374,38 @@ public final class TechTreeScreen extends Screen {
                 int y2 = nodeY(node) + NODE_H / 2;
                 int mid = (x1 + x2) / 2;
                 // 子节点在父节点左侧 = 反向连线（示意图坐标里常见的回流），用黄色区分。
-                int color = highlight ? HIGHLIGHT
+                int color = pass == EDGE_REQUIRE ? HIGHLIGHT
+                        : pass == EDGE_UNLOCKS ? UNLOCK_HIGHLIGHT
                         : x2 < x1 ? BACKWARD_COLOR
                         : TechClientState.isUnlocked(require) ? 0xFF6FBF5A : 0xFF4A4A4A;
-                int thick = highlight ? unit * 2 : unit;
+                int thick = pass == EDGE_NORMAL ? unit : unit * 2;
                 graphics.fill(Math.min(x1, mid), y1 - thick, Math.max(x1, mid), y1 + thick, color);
                 graphics.fill(mid - thick, Math.min(y1, y2), mid + thick, Math.max(y1, y2), color);
                 graphics.fill(Math.min(mid, x2), y2 - thick, Math.max(mid, x2), y2 + thick, color);
             }
         }
+    }
+
+    /** 连线归属：选中节点的解锁需求（蓝）/ 选中节点通向的可解锁条目（黄）/ 普通。 */
+    private int edgePass(TechNode node, String require) {
+        if (selected == null) {
+            return EDGE_NORMAL;
+        }
+        if (selected == node && selectedParents.contains(require)) {
+            return EDGE_REQUIRE;
+        }
+        if (selected.id().equals(require) && isUnlockChild(node)) {
+            return EDGE_UNLOCKS;
+        }
+        return EDGE_NORMAL;
+    }
+
+    /** node 以选中节点为解锁需求、且当前条件已满足但尚未解锁：即「可解锁」条目。 */
+    private boolean isUnlockChild(TechNode node) {
+        return selected != null && selected != node
+                && TechClientState.isMet(node.id())
+                && !TechClientState.isUnlocked(node.id())
+                && prereqIds(node).contains(selected.id());
     }
 
     private void drawNode(GuiGraphics graphics, TechNode node, int mouseX, int mouseY) {
@@ -384,13 +414,18 @@ public final class TechTreeScreen extends Screen {
         boolean unlocked = TechClientState.isUnlocked(node.id());
         boolean met = TechClientState.isMet(node.id());
         boolean parent = selectedParents.contains(node.id());
+        boolean unlockChild = isUnlockChild(node);
+        boolean selectedMet = selected == node && met && !unlocked;
 
         int fill = unlocked ? 0xFF27401F : met ? 0xFF43391C : 0xFF232323;
         int border = selected == node ? 0xFFFFFFFF
                 : parent ? HIGHLIGHT
-                : unlocked ? 0xFF6FBF5A : met ? 0xFFC9A227 : 0xFF555555;
+                : unlockChild ? UNLOCK_HIGHLIGHT
+                : unlocked ? 0xFF6FBF5A : 0xFF555555;
         if (parent) {
             graphics.fill(x - 2, y - 2, x + NODE_W + 2, y + NODE_H + 2, HIGHLIGHT);
+        } else if (unlockChild || selectedMet) {
+            graphics.fill(x - 2, y - 2, x + NODE_W + 2, y + NODE_H + 2, UNLOCK_HIGHLIGHT);
         }
         graphics.fill(x, y, x + NODE_W, y + NODE_H, fill);
         graphics.fill(x, y, x + NODE_W, y + 1, border);

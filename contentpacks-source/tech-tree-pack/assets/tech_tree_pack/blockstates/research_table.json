@@ -1,7 +1,16 @@
 {
   "variants": {
-    "tier=1": { "model": "tech_tree_pack:block/research_table" },
-    "tier=2": { "model": "tech_tree_pack:block/research_table_tier2" },
-    "tier=3": { "model": "tech_tree_pack:block/research_table_tier3" }
+    "facing=north,tier=1": { "model": "tech_tree_pack:block/research_table" },
+    "facing=north,tier=2": { "model": "tech_tree_pack:block/research_table" },
+    "facing=north,tier=3": { "model": "tech_tree_pack:block/research_table" },
+    "facing=south,tier=1": { "model": "tech_tree_pack:block/research_table" },
+    "facing=south,tier=2": { "model": "tech_tree_pack:block/research_table" },
+    "facing=south,tier=3": { "model": "tech_tree_pack:block/research_table" },
+    "facing=west,tier=1": { "model": "tech_tree_pack:block/research_table" },
+    "facing=west,tier=2": { "model": "tech_tree_pack:block/research_table" },
+    "facing=west,tier=3": { "model": "tech_tree_pack:block/research_table" },
+    "facing=east,tier=1": { "model": "tech_tree_pack:block/research_table" },
+    "facing=east,tier=2": { "model": "tech_tree_pack:block/research_table" },
+    "facing=east,tier=3": { "model": "tech_tree_pack:block/research_table" }
   }
 }

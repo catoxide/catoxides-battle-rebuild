@@ -11,15 +11,16 @@
     "sound": "wood",
     "lightLevel": 0,
     "friction": 0.6,
-    "transparent": false,
+    "transparent": true,
     "randomTicks": false,
     "requiresTool": false,
     "solid": true
   },
   "properties": [
-    { "name": "tier", "type": "enum", "values": ["1", "2", "3"], "default": "1", "labelZh": "层级" }
+    { "name": "tier", "type": "enum", "values": ["1", "2", "3"], "default": "1", "labelZh": "层级" },
+    { "name": "facing", "type": "direction", "values": ["north", "south", "west", "east"], "default": "north", "labelZh": "朝向" }
   ],
-  "blockEntity": null,
+  "blockEntity": { "type": "generic" },
   "loot": { "selfDrop": true },
   "tags": [
     "minecraft:mineable/axe"

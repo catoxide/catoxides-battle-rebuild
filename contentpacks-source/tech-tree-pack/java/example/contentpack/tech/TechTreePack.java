@@ -1,21 +1,26 @@
 package example.contentpack.tech;
 
 import com.catoxide.catoxidesbattlerebuild.CatoxidesBattleRebuildConstants;
+import com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientItemExtensionRegistrar;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientRenderRegistrar;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPack;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackContext;
 import com.catoxide.catoxidesbattlerebuild.core.quest.QuestEvents;
 import com.catoxide.catoxidesbattlerebuild.core.quest.QuestSystem;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BatchContentRegistrar;
+import com.catoxide.catoxidesbattlerebuild.core.registry.ContentHolders;
+import com.catoxide.catoxidesbattlerebuild.core.registry.DebugStickCompat;
 import com.catoxide.catoxidesbattlerebuild.core.tech.TechHooks;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
+import example.contentpack.tech.client.ResearchTableItemRenderer;
+import example.contentpack.tech.client.ResearchTableRenderer;
 import example.contentpack.tech.client.StressConverterRenderer;
 import example.contentpack.tech.command.TechCommand;
 import example.contentpack.tech.compat.CreateStressCompat;
 import example.contentpack.tech.network.TechNetwork;
 import example.contentpack.tech.network.TechOpenPayload;
 import example.contentpack.tech.quest.TechQuestBridge;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -23,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -131,13 +137,36 @@ public class TechTreePack implements ContentPack {
         LogManager.serverInfo(TAG, "TechTreePack registered");
     }
 
+    /**
+     * 研究台外观：BER 画 TaCZ 弹药工作台（方块本体模型是空壳，见 blockstates）。
+     * 未装 TaCZ 时渲染器内部退回原版制图台，不会隐形。
+     */
     @Override
     public void registerClientRenderers(ClientRenderRegistrar registrar) {
+        ContentHolders.blockEntityType(BatchContentRegistrar.beTypeLocation(TechBlocks.RESEARCH_TABLE))
+                .ifPresentOrElse(holder -> registrar.registerBlockEntity(holder, ResearchTableRenderer::new),
+                        () -> LogManager.clientWarn(TAG,
+                                "research table BE type missing; block entity renderer not registered"));
+
         // 注册压力转换器方块实体渲染器（仅在 Create 加载时可用）
         if (CreateStressCompat.BLOCK_ENTITY != null) {
             registrar.registerBlockEntity(CreateStressCompat.BLOCK_ENTITY, StressConverterRenderer::new);
             LogManager.clientStartup(TAG, "Registered StressConverterRenderer via ContentPack interface");
         }
+    }
+
+    /** 研究台物品图标：builtin/entity 模型 + TaCZ 弹药台的 display transforms（渲染器里兜底）。 */
+    @Override
+    public void registerClientItemExtensions(ClientItemExtensionRegistrar registrar) {
+        ContentHolders.blockItem(TechBlocks.RESEARCH_TABLE).ifPresent(holder ->
+                registrar.register(holder.get(), new IClientItemExtensions() {
+                    private final ResearchTableItemRenderer renderer = new ResearchTableItemRenderer();
+
+                    @Override
+                    public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                        return renderer;
+                    }
+                }));
     }
 
     private static void onQuestCompleted(QuestEvents.QuestCompletedEvent event) {
@@ -152,6 +181,10 @@ public class TechTreePack implements ContentPack {
     private static void onRightClickResearchTable(PlayerInteractEvent.RightClickBlock event) {
         BlockState state = event.getLevel().getBlockState(event.getPos());
         if (!TechBlocks.isResearchTable(state)) {
+            return;
+        }
+        // 调试棒右键交给原版改状态：这里一旦取消事件，调试棒的 useOn 就轮不到。
+        if (DebugStickCompat.isDebugSticking(event.getEntity(), event.getItemStack())) {
             return;
         }
         event.setUseBlock(TriState.FALSE);

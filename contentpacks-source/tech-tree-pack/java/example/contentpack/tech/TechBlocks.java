@@ -1,11 +1,13 @@
 package example.contentpack.tech;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.Optional;
@@ -61,6 +63,12 @@ public final class TechBlocks {
             return state;
         }
         return state.setValue((Property) property, (Comparable) value.get());
+    }
+
+    /** 研究台朝向（无 facing 参数时按北向处理）。 */
+    public static Direction facing(BlockState state) {
+        Property<?> property = state.getBlock().getStateDefinition().getProperty("facing");
+        return property instanceof DirectionProperty facing ? state.getValue(facing) : Direction.NORTH;
     }
 
     private static Property<?> tierProperty(BlockState state) {
