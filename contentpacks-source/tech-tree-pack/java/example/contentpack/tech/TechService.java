@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,9 +17,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -548,6 +551,15 @@ public final class TechService {
     // ==================== 研究提交（按钮） ====================
 
     public static SubmitResult submitResearch(ServerPlayer player, String researchId, BlockPos tablePos) {
+        return submitResearch(player, researchId, tablePos, null);
+    }
+
+    /**
+     * @param delivery 研究界面的交付槽；非 {@code null} 时物品成本只从这一格扣，
+     *                 不够即拒（不回退背包，见 PLAN §4.1 用户拍板）。命令等无界面路径传 {@code null}。
+     */
+    public static SubmitResult submitResearch(ServerPlayer player, String researchId, BlockPos tablePos,
+                                              @Nullable Container delivery) {
         TechTree.Research entry = tree.research(researchId);
         if (entry == null) {
             return SubmitResult.UNKNOWN;
@@ -581,14 +593,10 @@ public final class TechService {
                 && now - last < entry.cooldownTicks() * MILLIS_PER_TICK) {
             return SubmitResult.COOLDOWN;
         }
-        for (TechCost cost : entry.costs()) {
-            if (!cost.canPay(player, tableKey)) {
-                return SubmitResult.INSUFFICIENT_RESOURCES;
-            }
+        if (!canPayAll(player, tableKey, entry.costs(), delivery)) {
+            return SubmitResult.INSUFFICIENT_RESOURCES;
         }
-        for (TechCost cost : entry.costs()) {
-            cost.pay(player, tableKey);
-        }
+        payAll(player, tableKey, entry.costs(), delivery);
         int awarded = active.autoComplete()
                 ? TechTiers.withManualBonus(entry.points())
                 : entry.points();
@@ -603,8 +611,61 @@ public final class TechService {
         return SubmitResult.OK;
     }
 
-    // ==================== 研究台升级 ====================
+    /**
+     * 成本整体校验。有交付槽时，同一物品的多条成本先合计再对槽位核对一次——
+     * 逐条核对会让「物品 A ×2 + 物品 A ×3」在槽里有 4 个时双双通过，扣到一半才发现不够。
+     */
+    private static boolean canPayAll(Player player, TechTableKey table, List<TechCost> costs,
+                                     @Nullable Container delivery) {
+        if (delivery == null) {
+            for (TechCost cost : costs) {
+                if (!cost.canPay(player, table)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        Map<ResourceLocation, Integer> itemDemand = new LinkedHashMap<>();
+        for (TechCost cost : costs) {
+            if (cost instanceof TechCost.ItemCost itemCost) {
+                if (TechItems.resolve(itemCost.itemId()) == null) {
+                    return false;
+                }
+                itemDemand.merge(itemCost.itemId(), itemCost.amount(), Integer::sum);
+            } else if (!cost.canPay(player, table)) {
+                return false;
+            }
+        }
+        for (Map.Entry<ResourceLocation, Integer> entry : itemDemand.entrySet()) {
+            Item item = TechItems.resolve(entry.getKey());
+            if (item == null || TechCost.count(delivery, item) < entry.getValue()) {
+                return false;
+            }
+        }
+        return true;
+    }
 
+    private static void payAll(ServerPlayer player, TechTableKey table, List<TechCost> costs,
+                               @Nullable Container delivery) {
+        if (delivery == null) {
+            for (TechCost cost : costs) {
+                cost.pay(player, table);
+            }
+            return;
+        }
+        for (TechCost cost : costs) {
+            if (cost instanceof TechCost.ItemCost itemCost) {
+                Item item = TechItems.resolve(itemCost.itemId());
+                if (item != null) {
+                    TechCost.consume(delivery, item, itemCost.amount());
+                }
+            } else {
+                cost.pay(player, table);
+            }
+        }
+    }
+
+    // ==================== 研究台升级 ====================
     public static UpgradeResult upgradeTable(ServerPlayer player, BlockPos pos) {
         TechTree current = tree;
         if (current == TechTree.EMPTY) {

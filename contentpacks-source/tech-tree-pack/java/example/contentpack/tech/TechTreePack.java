@@ -15,15 +15,17 @@ import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.tech.client.ResearchTableItemRenderer;
 import example.contentpack.tech.client.ResearchTableRenderer;
 import example.contentpack.tech.client.StressConverterRenderer;
+import example.contentpack.tech.client.TechClientScreens;
+import example.contentpack.tech.client.layout.TechLayoutSelfTest;
 import example.contentpack.tech.command.TechCommand;
 import example.contentpack.tech.compat.CreateStressCompat;
 import example.contentpack.tech.network.TechNetwork;
-import example.contentpack.tech.network.TechOpenPayload;
 import example.contentpack.tech.quest.TechQuestBridge;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,7 +37,6 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
@@ -100,8 +101,15 @@ public class TechTreePack implements ContentPack {
         // 3.1 完成任务 → 研究点计入当前研究目标（没有目标时丢弃，不设通用余额）
         NeoForge.EVENT_BUS.addListener(TechTreePack::onQuestCompleted);
 
-        // 4. 网络（S2C 状态/开界面/台子层级；C2S 请求/解锁/提交/升级）
+        // 4. 网络（S2C 状态/台子层级；C2S 请求/解锁/提交/升级）
         TechNetwork.register(context.getModEventBus());
+
+        // 4.1 容器菜单（开屏走 MenuType；交付槽在菜单里）+ 屏注册与布局自检只走客户端
+        TechMenus.register(context.getModEventBus());
+        if (CatoxidesBattleRebuildConstants.CLIENT) {
+            TechClientScreens.register(context.getModEventBus());
+            TechLayoutSelfTest.run();
+        }
 
         // 5. 右键研究台打开界面（双端拦截，服务端校验后下发 open）
         NeoForge.EVENT_BUS.addListener(TechTreePack::onRightClickResearchTable);
@@ -199,8 +207,13 @@ public class TechTreePack implements ContentPack {
                     new TechRequirementEngine.Context(event.getPos(), tier);
             TechService.bindTable(player, event.getPos(), tier);
             TechService.sync(player, context);
-            PacketDistributor.sendToPlayer(player,
-                    new TechOpenPayload(event.getPos(), tier));
+            player.openMenu(new SimpleMenuProvider(
+                            (id, inventory, p) -> new TechTreeMenu(id, inventory, event.getPos(), tier),
+                            net.minecraft.network.chat.Component.translatable("tech_tree_pack.ui.title")),
+                    buf -> {
+                        buf.writeBlockPos(event.getPos());
+                        buf.writeVarInt(tier);
+                    });
         }
     }
 }

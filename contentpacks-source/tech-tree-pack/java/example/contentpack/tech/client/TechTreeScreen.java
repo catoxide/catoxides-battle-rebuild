@@ -8,6 +8,7 @@ import example.contentpack.tech.TechRequirementEngine;
 import example.contentpack.tech.TechTiers;
 import example.contentpack.tech.TechTree;
 import example.contentpack.tech.TechTreeLoader;
+import example.contentpack.tech.TechTreeMenu;
 import example.contentpack.tech.network.TechResearchTargetPayload;
 import example.contentpack.tech.network.TechStateRequestPayload;
 import example.contentpack.tech.network.TechSubmitPayload;
@@ -16,11 +17,12 @@ import example.contentpack.tech.network.TechUnlockPayload;
 import example.contentpack.tech.network.TechUpgradePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -36,7 +38,7 @@ import java.util.List;
  * （研究目标与研究台升级），底部是该页的可提交研究项。
  * 节点可见性与「条件是否满足」都由服务端快照判定，客户端只负责展示。
  */
-public final class TechTreeScreen extends Screen {
+public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> {
 
     private static final int PAD = 12;
     private static final int TAB_Y = 26;
@@ -101,10 +103,11 @@ public final class TechTreeScreen extends Screen {
     private int panelScroll;
     private int lastPanelContentHeight;
 
-    public TechTreeScreen() {
-        super(Component.literal("Tech Tree"));
+    public TechTreeScreen(TechTreeMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
         this.tree = TechTreeLoader.load();
         this.currentPage = tree.pages().get(0).id();
+        TechClientState.bind(menu.tablePos(), menu.tier());
         if (Minecraft.getInstance().getConnection() != null) {
             PacketDistributor.sendToServer(new TechStateRequestPayload());
         }
@@ -116,10 +119,15 @@ public final class TechTreeScreen extends Screen {
         selectDefault();
     }
 
+    /** 界面层由 {@link #render} 自绘，容器底不画原版背景。 */
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    }
+
     /** 每秒向服务端要一次快照：背包变化、冷却结束、条件触发都能刷新。 */
     @Override
-    public void tick() {
-        super.tick();
+    protected void containerTick() {
+        super.containerTick();
         if (++syncTicks >= 20) {
             syncTicks = 0;
             if (Minecraft.getInstance().getConnection() != null) {

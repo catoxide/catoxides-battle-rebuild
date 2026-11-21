@@ -1,5 +1,6 @@
 {
   "key.categories.catoxides": "Catoxide's Battle Rebuild",
+  "tech_tree_pack.ui.title": "科技研究",
   "tech_tree_pack.ui.hint": "点击页签切换 · 左键拖动平移 · 滚轮缩放 · ESC 关闭",
   "tech_tree_pack.ui.no_selection": "选择一个节点查看详情",
   "tech_tree_pack.ui.costs": "消耗",

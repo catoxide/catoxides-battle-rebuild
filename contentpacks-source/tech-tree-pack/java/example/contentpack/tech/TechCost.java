@@ -2,6 +2,7 @@ package example.contentpack.tech;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -130,6 +131,32 @@ public sealed interface TechCost
                 stack.shrink(take);
                 remaining -= take;
             }
+        }
+    }
+
+    /** 单个容器（研究界面的交付槽）里的数量；与 {@link #count(Player, Item)} 分开，避免混口径。 */
+    static int count(Container container, Item item) {
+        int total = 0;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    static void consume(Container container, Item item, int amount) {
+        int remaining = amount;
+        for (int i = 0; i < container.getContainerSize() && remaining > 0; i++) {
+            ItemStack stack = container.getItem(i);
+            if (!stack.is(item)) {
+                continue;
+            }
+            int take = Math.min(remaining, stack.getCount());
+            stack.shrink(take);
+            remaining -= take;
+            container.setChanged();
         }
     }
 }

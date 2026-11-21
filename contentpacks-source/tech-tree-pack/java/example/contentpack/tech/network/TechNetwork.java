@@ -1,9 +1,11 @@
 package example.contentpack.tech.network;
 
 import example.contentpack.tech.TechService;
+import example.contentpack.tech.TechTreeMenu;
 import example.contentpack.tech.client.TechClientState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -26,9 +28,6 @@ public final class TechNetwork {
                             payload.unlocked(), payload.points(), payload.visible(),
                             payload.met(), payload.research(),
                             payload.activeNode(), payload.progress())));
-            registrar.playToClient(TechOpenPayload.TYPE, TechOpenPayload.CODEC,
-                    (payload, context) -> context.enqueueWork(
-                            () -> TechClientState.open(payload.pos(), payload.tier())));
             registrar.playToClient(TechTableSyncPayload.TYPE, TechTableSyncPayload.CODEC,
                     (payload, context) -> context.enqueueWork(
                             () -> TechClientState.updateTable(payload.pos(), payload.tier())));
@@ -77,8 +76,17 @@ public final class TechNetwork {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
+            // 开屏走菜单后，交付槽就在当前打开的菜单里；坐标以菜单为准，防止拿别处的槽付这张台子的账。
+            Container delivery = null;
+            if (player.containerMenu instanceof TechTreeMenu menu) {
+                if (!menu.tablePos().equals(payload.pos())) {
+                    message(player, "tech_tree_pack.msg.not_table");
+                    return;
+                }
+                delivery = menu.deliveryContainer();
+            }
             TechService.SubmitResult result =
-                    TechService.submitResearch(player, payload.researchId(), payload.pos());
+                    TechService.submitResearch(player, payload.researchId(), payload.pos(), delivery);
             switch (result) {
                 case OK -> message(player, "tech_tree_pack.msg.submitted");
                 case UNKNOWN -> message(player, "tech_tree_pack.msg.unknown_research");

@@ -1,5 +1,6 @@
 {
   "key.categories.catoxides": "Catoxide's Battle Rebuild",
+  "tech_tree_pack.ui.title": "Research",
   "tech_tree_pack.ui.hint": "Click tabs · Drag to pan · Scroll to zoom · ESC to close",
   "tech_tree_pack.ui.no_selection": "Select a node for details",
   "tech_tree_pack.ui.costs": "Costs",

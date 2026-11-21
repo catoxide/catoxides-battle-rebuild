@@ -1,7 +1,6 @@
 package example.contentpack.tech.client;
 
 import example.contentpack.tech.network.TechSyncPayload;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -95,11 +94,10 @@ public final class TechClientState {
         return boundTier;
     }
 
-    /** 服务端要求打开界面：绑定研究台并进入（界面渲染读 boundTier）。 */
-    public static void open(BlockPos pos, int tier) {
+    /** 容器屏构造时绑定研究台身份（坐标/层级随菜单开屏口令下发）。 */
+    public static void bind(BlockPos pos, int tier) {
         boundPos = pos;
         boundTier = tier;
-        Minecraft.getInstance().setScreen(new TechTreeScreen());
     }
 
     /** 升级成功后只刷新层级，不重开界面。 */
