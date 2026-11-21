@@ -81,14 +81,8 @@
           ]
         }
       ],
-      "costs": [
-        {
-          "type": "item",
-          "item": "minecraft:paper",
-          "amount": 8
-        }
-      ],
-      "points": 4,
+      "costs": [],
+      "points": 10,
       "cooldownTicks": 600
     },
     {
@@ -113,14 +107,8 @@
           ]
         }
       ],
-      "costs": [
-        {
-          "type": "item",
-          "item": "create:copper_sheet",
-          "amount": 8
-        }
-      ],
-      "points": 6,
+      "costs": [],
+      "points": 10,
       "cooldownTicks": 1200
     },
     {
@@ -145,14 +133,8 @@
           ]
         }
       ],
-      "costs": [
-        {
-          "type": "item",
-          "item": "create:copper_sheet",
-          "amount": 8
-        }
-      ],
-      "points": 6,
+      "costs": [],
+      "points": 10,
       "cooldownTicks": 1200
     },
     {
@@ -177,14 +159,8 @@
           ]
         }
       ],
-      "costs": [
-        {
-          "type": "item",
-          "item": "minecraft:paper",
-          "amount": 8
-        }
-      ],
-      "points": 4,
+      "costs": [],
+      "points": 10,
       "cooldownTicks": 600
     }
   ],

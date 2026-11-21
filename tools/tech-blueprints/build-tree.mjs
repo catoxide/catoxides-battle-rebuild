@@ -362,6 +362,10 @@ const pages = [
     { id: "barrels", title: "枪管", icon: `${NS}:barrel_762mm` },
     { id: "ammo", title: "弹药", icon: "tacz:9mm" },
 ];
+// 2026-11-22 临时测试开关：研究项免物品、每次固定 +10 科技点。
+// 原始 costs/points 仍留在条目里，改回 false 重新生成即可恢复。
+const FREE_RESEARCH = true;
+
 const research = [
     {
         id: "study_guns", title: "枪械测绘", desc: "整理已开发枪械的装配数据。",
@@ -395,7 +399,7 @@ const research = [
         costs: [{ type: "item", item: "minecraft:paper", amount: 8 }],
         points: 4, cooldownTicks: 600,
     },
-];
+].map((entry) => (FREE_RESEARCH ? { ...entry, costs: [], points: 10 } : entry));
 const table = {
     maxTier: 3,
     upgrades: [
@@ -480,7 +484,8 @@ function validate() {
         if (!pageIds.has(entry.page)) {
             problems.push(`研究项 ${entry.id} 的页签不存在: ${entry.page}`);
         }
-        if (entry.costs.length === 0) {
+        // FREE_RESEARCH 是临时测试口径，允许空 costs；恢复正式成本时这条校验重新生效。
+        if (entry.costs.length === 0 && !FREE_RESEARCH) {
             problems.push(`研究项 ${entry.id} 缺少 costs`);
         }
         const refs = [];
