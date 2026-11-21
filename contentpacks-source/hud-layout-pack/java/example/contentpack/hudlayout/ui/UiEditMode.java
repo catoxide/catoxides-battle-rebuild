@@ -88,6 +88,16 @@ public final class UiEditMode {
         return screen != null && screen == editing;
     }
 
+    /**
+     * 这张屏是否归本包编辑。没登记面板也没有可拖元素时返回 false，让按键落回屏幕自己
+     * （第三方容器屏可能自带 F8 语义，例如 tech-tree 的部件对换）。
+     */
+    private static boolean canEdit(AbstractContainerScreen<?> container) {
+        return isEditing(container)
+                || (ScreenPanels.idFor(container) != null && UiLayoutClient.isTracked(container))
+                || !UiEditTargets.present(container).isEmpty();
+    }
+
     private static void enter(AbstractContainerScreen<?> container) {
         ResourceLocation id = ScreenPanels.idFor(container);
         boolean tracked = UiLayoutClient.isTracked(container);
@@ -164,6 +174,9 @@ public final class UiEditMode {
             return;
         }
         if (HudLayoutClient.OPEN_EDITOR.matches(event.getKeyCode(), event.getScanCode())) {
+            if (!canEdit(container)) {
+                return;
+            }
             event.setCanceled(true);
             if (isEditing(container)) {
                 exit();
@@ -197,7 +210,7 @@ public final class UiEditMode {
         }
         if (!isEditing(container)) {
             // 键位也可能被改绑到鼠标键；键盘事件里拿不到鼠标键，只能在这里接
-            if (HudLayoutClient.OPEN_EDITOR.matchesMouse(event.getButton())) {
+            if (HudLayoutClient.OPEN_EDITOR.matchesMouse(event.getButton()) && canEdit(container)) {
                 event.setCanceled(true);
                 enter(container);
             }
