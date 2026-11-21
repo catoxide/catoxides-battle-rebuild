@@ -9,6 +9,7 @@ import com.catoxide.catoxidesbattlerebuild.client.renderer.DataDrivenMobRenderer
 import com.catoxide.catoxidesbattlerebuild.client.renderer.IronSwordRenderer;
 import com.catoxide.catoxidesbattlerebuild.client.renderer.ModularZombie2Renderer;
 import com.catoxide.catoxidesbattlerebuild.client.renderer.ModularZombieRenderer;
+import com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientItemExtensionRegistrar;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ClientRenderRegistrar;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackGraph;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackLoader;
@@ -24,6 +25,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -122,6 +124,28 @@ public class ClientInitializer {
             }
         }, ModWeapons.IRON_SWORD_WEAPON.get());
         LogManager.clientStartup("ClientInitializer", "IronSwordRenderer registered");
+
+        // 内容包物品扩展：pack 通过 registerClientItemExtensions 自注册（同渲染器的隔离规则）
+        for (ContentPackRegistry.LoadedPack loaded : ContentPackRegistry.getAllPacks()) {
+            if (ContentPackGraph.isQuarantined(loaded.id())) {
+                LogManager.clientWarn("ClientInitializer",
+                        "Skipping client item extensions for cancelled pack '{}'", loaded.id());
+                continue;
+            }
+            try {
+                loaded.pack().registerClientItemExtensions(new ClientItemExtensionRegistrar() {
+                    @Override
+                    public void register(Item item, IClientItemExtensions extensions) {
+                        event.registerItem(extensions, item);
+                    }
+                });
+            } catch (Exception | LinkageError e) {
+                // LinkageError = 包的 jar 没按当前 core 接口重编；只让这个包失去扩展，不能拖垮客户端
+                LogManager.clientWarn("ClientInitializer",
+                        "Failed to register client item extensions for pack '{}': {}",
+                        loaded.id(), e.toString());
+            }
+        }
     }
 
     // 不用 spark_core 的 ItemInHandModelRegisterEvent：它在 ITEM RegisterEvent 中途同步发出，

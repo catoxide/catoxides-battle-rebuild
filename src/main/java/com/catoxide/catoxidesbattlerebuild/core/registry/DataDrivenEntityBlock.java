@@ -2,6 +2,7 @@ package com.catoxide.catoxidesbattlerebuild.core.registry;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -96,6 +97,11 @@ public class DataDrivenEntityBlock extends BaseEntityBlock {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return MapCodec.unit(this);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return DataDrivenBlock.withPlacementFacing(this.defaultBlockState(), properties, context);
     }
 
     /** 本方块声明的状态参数（按声明序） */

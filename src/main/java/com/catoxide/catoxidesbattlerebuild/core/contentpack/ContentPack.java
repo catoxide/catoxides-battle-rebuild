@@ -86,4 +86,12 @@ public interface ContentPack {
      * 主 mod 不依赖任何 pack 的具体类（渲染器注册不再使用 instanceof）。
      */
     default void registerClientRenderers(ClientRenderRegistrar registrar) {}
+
+    /**
+     * 客户端物品扩展注册（Dist.CLIENT 下由主 mod 在 RegisterClientExtensionsEvent 中调用）
+     * <p>pack 在此通过 {@link ClientItemExtensionRegistrar} 给自己的物品挂
+     * {@link net.neoforged.neoforge.client.extensions.common.IClientItemExtensions}
+     * （自定义 BEWLR 等），主 mod 无需知道 pack 的具体物品类。
+     */
+    default void registerClientItemExtensions(ClientItemExtensionRegistrar registrar) {}
 }

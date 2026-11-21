@@ -1,10 +1,13 @@
 package com.catoxide.catoxidesbattlerebuild.core.registry;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.Collection;
@@ -125,6 +128,31 @@ public class DataDrivenBlock extends Block {
     /** 泛型方法统一通配符捕获：取值名解析与 setValue 在同一类型域内 */
     private static <T extends Comparable<T>> BlockState applyDefault(BlockState state, Property<T> p, String declared) {
         return p.getValue(declared).map(v -> state.setValue(p, v)).orElse(state);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return withPlacementFacing(this.defaultBlockState(), properties, context);
+    }
+
+    /**
+     * 声明了方向参数时按玩家朝向放置（与原版 {@code HORIZONTAL_FACING} 方块一致：正面朝玩家）。
+     * 只取声明序第一个 {@link DirectionProperty}；取值为纯水平方向时用水平朝向，
+     * 含竖直方向时退回最近视线方向（如 {@code FACING} 六向方块）。
+     */
+    static BlockState withPlacementFacing(BlockState state, List<Property<?>> properties,
+                                          BlockPlaceContext context) {
+        for (Property<?> property : properties) {
+            if (property instanceof DirectionProperty direction) {
+                Collection<Direction> values = direction.getPossibleValues();
+                boolean horizontalOnly = values.stream().allMatch(value -> value.getAxis().isHorizontal());
+                Direction facing = (horizontalOnly
+                        ? context.getHorizontalDirection()
+                        : context.getNearestLookingDirection()).getOpposite();
+                return values.contains(facing) ? state.setValue(direction, facing) : state;
+            }
+        }
+        return state;
     }
 
     /** 本方块声明的状态参数（按声明序） */
