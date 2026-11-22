@@ -374,8 +374,11 @@ const pages = [
 // 2026-11-22 临时测试开关：研究项免物品、每次固定 +10 科技点。
 // 原始 costs/points 仍留在条目里，改回 false 重新生成即可恢复。
 const FREE_RESEARCH = true;
+// 2026-11-23 研究点任务整条关闭：交付槽铁锭兑点是当前唯一测试口径，
+// 研究项（枪械测绘等四张卡）不再出现在研究台。改回 true 重新生成即恢复。
+const RESEARCH_TASKS = false;
 
-const research = [
+const researchCatalog = [
     {
         id: "study_guns", title: "枪械测绘", desc: "整理已开发枪械的装配数据。",
         page: "guns", icon: "minecraft:paper",
@@ -409,6 +412,7 @@ const research = [
         points: 4, cooldownTicks: 600,
     },
 ].map((entry) => (FREE_RESEARCH ? { ...entry, costs: [], points: 10 } : entry));
+const research = RESEARCH_TASKS ? researchCatalog : [];
 // 2026-11-23 起研究台升级整条关闭（对应 TechTreeScreen 不再画升级按钮）；
 // 改回 true 重新生成即恢复原 maxTier=3 的两级升级。
 const TABLE_UPGRADES = false;
