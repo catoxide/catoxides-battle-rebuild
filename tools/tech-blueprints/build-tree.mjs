@@ -10,6 +10,9 @@
  * 口径（说明 B34–B39）：节点 costs 留空（TBD）；枪节点奖励 = 枪身物品 ×1；
  * 枪机 / 枪管 / 弹药节点不设物品奖励；部件物品（枪身 65 / 枪管 10 / 枪机 33）在此注册。
  *
+ * 节点可见性（2026-11-23）：除根节点外，每个节点的 visibleWhen 都写成「前置任一」
+ * （多个前置为「或」），即任一前置被研发前整个节点在界面上隐藏；根节点 visibleWhen 为空。
+ *
  * 节点 tier（TechTiers 1..6）：源表「科技树tier」是 T0–T5，落库时 +1；
  * 枪机按 id 后缀 _tN（T0–T5）同样 +1；枪管 / 弹药取覆盖枪械的最低档 +1。
  * researchCost 显式写出，公式与 TechTiers.defaultResearchCost 一致（8 << tier-1）。
@@ -211,6 +214,8 @@ const anyRequirement = (ids) => ({
     type: "any",
     requirements: ids.map((id) => techRequirement([id])),
 });
+/** 节点可见性：任一前置被研发前整节点隐藏；无前置（根节点）恒可见。 */
+const visibleWhenFor = (ids) => (ids.length > 0 ? [anyRequirement(ids)] : []);
 
 // 1) 枪节点：示意图 x/z 定位，前置 = 主表 H 列（默认「和」）
 const gunPositions = new Set();
@@ -242,6 +247,7 @@ for (const gun of guns) {
         tier,
         researchCost: researchCostFor(tier),
         requirements: parents.length > 0 ? [techRequirement(parents)] : [],
+        visibleWhen: visibleWhenFor(parents),
         costs: [],
         rewards: [{ item: gun.frameItem, count: 1 }],
         quest: true,
@@ -287,6 +293,7 @@ for (const declaration of boltNodes) {
         researchCost: researchCostFor(tierValue),
         requirements: parents.length > 1 ? [anyRequirement(parents)]
                 : parents.length === 1 ? [techRequirement(parents)] : [],
+        visibleWhen: visibleWhenFor(parents),
         costs: [],
         rewards: [],
         quest: true,
@@ -324,6 +331,7 @@ barrelNodes.forEach((declaration, index) => {
         tier: tierValue,
         researchCost: researchCostFor(tierValue),
         requirements: [anyRequirement(covered)],
+        visibleWhen: visibleWhenFor(covered),
         costs: [],
         rewards: [],
         quest: true,
@@ -349,6 +357,7 @@ ammoNodes.forEach((declaration, index) => {
         tier: tierValue,
         researchCost: researchCostFor(tierValue),
         requirements: [anyRequirement(covered)],
+        visibleWhen: visibleWhenFor(covered),
         costs: [],
         rewards: [],
         quest: true,
@@ -400,7 +409,10 @@ const research = [
         points: 4, cooldownTicks: 600,
     },
 ].map((entry) => (FREE_RESEARCH ? { ...entry, costs: [], points: 10 } : entry));
-const table = {
+// 2026-11-23 起研究台升级整条关闭（对应 TechTreeScreen 不再画升级按钮）；
+// 改回 true 重新生成即恢复原 maxTier=3 的两级升级。
+const TABLE_UPGRADES = false;
+const TABLE_UPGRADE_SPEC = {
     maxTier: 3,
     upgrades: [
         {
@@ -419,9 +431,11 @@ const table = {
         },
     ],
 };
+const table = TABLE_UPGRADES ? TABLE_UPGRADE_SPEC : { maxTier: 1, upgrades: [] };
 const tree = {
     title: "枪械工程 · 蓝图研发",
-    points: { questReward: 1 },
+    // 研究点任务线已在 TechTreePack.QUEST_RESEARCH_LINE 关闭，配置也归零。
+    points: { questReward: 0 },
     pages,
     table,
     research,
@@ -464,7 +478,7 @@ function validate() {
             }
         }
         const refs = [];
-        for (const requirement of node.requirements) {
+        for (const requirement of [...node.requirements, ...node.visibleWhen]) {
             collectTechIds(requirement, refs);
         }
         for (const ref of refs) {

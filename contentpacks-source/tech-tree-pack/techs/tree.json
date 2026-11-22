@@ -1,7 +1,7 @@
 {
   "title": "枪械工程 · 蓝图研发",
   "points": {
-    "questReward": 1
+    "questReward": 0
   },
   "pages": [
     {
@@ -26,37 +26,8 @@
     }
   ],
   "table": {
-    "maxTier": 3,
-    "upgrades": [
-      {
-        "to": 2,
-        "costs": [
-          {
-            "type": "tech_point",
-            "amount": 2
-          },
-          {
-            "type": "item",
-            "item": "create:andesite_alloy",
-            "amount": 16
-          }
-        ]
-      },
-      {
-        "to": 3,
-        "costs": [
-          {
-            "type": "tech_point",
-            "amount": 4
-          },
-          {
-            "type": "item",
-            "item": "create:precision_mechanism",
-            "amount": 2
-          }
-        ]
-      }
-    ]
+    "maxTier": 1,
+    "upgrades": []
   },
   "research": [
     {
@@ -181,6 +152,7 @@
       "tier": 1,
       "researchCost": 8,
       "requirements": [],
+      "visibleWhen": [],
       "costs": [],
       "rewards": [
         {
@@ -210,6 +182,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_glock_17"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_glock_17"
+              ]
+            }
           ]
         }
       ],
@@ -245,6 +230,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_glock_17"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -274,6 +272,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_glock_17"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_glock_17"
+              ]
+            }
           ]
         }
       ],
@@ -309,6 +320,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m1a1_smg"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -338,6 +362,19 @@
           "type": "tech",
           "nodes": [
             "gun_classicr_mp9"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_mp9"
+              ]
+            }
           ]
         }
       ],
@@ -374,6 +411,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m1911"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_uzi"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -403,6 +459,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_m1911"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m1911"
+              ]
+            }
           ]
         }
       ],
@@ -438,6 +507,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_uzi"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -467,6 +549,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_car_15"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_car_15"
+              ]
+            }
           ]
         }
       ],
@@ -502,6 +597,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ak47"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -531,6 +639,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_ak47_spent_bullet"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak47_spent_bullet"
+              ]
+            }
           ]
         }
       ],
@@ -566,6 +687,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -595,6 +729,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_ak74"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74"
+              ]
+            }
           ]
         }
       ],
@@ -630,6 +777,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_aug"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -659,6 +819,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_hk_g3"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_g3"
+              ]
+            }
           ]
         }
       ],
@@ -694,6 +867,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m16a1"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -723,6 +909,19 @@
           "type": "tech",
           "nodes": [
             "gun_classicr_mp9"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_mp9"
+              ]
+            }
           ]
         }
       ],
@@ -759,6 +958,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74m"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m4a1"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -788,6 +1006,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_spr15hb"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_spr15hb"
+              ]
+            }
           ]
         }
       ],
@@ -823,6 +1054,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak47_spent_bullet"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -852,6 +1096,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_g36k"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_g36k"
+              ]
+            }
           ]
         }
       ],
@@ -887,6 +1144,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_g3"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -919,6 +1189,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_mp5a5"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -948,6 +1231,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_car_15"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_car_15"
+              ]
+            }
           ]
         }
       ],
@@ -984,6 +1280,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_mpx"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m16a1"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1013,6 +1328,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_ak47"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ak47"
+              ]
+            }
           ]
         }
       ],
@@ -1048,6 +1376,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak47_spent_bullet"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1077,6 +1418,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_m16a1"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m16a1"
+              ]
+            }
           ]
         }
       ],
@@ -1112,6 +1466,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ak47"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1141,6 +1508,19 @@
           "type": "tech",
           "nodes": [
             "gun_classicr_m1a1_smg"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m1a1_smg"
+              ]
+            }
           ]
         }
       ],
@@ -1176,6 +1556,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cr300"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1205,6 +1598,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_kac_ks_1"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_kac_ks_1"
+              ]
+            }
           ]
         }
       ],
@@ -1240,6 +1646,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m4a1"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1269,6 +1688,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_hk_g3"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_g3"
+              ]
+            }
           ]
         }
       ],
@@ -1304,6 +1736,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_fn_fal"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1336,6 +1781,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m4a1"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1365,6 +1823,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_ak74m"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74m"
+              ]
+            }
           ]
         }
       ],
@@ -1401,6 +1872,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk_g28"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m24_renewed"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1430,6 +1920,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_ak74m"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74m"
+              ]
+            }
           ]
         }
       ],
@@ -1465,6 +1968,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_95"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1494,6 +2010,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_qbz_95"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_95"
+              ]
+            }
           ]
         }
       ],
@@ -1529,6 +2058,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak103"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1558,6 +2100,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_m16a1"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m16a1"
+              ]
+            }
           ]
         }
       ],
@@ -1593,6 +2148,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_spr15hb"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1622,6 +2190,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_vector45"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_vector45"
+              ]
+            }
           ]
         }
       ],
@@ -1658,6 +2239,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_m16a3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_type_81"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1687,6 +2287,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_aug_a3"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_aug_a3"
+              ]
+            }
           ]
         }
       ],
@@ -1722,6 +2335,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ump45"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1754,6 +2380,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_zenit_ak105"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1783,6 +2422,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_camg_m4_sopmod2"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_camg_m4_sopmod2"
+              ]
+            }
           ]
         }
       ],
@@ -1819,6 +2471,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_type_97_gen2"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_qbz191_renewed"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1849,6 +2520,25 @@
           "nodes": [
             "gun_ccrp_m110",
             "gun_tacz_qbz_191"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_m110"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_191"
+              ]
+            }
           ]
         }
       ],
@@ -1884,6 +2574,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_aac_honeybadger"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1913,6 +2616,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_p90_shround_s"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_p90_shround_s"
+              ]
+            }
           ]
         }
       ],
@@ -1948,6 +2664,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_p90"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -1977,6 +2706,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_zenit_ak104"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_zenit_ak104"
+              ]
+            }
           ]
         }
       ],
@@ -2012,6 +2754,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_m110"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2041,6 +2796,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_mk14"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_mk14"
+              ]
+            }
           ]
         }
       ],
@@ -2076,6 +2844,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_km_ak74m"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2105,6 +2886,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_m249"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m249"
+              ]
+            }
           ]
         }
       ],
@@ -2140,6 +2934,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_95"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2169,6 +2976,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_hk_g28"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk_g28"
+              ]
+            }
           ]
         }
       ],
@@ -2204,6 +3024,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk21"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2236,6 +3069,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_scar_l"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2265,6 +3111,19 @@
           "type": "tech",
           "nodes": [
             "gun_classicr_qbz191_renewed"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_qbz191_renewed"
+              ]
+            }
           ]
         }
       ],
@@ -2301,6 +3160,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_g3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_scar_l"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2330,6 +3208,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_a545"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_a545"
+              ]
+            }
           ]
         }
       ],
@@ -2366,6 +3257,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_camg_mk18"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_p90_paw"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2399,6 +3309,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_rd704"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_191"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2428,6 +3357,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_hk416d"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk416d"
+              ]
+            }
           ]
         }
       ],
@@ -2464,6 +3406,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk416d"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_scar_h"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2493,6 +3454,19 @@
           "type": "tech",
           "nodes": [
             "gun_tacz_ai_awp"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ai_awp"
+              ]
+            }
           ]
         }
       ],
@@ -2528,6 +3502,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_191"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2560,6 +3547,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_ngsw_r_renewed"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2589,6 +3589,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_a545"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_a545"
+              ]
+            }
           ]
         }
       ],
@@ -2625,6 +3638,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_camg_mk18"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_rd704"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2654,6 +3686,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_camg_mk18"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_camg_mk18"
+              ]
+            }
           ]
         }
       ],
@@ -2689,6 +3734,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m95"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2718,6 +3776,19 @@
           "type": "tech",
           "nodes": [
             "gun_ccrp_sr25"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_sr25"
+              ]
+            }
           ]
         }
       ],
@@ -2753,6 +3824,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m60"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [
         {
@@ -2773,6 +3857,7 @@
       "tier": 1,
       "researchCost": 8,
       "requirements": [],
+      "visibleWhen": [],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -2792,6 +3877,19 @@
           "type": "tech",
           "nodes": [
             "bolt_pistol"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_pistol"
+              ]
+            }
           ]
         }
       ],
@@ -2817,6 +3915,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_pistol"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -2836,6 +3947,19 @@
           "type": "tech",
           "nodes": [
             "bolt_smg_t0"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_smg_t0"
+              ]
+            }
           ]
         }
       ],
@@ -2861,6 +3985,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_smg_t1"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -2880,6 +4017,19 @@
           "type": "tech",
           "nodes": [
             "bolt_smg_t2"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_smg_t2"
+              ]
+            }
           ]
         }
       ],
@@ -2905,6 +4055,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_smg_t3"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -2924,6 +4087,19 @@
           "type": "tech",
           "nodes": [
             "bolt_smg_t4"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_smg_t4"
+              ]
+            }
           ]
         }
       ],
@@ -2949,6 +4125,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_pistol"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -2968,6 +4157,19 @@
           "type": "tech",
           "nodes": [
             "bolt_ak_t1"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ak_t1"
+              ]
+            }
           ]
         }
       ],
@@ -2993,6 +4195,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ak_t2"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3012,6 +4227,19 @@
           "type": "tech",
           "nodes": [
             "bolt_ak_t3"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ak_t3"
+              ]
+            }
           ]
         }
       ],
@@ -3037,6 +4265,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ak_t4"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3056,6 +4297,19 @@
           "type": "tech",
           "nodes": [
             "bolt_smg_t1"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_smg_t1"
+              ]
+            }
           ]
         }
       ],
@@ -3081,6 +4335,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ar_t1"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3100,6 +4367,19 @@
           "type": "tech",
           "nodes": [
             "bolt_ar_t2"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ar_t2"
+              ]
+            }
           ]
         }
       ],
@@ -3125,6 +4405,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ar_t3"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3144,6 +4437,19 @@
           "type": "tech",
           "nodes": [
             "bolt_ar_t4"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ar_t4"
+              ]
+            }
           ]
         }
       ],
@@ -3169,6 +4475,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_hk_g3"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3188,6 +4507,19 @@
           "type": "tech",
           "nodes": [
             "bolt_hk_t1"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_hk_t1"
+              ]
+            }
           ]
         }
       ],
@@ -3213,6 +4545,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_hk_t2"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3232,6 +4577,19 @@
           "type": "tech",
           "nodes": [
             "bolt_hk_t3"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_hk_t3"
+              ]
+            }
           ]
         }
       ],
@@ -3257,6 +4615,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_hk_t4"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3276,6 +4647,19 @@
           "type": "tech",
           "nodes": [
             "bolt_smg_t2"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_smg_t2"
+              ]
+            }
           ]
         }
       ],
@@ -3301,6 +4685,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_sniper_t2"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3320,6 +4717,19 @@
           "type": "tech",
           "nodes": [
             "bolt_sniper_t3"
+          ]
+        }
+      ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_sniper_t3"
+              ]
+            }
           ]
         }
       ],
@@ -3345,6 +4755,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_sniper_t4"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3360,6 +4783,25 @@
       "tier": 4,
       "researchCost": 64,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ak_t3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ar_t3"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -3400,6 +4842,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_nr_t3"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3422,6 +4877,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_nr_t4"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3437,6 +4905,25 @@
       "tier": 4,
       "researchCost": 64,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_hk_t3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_ar_t3"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -3477,6 +4964,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_mg_t3"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3499,6 +4999,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "bolt_mg_t4"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3514,6 +5027,43 @@
       "tier": 1,
       "researchCost": 8,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_glock_17"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_mp5a5"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_uzi"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_mp9"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_mpx"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -3601,6 +5151,43 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m1911"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_uzi45"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m1a1_smg"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ump45"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_vector45"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3616,6 +5203,187 @@
       "tier": 2,
       "researchCost": 16,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak47_spent_bullet"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak103"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_dsa_sa58"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m24_renewed"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ak47"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_fn_fal"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_g3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_rpk"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_sks_tactical"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_type_81"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_aac_honeybadger"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cr300"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk_g28"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk21"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_m110"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_zenit_ak104"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_mk14"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cslr_44"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_honeybadger"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_rd704"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_sr25"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_troy_m14_sass"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m60"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_fn_evolys"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_scar_h"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cslr_43a"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk417"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_mk47"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_minigun"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -3925,6 +5693,121 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_car_15"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_g36k"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_aug_a3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_m16a3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_psa_ak556"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_aug"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m16a1"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m4a1"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_spr15hb"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_camg_m4_sopmod2"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_kac_ks_1"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_type_97_gen2"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m249"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_scar_l"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_camg_mk18"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cslr_42a"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk416d"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk416a8"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -3940,6 +5823,67 @@
       "tier": 3,
       "researchCost": 32,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74m"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_aks74u"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_km_ak74m"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_rpk74m"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_a545"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_zenit_ak105"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_am17"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_ak12"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -4051,6 +5995,43 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_type_95_longbow"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_95"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_qbz191_renewed"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_191"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_qbu_191"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4066,6 +6047,37 @@
       "tier": 4,
       "researchCost": 64,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_p90"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_p90_paw"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_p90_shround_s"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ar57"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -4129,6 +6141,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_sig277"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_ngsw_r_renewed"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4144,6 +6175,25 @@
       "tier": 5,
       "researchCost": 128,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ai_awp"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_mk18_mjolnir"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -4195,6 +6245,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m107"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m95"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4210,6 +6279,43 @@
       "tier": 1,
       "researchCost": 8,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_glock_17"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_mp5a5"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_uzi"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_mp9"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_mpx"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -4297,6 +6403,43 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m1911"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_uzi45"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m1a1_smg"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ump45"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_vector45"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4312,6 +6455,67 @@
       "tier": 2,
       "researchCost": 16,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak47_spent_bullet"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak103"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ak47"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_rpk"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_sks_tactical"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_type_81"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_zenit_ak104"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_rd704"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cslr_43a"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -4501,6 +6705,121 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_car_15"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_g36k"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_aug_a3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_m16a3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_psa_ak556"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_aug"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m16a1"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m4a1"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_spr15hb"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_camg_m4_sopmod2"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_kac_ks_1"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_type_97_gen2"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m249"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_scar_l"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_camg_mk18"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cslr_42a"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk416d"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk416a8"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4516,6 +6835,67 @@
       "tier": 3,
       "researchCost": 32,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ak74m"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_aks74u"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_km_ak74m"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_rpk74m"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_a545"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_zenit_ak105"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_am17"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_ak12"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -4693,6 +7073,109 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_dsa_sa58"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m24_renewed"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_fn_fal"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_hk_g3"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk_g28"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk21"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_m110"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_mk14"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cslr_44"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_sr25"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_troy_m14_sass"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_m60"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_fn_evolys"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_scar_h"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_hk417"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_minigun"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4732,6 +7215,31 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_aac_honeybadger"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_cr300"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_honeybadger"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4747,6 +7255,43 @@
       "tier": 4,
       "researchCost": 64,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_type_95_longbow"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_95"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_qbz191_renewed"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_qbz_191"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_qbu_191"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -4828,6 +7373,37 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_p90"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_p90_paw"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_p90_shround_s"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_ar57"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4843,6 +7419,25 @@
       "tier": 5,
       "researchCost": 128,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_ai_awp"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_mk18_mjolnir"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [
@@ -4894,6 +7489,25 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_ccrp_sig277"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_ngsw_r_renewed"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4921,6 +7535,19 @@
           ]
         }
       ],
+      "visibleWhen": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_classicr_mk47"
+              ]
+            }
+          ]
+        }
+      ],
       "costs": [],
       "rewards": [],
       "quest": true
@@ -4936,6 +7563,25 @@
       "tier": 6,
       "researchCost": 256,
       "requirements": [
+        {
+          "type": "any",
+          "requirements": [
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m107"
+              ]
+            },
+            {
+              "type": "tech",
+              "nodes": [
+                "gun_tacz_m95"
+              ]
+            }
+          ]
+        }
+      ],
+      "visibleWhen": [
         {
           "type": "any",
           "requirements": [

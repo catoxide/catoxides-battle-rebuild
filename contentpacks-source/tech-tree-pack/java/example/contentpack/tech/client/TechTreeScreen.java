@@ -277,7 +277,8 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         targetButton = target == null ? null
                 : new UiRect(target.x() + BUTTON_INSET, target.y() + target.height() - TARGET_BUTTON_H - 3,
                         Math.max(0, target.width() - BUTTON_INSET * 2), TARGET_BUTTON_H);
-        upgradeButton = progress == null ? null
+        // 研究台升级暂关（tree.table 无升级项时整块不出现）：没有下一级就不留按钮、不留空顶栏。
+        upgradeButton = progress == null || nextUpgrade() == null ? null
                 : new UiRect(progress.x() + BUTTON_INSET, progress.y() + 3,
                         Math.max(0, progress.width() - BUTTON_INSET * 2), UPGRADE_BUTTON_H);
         unlockButton = progress == null ? null
@@ -447,15 +448,12 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         if (rect == null) {
             return null;
         }
-        int width = rect.width();
-        if (collapsibleCollapsed) {
-            int button = Math.max(1, Math.min(18, width));
-            return new UiRect(rect.x() + (width - button) / 2,
-                    rect.y() + 3, button, 18);
-        }
-        int button = Math.min(14, Math.max(0, width - 4));
-        return new UiRect(rect.x() + width - button - 2,
-                rect.y() + 2, button, 14);
+        // 开/关两态同尺寸：折叠时窄条居中，展开时贴右列右上角，按钮本体不变。
+        int button = Math.max(1, Math.min(14, rect.width()));
+        int x = collapsibleCollapsed
+                ? rect.x() + (rect.width() - button) / 2
+                : rect.x() + rect.width() - button - 2;
+        return new UiRect(x, rect.y() + 2, button, 14);
     }
 
     private UiRect panelRect(String panelId) {
@@ -1202,9 +1200,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         fillPanel(graphics, panel);
         if (upgradeButton != null) {
             drawUpgradeButton(graphics, upgradeButton);
+            int dividerY = Math.min(panel.y() + panel.height() - 1, panel.y() + progressTopInset() - 2);
+            graphics.fill(panel.x() + 1, dividerY, panel.x() + panel.width() - 1, dividerY + 1, PANEL_DARK);
         }
-        int dividerY = Math.min(panel.y() + panel.height() - 1, panel.y() + 20);
-        graphics.fill(panel.x() + 1, dividerY, panel.x() + panel.width() - 1, dividerY + 1, PANEL_DARK);
 
         int contentTop = progressContentTop();
         int contentBottom = progressContentBottom();
@@ -1278,8 +1276,13 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         }
     }
 
+    /** 顶栏只为升级按钮留位；升级关闭时不留空条。 */
+    private int progressTopInset() {
+        return upgradeButton != null ? 22 : 3;
+    }
+
     private int progressContentTop() {
-        return progress == null ? 0 : progress.y() + 22;
+        return progress == null ? 0 : progress.y() + progressTopInset();
     }
 
     private int progressContentBottom() {
@@ -1290,29 +1293,21 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         if (unlockButton != null) {
             bottom = Math.min(bottom, unlockButton.y() - 3);
         }
-        return Math.max(progress.y() + 22, bottom);
+        return Math.max(progress.y() + progressTopInset(), bottom);
     }
 
-    /** 研究台升级按钮：按 table.upgrades 逐级升级，满级后置灰。 */
+    /** 研究台升级按钮：按 table.upgrades 逐级升级（无下一级时按钮整块不出现）。 */
     private void drawUpgradeButton(GuiGraphics graphics, UiRect rect) {
         TechTree.TableSpec.Upgrade upgrade = nextUpgrade();
-        String label;
-        int color;
-        int textColor = 0xFFFFFFFF;
-        boolean enabled = false;
         if (upgrade == null) {
-            label = tr("tech_tree_pack.ui.upgrade_max");
-            color = BUTTON_DISABLED;
-        } else {
-            boolean ok = canAfford(upgrade.costs());
-            label = tr("tech_tree_pack.ui.upgrade_table", roman(upgrade.to()));
-            enabled = ok && TechClientState.boundPos() != null;
-            color = enabled ? BUTTON_ENABLED : ok ? BUTTON_DISABLED : BUTTON_BAD;
+            return;
         }
-        if (!enabled) {
-            textColor = TEXT;
-        }
-        drawButton(graphics, rect.x(), rect.y(), rect.width(), rect.height(), color, label, textColor);
+        boolean ok = canAfford(upgrade.costs());
+        String label = tr("tech_tree_pack.ui.upgrade_table", roman(upgrade.to()));
+        boolean enabled = ok && TechClientState.boundPos() != null;
+        int color = enabled ? BUTTON_ENABLED : ok ? BUTTON_DISABLED : BUTTON_BAD;
+        drawButton(graphics, rect.x(), rect.y(), rect.width(), rect.height(), color,
+                label, enabled ? 0xFFFFFFFF : TEXT);
     }
 
     /** 两段式进度条：蓝色 = 自动研究（转换机），金色 = 手动（提交物品 / 任务）；已解锁整条变绿。 */
@@ -1445,9 +1440,40 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             }
         }
         String line = (met ? "[OK] " : "[X] ")
-                + TechRequirementEngine.describe(requirement).getString();
+                + describeMasked(requirement).getString();
         graphics.drawString(font, font.plainSubstrByWidth(line, w), x, y + 3, color, false);
         return y + 12;
+    }
+
+    /**
+     * 条件说明里的前置节点名按「已研发才显示真名」处理：未研发的换成 ???，
+     * 免得整棵树的名字从描述里提前漏出去。
+     */
+    private Component describeMasked(TechRequirement requirement) {
+        String type = requirement.type() == null ? "" : requirement.type();
+        return switch (type) {
+            case "all", "any" -> {
+                StringBuilder text = new StringBuilder();
+                String sep = "any".equals(type) ? " / " : " + ";
+                for (TechRequirement child : requirement.children()) {
+                    if (text.length() > 0) {
+                        text.append(sep);
+                    }
+                    text.append(describeMasked(child).getString());
+                }
+                yield Component.literal(text.toString());
+            }
+            case "tech" -> {
+                List<String> labels = new ArrayList<>();
+                for (String id : requirement.strings("nodes")) {
+                    TechNode node = tree.node(id);
+                    labels.add(TechClientState.isUnlocked(id)
+                            ? (node != null ? node.title() : id) : "???");
+                }
+                yield Component.translatable("tech_tree_pack.req.tech", String.join(", ", labels));
+            }
+            default -> TechRequirementEngine.describe(requirement);
+        };
     }
 
     private void drawScrollbar(GuiGraphics graphics, int top, int bottom, int viewH) {
