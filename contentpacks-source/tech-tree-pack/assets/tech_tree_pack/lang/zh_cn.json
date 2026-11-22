@@ -35,7 +35,7 @@
   "tech_tree_pack.ui.points_reward_bonus": "+%s 科技点 ×1.2",
   "tech_tree_pack.ui.inventory": "物品栏",
   "tech_tree_pack.ui.delivery": "交付槽",
-  "tech_tree_pack.ui.delivery_hint": "提交研究时从这里扣物品",
+  "tech_tree_pack.ui.delivery_hint": "提交研究时从这里扣物品；铁锭 1:1 换当前研究点数",
   "tech_tree_pack.ui.collapse_panel": "收起",
   "tech_tree_pack.ui.expand_panel": "研究面板",
   "tech_tree_pack.ui.layout_edit_hint": "拖动部件对换位置 · 跨栏 = 整栏换边 · F8/ESC 退出",

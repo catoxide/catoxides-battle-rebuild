@@ -205,6 +205,32 @@ public final class TechService {
         return accepted;
     }
 
+    /**
+     * 临时测试（2026-11-22）：研究台交付槽把铁锭 1:1 换成当前研究目标的点数。
+     *
+     * <p>口径与 {@link #creditQuestPoints} 相同：没有目标或目标已满时返回 0，
+     * 调用方据此决定不扣物品。
+     */
+    public static int creditIronIngots(ServerPlayer player, BlockPos tablePos, int amount) {
+        if (player.getServer() == null || tablePos == null || amount <= 0) {
+            return 0;
+        }
+        ActiveResearch active = activeResearch(player.serverLevel(), tablePos);
+        if (!active.hasTarget()) {
+            return 0;
+        }
+        TechTableKey table = TechTableKey.of(player.serverLevel(), tablePos);
+        int accepted = data(player).addManualProgress(table, active.nodeId(), amount, active.cost());
+        if (accepted <= 0) {
+            return 0;
+        }
+        TechRequirementEngine.Context context = new TechRequirementEngine.Context(
+                tablePos, TechBlocks.tierAt(player.serverLevel(), tablePos), table.dimension());
+        lastTable.put(player.getUUID(), context);
+        sync(player, context);
+        return accepted;
+    }
+
     // ==================== 科技点 ====================
 
     /** 玩家当前台子的科技点余额；客户端（无服务端）返回 0，界面用同步下来的值。 */

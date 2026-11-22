@@ -2,6 +2,7 @@ package example.contentpack.tech;
 
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -34,6 +36,7 @@ public final class TechTreeMenu extends AbstractContainerMenu {
     private static final int HIDDEN_SLOT = -9999;
 
     private final SimpleContainer delivery = new SimpleContainer(1);
+    private final Player player;
     private final BlockPos tablePos;
     private final int tier;
     /** 开屏时服务端读到的解锁格数：客户端的策略表不一定与服务端一致，按这里显示。 */
@@ -42,11 +45,12 @@ public final class TechTreeMenu extends AbstractContainerMenu {
     public TechTreeMenu(int containerId, Inventory inventory, BlockPos tablePos, int tier,
                         int unlockedSlots) {
         super(TechMenus.type(), containerId);
+        this.player = inventory.player;
         this.tablePos = tablePos;
         this.tier = tier;
         this.unlockedSlots = unlockedSlots;
 
-        addSlot(new Slot(delivery, 0, HIDDEN_SLOT, HIDDEN_SLOT));
+        addSlot(new DeliverySlot(delivery, 0, HIDDEN_SLOT, HIDDEN_SLOT));
         for (int i = 0; i < PlayerInventoryLayout.ITEM_SLOTS; i++) {
             addSlot(new Slot(inventory, i, HIDDEN_SLOT, HIDDEN_SLOT));
         }
@@ -110,6 +114,35 @@ public final class TechTreeMenu extends AbstractContainerMenu {
                 && player.distanceToSqr(Vec3.atCenterOf(tablePos)) <= MAX_DISTANCE_SQR;
     }
 
+    /**
+     * 临时测试（2026-11-22）：交付槽里的铁锭 1:1 换成当前研究目标的点数。
+     *
+     * <p>只在服务端扣（客户端点完等同步）；没有目标或目标已满时 {@code credited == 0}，
+     * 物品原样留在槽里。
+     */
+    @Override
+    public void slotsChanged(Container container) {
+        if (container == delivery) {
+            exchangeIronIngots();
+        }
+        super.slotsChanged(container);
+    }
+
+    private void exchangeIronIngots() {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        ItemStack stack = delivery.getItem(0);
+        if (stack.isEmpty() || !stack.is(Items.IRON_INGOT)) {
+            return;
+        }
+        int credited = TechService.creditIronIngots(serverPlayer, tablePos, stack.getCount());
+        if (credited > 0) {
+            stack.shrink(credited);
+            delivery.setItem(0, stack.isEmpty() ? ItemStack.EMPTY : stack);
+        }
+    }
+
     /** 关屏（或换开别的容器）时把交付槽剩货退回玩家；服务端执行，客户端只清本地。 */
     @Override
     public void removed(Player player) {
@@ -120,6 +153,22 @@ public final class TechTreeMenu extends AbstractContainerMenu {
         ItemStack remaining = delivery.removeItemNoUpdate(0);
         if (!remaining.isEmpty()) {
             player.getInventory().placeItemBackInInventory(remaining);
+        }
+    }
+
+    /**
+     * SimpleContainer 变化不通知菜单，交付槽自己补一次 {@link #slotsChanged}：
+     * 兑换与广播都在这里发生，槽内物品的增删改只有这一条路径。
+     */
+    private final class DeliverySlot extends Slot {
+        DeliverySlot(Container container, int index, int x, int y) {
+            super(container, index, x, y);
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            TechTreeMenu.this.slotsChanged(container);
         }
     }
 }

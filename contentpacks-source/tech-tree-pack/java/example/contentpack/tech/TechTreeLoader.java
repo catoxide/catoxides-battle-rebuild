@@ -352,8 +352,10 @@ public final class TechTreeLoader {
             if (!pageIds.contains(entry.page())) {
                 problems.add("研究项 " + entry.id() + " 的页签不存在: " + entry.page());
             }
-            if (entry.costs().isEmpty()) {
-                problems.add("研究项 " + entry.id() + " 缺少 costs（必须消耗点什么）");
+            // 空成本 + 有收益是合法的（2026-11-22 起的临时免物品口径）；
+            // 两边都空才是「免费的空气研究」。
+            if (entry.costs().isEmpty() && entry.points() <= 0) {
+                problems.add("研究项 " + entry.id() + " 既没有 costs 也没有 points");
             }
             for (TechCost cost : entry.costs()) {
                 if (cost.amount() <= 0) {

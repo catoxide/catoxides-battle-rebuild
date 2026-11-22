@@ -35,7 +35,7 @@
   "tech_tree_pack.ui.points_reward_bonus": "+%s tech points ×1.2",
   "tech_tree_pack.ui.inventory": "Inventory",
   "tech_tree_pack.ui.delivery": "Delivery slot",
-  "tech_tree_pack.ui.delivery_hint": "Item costs are taken from here",
+  "tech_tree_pack.ui.delivery_hint": "Item costs are taken from here; iron ingots trade 1:1 for research points",
   "tech_tree_pack.ui.collapse_panel": "Collapse",
   "tech_tree_pack.ui.expand_panel": "Research panel",
   "tech_tree_pack.ui.layout_edit_hint": "Drag parts to swap · across columns = swap columns · F8/ESC exit",
