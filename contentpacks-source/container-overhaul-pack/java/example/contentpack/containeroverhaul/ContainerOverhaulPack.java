@@ -8,6 +8,7 @@ import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.containeroverhaul.client.ContainerCut;
 import example.contentpack.containeroverhaul.client.ContainerScreenGate;
 import example.contentpack.containeroverhaul.client.ContainerUiRenderer;
+import example.contentpack.containeroverhaul.client.CreativeInventorySlots;
 import example.contentpack.containeroverhaul.client.SidePanelLayout;
 import example.contentpack.containeroverhaul.ui.InventoryCapacityPolicy;
 import example.contentpack.containeroverhaul.ui.InventoryMigration;
@@ -29,7 +30,8 @@ import example.contentpack.containeroverhaul.ui.SidePanelSelfTest;
  *       sidepanel recover} 搬进物品栏。</li>
  * </ul>
  *
- * <p>其余 15 个容器菜单的悬浮物品栏、创造模式物品栏不在本切片内。
+ * <p>其余 15 个容器菜单的悬浮物品栏不在本切片内。创造模式物品栏只做「不重叠」：
+ * 物品栏页里附属槽的包装由 {@code CreativeInventorySlots} 摘掉，不承诺创造屏的布局改造。
  */
 public final class ContainerOverhaulPack implements ContentPack {
 
@@ -57,6 +59,7 @@ public final class ContainerOverhaulPack implements ContentPack {
         SidePanelMounts.register();
         if (CatoxidesBattleRebuildConstants.CLIENT) {
             ContainerScreenGate.install();
+            CreativeInventorySlots.install();
             ContainerUiRenderer.init();
             SidePanelLayout.register();
             ContainerCut.register();
