@@ -1,5 +1,6 @@
 package example.contentpack.tech.compat;
 
+import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import example.contentpack.tech.TechBlocks;
@@ -33,6 +34,10 @@ public class StressConverterBlockEntity extends KineticBlockEntity {
     /** 已经上报给动力学网络的应力值；-1 强制首次刷新。 */
     private float reportedStress = -1.0F;
 
+    /** 诊断用：上次打印的 tick 与状态串（只在状态串变化时打一行）。 */
+    private long lastDiagTick = Long.MIN_VALUE / 2;
+    private String lastDiag = "";
+
     public StressConverterBlockEntity(BlockPos pos, BlockState state) {
         super(CreateStressCompat.BLOCK_ENTITY.get(), pos, state);
     }
@@ -62,6 +67,7 @@ public class StressConverterBlockEntity extends KineticBlockEntity {
             return;
         }
         float desired = desiredStress(serverLevel);
+        diagnose(serverLevel, desired);
         if (hasNetwork() && Math.abs(desired - reportedStress) > 0.01F) {
             getOrCreateNetwork().updateStressFor(this, desired);
             reportedStress = desired;
@@ -102,6 +108,39 @@ public class StressConverterBlockEntity extends KineticBlockEntity {
             return 0.0F;
         }
         return TechTiers.stressImpact(active.node().tier());
+    }
+
+    /**
+     * 诊断：每秒最多一次、只在状态串变化时打一行。
+     *
+     * <p>「重启后检测不到研究台」从存档看不出来（朝向、目标、研究进度都持久化），
+     * 只能把判定链路的输入直接打出来：朝向 → 目标方块 → 目标研究 → 转速/网络。
+     * 状态不变不打，挂机不刷屏；重载后第一 tick 状态串从空变化，必打一行。
+     * 进度（auto x/y）不进状态串 —— 它每秒都在变，会把日志刷成流水账；界面里看得见。
+     */
+    private void diagnose(ServerLevel serverLevel, float desired) {
+        long gameTime = serverLevel.getGameTime();
+        if (gameTime - lastDiagTick < 20L) {
+            return;
+        }
+        lastDiagTick = gameTime;
+        BlockPos target = outputTarget();
+        boolean linked = TechBlocks.isResearchTable(serverLevel.getBlockState(target));
+        TechService.ActiveResearch active = linked
+                ? TechService.activeResearch(serverLevel, target)
+                : TechService.ActiveResearch.NONE;
+        String diag = String.format(
+                "facing=%s target=%s linked=%s node=%s auto_full=%s desired=%.1f reported=%.1f"
+                        + " speed=%.1f theoretical=%.1f overstressed=%s network=%s source=%s",
+                getBlockState().getValue(HorizontalKineticBlock.HORIZONTAL_FACING),
+                target.toShortString(), linked, active.hasTarget() ? active.nodeId() : "-",
+                active.hasTarget() && active.autoComplete(), desired, reportedStress,
+                getSpeed(), getTheoreticalSpeed(), isOverStressed(), hasNetwork(),
+                source == null ? "-" : source.toShortString());
+        if (!diag.equals(lastDiag)) {
+            lastDiag = diag;
+            LogManager.serverInfo("StressConverter", "%s @ %s", worldPosition.toShortString(), diag);
+        }
     }
 
     private BlockPos outputTarget() {
