@@ -46,14 +46,21 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * <p>玩法入口是研究台的右键交互（不是按键）：交互时绑定「哪一张台子」，
  * 节点的条件（{@code requirements}）、可见性（{@code visibleWhen}）与可重置解锁
  * 全部由 {@code techs/tree.json} 声明，条件类型可通过 {@link TechHooks} 扩展。
- * 科技点与解锁进度归属于具体的研究台（维度 + 坐标），完成任务或在界面里按钮提交研究项
- * 都会计入玩家最近打开的那张台子；玩家自身只保留触发器与任务完成记录。
+ * 科技点与解锁进度归属于具体的研究台（维度 + 坐标），界面里按钮提交研究项
+ * 会计入玩家最近打开的那张台子；玩家自身只保留触发器与任务完成记录。
+ * 任务完成发研究点与节点任务自动注册由 {@link #QUEST_RESEARCH_LINE} 暂停。
  * <p>可选适配 Create：装了 Create 6.0 才注册应力 → 研究点转换机（接触点收敛在
  * {@code compat/CreateStressCompat}，缺失时本包其余功能不受影响）。
  */
 public class TechTreePack implements ContentPack {
 
     private static final String TAG = "TechTreePack";
+    /**
+     * 研究点任务线（2026-11-22 起暂停）：节点任务自动注册 + 任务完成发研究点。
+     *
+     * <p>任务内容目前没有，先关掉；做任务时按任务系统的通用奖励接回来。
+     */
+    private static final boolean QUEST_RESEARCH_LINE = false;
 
     @Override
     public String getId() {
@@ -96,7 +103,9 @@ public class TechTreePack implements ContentPack {
         // 3. 个人任务：条件满足即发放，解锁节点即完成（可重复提交走界面按钮，不再生成任务）
         QuestSystem questSystem = QuestSystem.getInstance();
         TechQuestBridge.registerFactories(questSystem);
-        TechQuestBridge.registerQuests(context, tree);
+        if (QUEST_RESEARCH_LINE) {
+            TechQuestBridge.registerQuests(context, tree);
+        }
         QuestSystem.installDefaultDriver();
 
         // 3.1 完成任务 → 研究点计入当前研究目标（没有目标时丢弃，不设通用余额）
@@ -181,6 +190,9 @@ public class TechTreePack implements ContentPack {
     private static void onQuestCompleted(QuestEvents.QuestCompletedEvent event) {
         // 记录已完成任务：quest 条件据此判定（任务实例可能被清理/重建）
         TechService.addCompletedQuest(event.player, event.quest.getDefinition().id());
+        if (!QUEST_RESEARCH_LINE) {
+            return;
+        }
         int points = TechService.questPointReward(event.quest.getDefinition().id());
         if (points > 0) {
             TechService.creditQuestPoints(event.player, points);

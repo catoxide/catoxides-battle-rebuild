@@ -128,6 +128,16 @@ public final class TechTreeMenu extends AbstractContainerMenu {
         super.slotsChanged(container);
     }
 
+    /**
+     * 服务端每 tick 都会调到这里，兑换跟着目标走：先放铁锭再开始研究、目标解锁后换下一个，
+     * 都不用重新动一下槽。{@code creditIronIngots} 没目标/已满时返回 0，天然幂等。
+     */
+    @Override
+    public void broadcastChanges() {
+        exchangeIronIngots();
+        super.broadcastChanges();
+    }
+
     private void exchangeIronIngots() {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
