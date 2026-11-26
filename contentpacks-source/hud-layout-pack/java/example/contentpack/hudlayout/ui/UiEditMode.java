@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
@@ -47,6 +48,9 @@ public final class UiEditMode {
     private static final int ELEMENT_FILL = 0x1A7FE7B0;
     private static final int ELEMENT_OUTLINE = 0xFF7FE7B0;
     private static final int ELEMENT_OUTLINE_DRAGGING = 0xFFFFE100;
+    /** 两个可拖元素的声明矩形相交：只提示，不阻止（位置怎么摆由玩家决定）。 */
+    private static final int ELEMENT_FILL_OVERLAP = 0x33FF3B30;
+    private static final int ELEMENT_OUTLINE_OVERLAP = 0xFFFF3B30;
 
     /** 原版的 32px 空间门槛就是效果列的名义宽度；这里只是给锚定位置画个框。 */
     private static final int EFFECTS_WIDTH = 32;
@@ -76,10 +80,13 @@ public final class UiEditMode {
     public static void init() {
         NeoForge.EVENT_BUS.addListener(UiEditMode::onKeyPressed);
         NeoForge.EVENT_BUS.addListener(UiEditMode::onCharacterTyped);
-        NeoForge.EVENT_BUS.addListener(UiEditMode::onMousePressed);
-        NeoForge.EVENT_BUS.addListener(UiEditMode::onMouseDragged);
-        NeoForge.EVENT_BUS.addListener(UiEditMode::onMouseReleased);
-        NeoForge.EVENT_BUS.addListener(UiEditMode::onMouseScrolled);
+        // 鼠标必须比内容包先看到：浮板 / 功能区自己会吞掉落在面板上的按下，
+        // 而 EventBus 取消之后就不再投递给 receiveCanceled=false 的监听器 —— 用默认优先级
+        // 时「谁先注册谁先吞」，编辑层根本收不到拖拽的起点。
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, UiEditMode::onMousePressed);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, UiEditMode::onMouseDragged);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, UiEditMode::onMouseReleased);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, UiEditMode::onMouseScrolled);
         NeoForge.EVENT_BUS.addListener(UiEditMode::onRenderPost);
         NeoForge.EVENT_BUS.addListener(UiEditMode::onScreenClosing);
     }
@@ -287,16 +294,19 @@ public final class UiEditMode {
         if (target == null || elementDrag == null) {
             return;
         }
+        // 默认按配置网格 + 2px 磁吸；按住 Shift 退回 1px 且不磁吸（逐像素对齐时不能被拽走）。
+        boolean fine = Screen.hasShiftDown();
         UiRect base = target.baseBounds(container);
-        UiPanelLayout loose = elementDrag.apply(mouseX, mouseY, HudEditorConfig.snapGrid(),
+        UiPanelLayout loose = elementDrag.apply(mouseX, mouseY, fine ? 1 : HudEditorConfig.snapGrid(),
                 container.width, container.height, base.width(), base.height(), UiPanelLayout.DEFAULT);
         List<Integer> xs = new ArrayList<>();
         List<Integer> ys = new ArrayList<>();
         collectLines(container, target, xs, ys);
         int left = base.x() + loose.x();
         int top = base.y() + loose.y();
-        int[] snappedX = UiSnap.axis(left, base.width(), xs, GUIDE_SNAP);
-        int[] snappedY = UiSnap.axis(top, base.height(), ys, GUIDE_SNAP);
+        int snapTolerance = fine ? 0 : GUIDE_SNAP;
+        int[] snappedX = UiSnap.axis(left, base.width(), xs, snapTolerance);
+        int[] snappedY = UiSnap.axis(top, base.height(), ys, snapTolerance);
         guideX = snappedX == null ? NO_GUIDE : snappedX[1];
         guideY = snappedY == null ? NO_GUIDE : snappedY[1];
         if (snappedX != null) {
@@ -330,7 +340,8 @@ public final class UiEditMode {
         }
         UiPanelLayout current = UiLayoutStore.get(panelId);
         int panelHeight = UiLayoutClient.visibleHeight(container);
-        UiPanelLayout loose = panelDrag.apply(mouseX, mouseY, HudEditorConfig.snapGrid(),
+        boolean fine = Screen.hasShiftDown();
+        UiPanelLayout loose = panelDrag.apply(mouseX, mouseY, fine ? 1 : HudEditorConfig.snapGrid(),
                 container.width, container.height, container.getXSize(), panelHeight, current);
         // 元素跟着面板走，拿它们的线当参照等于自己跟自己比；拖面板只吸屏幕 1/4 线
         List<Integer> xs = new ArrayList<>();
@@ -340,8 +351,9 @@ public final class UiEditMode {
         int baseTop = UiLayoutClient.baseTop(container);
         int left = baseLeft + loose.x();
         int top = baseTop + loose.y();
-        int[] snappedX = UiSnap.axis(left, container.getXSize(), xs, GUIDE_SNAP);
-        int[] snappedY = UiSnap.axis(top, panelHeight, ys, GUIDE_SNAP);
+        int snapTolerance = fine ? 0 : GUIDE_SNAP;
+        int[] snappedX = UiSnap.axis(left, container.getXSize(), xs, snapTolerance);
+        int[] snappedY = UiSnap.axis(top, panelHeight, ys, snapTolerance);
         guideX = snappedX == null ? NO_GUIDE : snappedX[1];
         guideY = snappedY == null ? NO_GUIDE : snappedY[1];
         if (snappedX != null) {
@@ -441,19 +453,45 @@ public final class UiEditMode {
         }
     }
 
-    /** 屏内元素：绿框 + 当前偏移；被拖的那个转黄。 */
+    /** 屏内元素：绿框 + 当前偏移；被拖的那个转黄；和另一个元素相交时转红（只提示，不阻止）。 */
     private static void drawElements(GuiGraphics graphics, Minecraft minecraft,
                                      AbstractContainerScreen<?> container) {
-        for (IUiEditTarget target : UiEditTargets.present(container)) {
+        List<IUiEditTarget> targets = UiEditTargets.present(container);
+        for (IUiEditTarget target : targets) {
             UiRect bounds = target.baseBounds(container).offset(target.offsetX(), target.offsetY());
-            int outline = target == elementDragging ? ELEMENT_OUTLINE_DRAGGING : ELEMENT_OUTLINE;
+            boolean overlaps = overlapsOther(container, targets, target, bounds);
+            int fill = overlaps ? ELEMENT_FILL_OVERLAP : ELEMENT_FILL;
+            int outline = overlaps ? ELEMENT_OUTLINE_OVERLAP
+                    : target == elementDragging ? ELEMENT_OUTLINE_DRAGGING : ELEMENT_OUTLINE;
             graphics.fill(bounds.x(), bounds.y(),
-                    bounds.x() + bounds.width(), bounds.y() + bounds.height(), ELEMENT_FILL);
+                    bounds.x() + bounds.width(), bounds.y() + bounds.height(), fill);
             graphics.renderOutline(bounds.x(), bounds.y(), bounds.width(), bounds.height(), outline);
             String label = target.id().getPath() + " " + target.offsetX() + "," + target.offsetY();
             graphics.drawString(minecraft.font, label,
                     Math.max(2, bounds.x() + 2), Math.max(2, bounds.y() + 2), 0xFFFFFFFF, true);
         }
+    }
+
+    /** 这块元素是否与另一个可拖元素的当前矩形相交（只碰边不算）。 */
+    private static boolean overlapsOther(AbstractContainerScreen<?> container, List<IUiEditTarget> targets,
+                                         IUiEditTarget self, UiRect bounds) {
+        for (IUiEditTarget other : targets) {
+            if (other == self) {
+                continue;
+            }
+            UiRect otherBounds = other.baseBounds(container).offset(other.offsetX(), other.offsetY());
+            if (intersects(bounds, otherBounds)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 有面积相交才算重叠：边贴边（共享一条线）不算。 */
+    static boolean intersects(UiRect a, UiRect b) {
+        int overlapX = Math.min(a.x() + a.width(), b.x() + b.width()) - Math.max(a.x(), b.x());
+        int overlapY = Math.min(a.y() + a.height(), b.y() + b.height()) - Math.max(a.y(), b.y());
+        return overlapX > 0 && overlapY > 0;
     }
 
     /**

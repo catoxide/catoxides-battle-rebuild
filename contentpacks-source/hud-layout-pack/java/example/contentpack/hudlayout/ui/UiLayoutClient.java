@@ -7,6 +7,7 @@ import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenLayoutHooks;
 import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenPanels;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiEditTargets;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiRect;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -159,17 +160,44 @@ public final class UiLayoutClient {
     /**
      * 效果列的水平锚点。原版的 {@code leftPos + imageWidth + 2} 已经跟着面板走，
      * 所以只有 {@code gapX != 2} 时这一行才真的改变什么。
+     *
+     * <p>手写锚定优先；没写时才自动避让（{@link UiEffectsAvoid}）——板子/浮板尺寸变了
+     * 每帧重算，玩家不用跟着手动改。这一屏上没有可拖元素就完全不动（R3，原版行为）。
      */
     private static void onEffectsRender(ScreenEvent.RenderInventoryMobEffects event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> container)) {
             return;
         }
+        IScreenPanelAccess access = (IScreenPanelAccess) container;
         UiEffectsAnchor effects = UiLayoutStore.get(ScreenPanels.idFor(container)).effects();
-        if (effects == null) {
+        if (effects != null) {
+            event.setHorizontalOffset(effects.horizontalX(access.catoxides$panelLeft(), container.getXSize()));
             return;
         }
-        IScreenPanelAccess access = (IScreenPanelAccess) container;
-        event.setHorizontalOffset(effects.horizontalX(access.catoxides$panelLeft(), container.getXSize()));
+
+        UiEffectsAvoid.Placement placement = UiEffectsAvoid.place(
+                new UiRect(access.catoxides$panelLeft(), access.catoxides$panelTop(),
+                        container.getXSize(), visibleHeight(container)),
+                activeEffects(), obstacles(container), container.width, container.height);
+        if (placement != null) {
+            event.setHorizontalOffset(placement.x());
+            event.setCompact(placement.compact());
+        }
+    }
+
+    /** 这一屏上现在占着地方的可拖元素（含布局层下发的偏移）。 */
+    private static List<UiRect> obstacles(AbstractContainerScreen<?> container) {
+        List<IUiEditTarget> targets = UiEditTargets.present(container);
+        List<UiRect> rects = new ArrayList<>(targets.size());
+        for (IUiEditTarget target : targets) {
+            rects.add(target.baseBounds(container).offset(target.offsetX(), target.offsetY()));
+        }
+        return rects;
+    }
+
+    private static int activeEffects() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.player == null ? 0 : minecraft.player.getActiveEffects().size();
     }
 
     /** 一个屏实例的状态；窗口缩放会重建屏，旧实例随 WeakHashMap 一起消失。 */

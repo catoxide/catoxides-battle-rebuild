@@ -1,5 +1,6 @@
 package example.contentpack.hudlayout.ui;
 
+import com.catoxide.catoxidesbattlerebuild.core.ui.UiRect;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -55,12 +56,15 @@ public final class UiLayoutSelfTest {
         tests.put("effects-shift-bottom", UiLayoutSelfTest::testShiftBottom);
         tests.put("effects-max-length", UiLayoutSelfTest::testMaxLength);
         tests.put("effects-horizontal", UiLayoutSelfTest::testHorizontal);
+        tests.put("effects-avoid-order", UiLayoutSelfTest::testAvoidOrder);
+        tests.put("effects-avoid-bounds", UiLayoutSelfTest::testAvoidBounds);
         tests.put("layout-decode", UiLayoutSelfTest::testDecode);
         tests.put("layout-roundtrip", UiLayoutSelfTest::testRoundtrip);
         tests.put("panel-clamp", UiLayoutSelfTest::testClamp);
         tests.put("drag-snap", UiLayoutSelfTest::testDragSnap);
         tests.put("drag-clamp", UiLayoutSelfTest::testDragClamp);
         tests.put("box-snap", UiLayoutSelfTest::testBoxSnap);
+        tests.put("element-overlap", UiLayoutSelfTest::testElementOverlap);
         return tests;
     }
 
@@ -123,6 +127,43 @@ public final class UiLayoutSelfTest {
         require(anchor.horizontalX(100, 176) == 278, "the column starts two pixels right of the panel");
         require(new UiEffectsAnchor(UiEffectsAnchor.Anchor.TOP_RIGHT, 10, 0, 0).horizontalX(100, 176) == 286,
                 "gapX is measured from the panel's right edge");
+    }
+
+    /**
+     * 自动避让的尝试顺序：右宽 → 左宽 → 右紧凑 → 左紧凑。
+     * 期望值按原版画法手算：列左 = 面板右 + 2，宽 120/32，高与 {@code blockHeight} 同口径。
+     */
+    private static void testAvoidOrder() {
+        UiRect panel = new UiRect(100, 20, 176, 166);
+        require(UiEffectsAvoid.place(panel, 3, List.of(), 400, 240) == null,
+                "no draggable elements means the vanilla spot stays untouched");
+        require(new UiEffectsAvoid.Placement(278, false).equals(
+                        UiEffectsAvoid.place(panel, 3, List.of(new UiRect(0, 200, 100, 30)), 400, 240)),
+                "a free right side keeps 面板右 + 2 and the wide column");
+
+        UiRect rightBlocked = new UiRect(380, 20, 174, 120);
+        require(new UiEffectsAvoid.Placement(78, false).equals(
+                        UiEffectsAvoid.place(new UiRect(200, 20, 176, 166), 3, List.of(rightBlocked), 600, 240)),
+                "a blocked right column moves wide to the left side");
+
+        // 左宽被另一块板压住，右宽的落点也只够紧凑列：顺序上紧凑右先于紧凑左。
+        require(new UiEffectsAvoid.Placement(378, true).equals(
+                        UiEffectsAvoid.place(new UiRect(200, 20, 176, 166), 3,
+                                List.of(new UiRect(0, 20, 176, 166), new UiRect(430, 20, 100, 120)), 600, 240)),
+                "when both wide spots are taken the compact column tries the right first");
+        require(new UiEffectsAvoid.Placement(66, true).equals(
+                        UiEffectsAvoid.place(panel, 3, List.of(new UiRect(270, 20, 50, 100)), 320, 240)),
+                "the compact column falls back to the left when the right is too narrow");
+    }
+
+    /** 纵向放不下、或者四个位置都不行：宁可保持原版，也不把列丢到屏幕外面。 */
+    private static void testAvoidBounds() {
+        UiRect panel = new UiRect(100, 100, 176, 166);
+        require(UiEffectsAvoid.place(panel, 6, List.of(new UiRect(380, 20, 10, 10)), 400, 240) == null,
+                "a column taller than the screen cannot be fixed by moving it sideways");
+        require(UiEffectsAvoid.place(new UiRect(100, 20, 176, 166), 3,
+                        List.of(new UiRect(0, 0, 400, 240)), 400, 240) == null,
+                "no free spot means vanilla (overlap) instead of off-screen");
     }
 
     private static void testDecode() {
@@ -293,6 +334,21 @@ public final class UiLayoutSelfTest {
 
         int[] tie = UiSnap.axis(100, 20, List.of(101, 99), 2);
         require(tie != null && tie[1] == 101, "ties keep the earlier (higher priority) line: " + describe(tie));
+    }
+
+    /** 重叠提示只在「有面积相交」时亮：边贴边、差 1px 都不该误报。 */
+    private static void testElementOverlap() {
+        UiRect a = new UiRect(10, 10, 40, 30);
+        require(UiEditMode.intersects(a, new UiRect(20, 20, 40, 30)), "partial overlap must be detected");
+        require(UiEditMode.intersects(a, new UiRect(0, 0, 100, 100)), "containment must be detected");
+        require(UiEditMode.intersects(a, new UiRect(10, 10, 40, 30)), "identical rects must be detected");
+        require(!UiEditMode.intersects(a, new UiRect(50, 10, 40, 30)),
+                "edge-to-edge (shared vertical line) is not an overlap");
+        require(!UiEditMode.intersects(a, new UiRect(10, 40, 40, 30)),
+                "edge-to-edge (shared horizontal line) is not an overlap");
+        require(!UiEditMode.intersects(a, new UiRect(51, 10, 40, 30)),
+                "a 1px gap must not be reported as an overlap");
+        require(!UiEditMode.intersects(a, new UiRect(100, 100, 40, 30)), "disjoint rects are not an overlap");
     }
 
     private static String describe(int[] snap) {

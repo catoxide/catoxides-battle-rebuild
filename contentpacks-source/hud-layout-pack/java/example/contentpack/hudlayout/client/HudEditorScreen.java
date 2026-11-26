@@ -188,7 +188,8 @@ public final class HudEditorScreen extends Screen {
         if (draggingGroup != null && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             Target target = find(draggingGroup);
             if (target != null) {
-                int grid = HudEditorConfig.snapGrid();
+                // 默认按配置网格走（4px 起）；按住 Shift 退回 1px，贴图对齐要逐像素时用。
+                int grid = Screen.hasShiftDown() ? 1 : HudEditorConfig.snapGrid();
                 int x = Math.round(((float) mouseX - grabOffsetX) / grid) * grid;
                 int y = Math.round(((float) mouseY - grabOffsetY) / grid) * grid;
                 HudElement.Bounds base = target.base();

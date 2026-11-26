@@ -17,7 +17,7 @@
   "hudlayout.editor.title": "HUD 布局",
   "hudlayout.editor.hint": "拖方框移动所在组；拖角上的手柄改大小。",
   "hudlayout.editor.hint.menu": "右键方框：重置位置 / 移动轴 / 选项。",
-  "hudlayout.editor.hint.keys": "右键面板里的行 = 恢复默认；R = 重置组；ESC = 保存退出。",
+  "hudlayout.editor.hint.keys": "右键面板里的行 = 恢复默认；Shift 拖动 = 1px；R = 重置组；ESC = 保存退出。",
   "hudlayout.editor.offset": "%s,%s",
   "hudlayout.button.open": "HUD 布局",
   "hudlayout.action.reset": "重置位置",
@@ -29,6 +29,6 @@
   "hudlayout.panel.restart_hint": "橙色：已写入，但要重载或重启才生效。",
 
   "hudlayout.ui_editor.title": "容器布局 %s",
-  "hudlayout.ui_editor.hint": "拖动移动 · 网格 %spx · 边/中线吸 2px · F8/ESC 保存退出 · R 复位",
+  "hudlayout.ui_editor.hint": "拖动移动 · 网格 %spx · 边/中线吸 2px（Shift = 1px 且不吸） · F8/ESC 保存退出 · R 复位",
   "hudlayout.ui_editor.hint.effects": "右键橙色框：效果列贴顶 / 贴底"
 }

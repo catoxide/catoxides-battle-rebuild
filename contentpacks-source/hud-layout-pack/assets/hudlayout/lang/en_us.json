@@ -17,7 +17,7 @@
   "hudlayout.editor.title": "HUD layout",
   "hudlayout.editor.hint": "Drag a box to move; drag the corner grip to resize.",
   "hudlayout.editor.hint.menu": "Right-click a group for reset / move axis / options.",
-  "hudlayout.editor.hint.keys": "Right-click a row = default. R = reset group. ESC = save and close.",
+  "hudlayout.editor.hint.keys": "Right-click a row = default. Shift-drag = 1px. R = reset group. ESC = save and close.",
   "hudlayout.editor.offset": "%s,%s",
   "hudlayout.button.open": "HUD Layout",
   "hudlayout.action.reset": "Reset position",
@@ -29,6 +29,6 @@
   "hudlayout.panel.restart_hint": "Orange: written, but needs a reload or restart to apply.",
 
   "hudlayout.ui_editor.title": "Container layout %s",
-  "hudlayout.ui_editor.hint": "Drag to move · grid %spx · edges/centers snap 2px · F8/ESC saves and exits · R resets",
+  "hudlayout.ui_editor.hint": "Drag · grid %spx · edges/centers snap 2px (Shift = 1px, no snap) · F8/ESC saves and exits · R resets",
   "hudlayout.ui_editor.hint.effects": "Right-click the orange box: effects column top / bottom"
 }

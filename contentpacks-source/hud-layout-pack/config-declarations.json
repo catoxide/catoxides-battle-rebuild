@@ -12,12 +12,12 @@
             {
               "key": "snapGrid",
               "type": "int",
-              "default": 2,
+              "default": 4,
               "min": 1,
               "max": 32,
               "tier": "HOT",
               "comment": [
-                "Drag snapping in GUI-scaled pixels; 1 = free movement.",
+                "Drag snapping in GUI-scaled pixels; holding Shift always drops to 1px and turns off edge snapping.",
                 "Offsets live in config/catoxidesbattlerebuild/hud-layout.json, not in this file."
               ]
             },
