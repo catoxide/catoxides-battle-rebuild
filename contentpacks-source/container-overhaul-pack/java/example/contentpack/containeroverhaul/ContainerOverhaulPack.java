@@ -4,17 +4,35 @@ import com.catoxide.catoxidesbattlerebuild.CatoxidesBattleRebuildConstants;
 import com.catoxide.catoxidesbattlerebuild.core.container.ContainerPolicies;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPack;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackContext;
+import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenPanels;
+import com.catoxide.catoxidesbattlerebuild.core.ui.UiEditTargets;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.containeroverhaul.client.ContainerCut;
 import example.contentpack.containeroverhaul.client.ContainerScreenGate;
 import example.contentpack.containeroverhaul.client.ContainerUiRenderer;
+import example.contentpack.containeroverhaul.client.CraftingBlockPanel;
 import example.contentpack.containeroverhaul.client.CreativeInventorySlots;
+import example.contentpack.containeroverhaul.client.CuriosAreaPanel;
+import example.contentpack.containeroverhaul.client.CuriosAreaRenderer;
+import example.contentpack.containeroverhaul.client.EffectColumnShift;
+import example.contentpack.containeroverhaul.client.RecipeBookPanel;
 import example.contentpack.containeroverhaul.client.SidePanelLayout;
+import example.contentpack.containeroverhaul.client.SurvivalInventoryScreen;
+import example.contentpack.containeroverhaul.client.SurvivalMenuScreen;
+import example.contentpack.containeroverhaul.client.SurvivalMenuScreens;
+import example.contentpack.containeroverhaul.client.SurvivalScreenSwap;
+import example.contentpack.containeroverhaul.curios.CuriosCompat;
+import example.contentpack.containeroverhaul.survival.SurvivalMenuNetwork;
+import example.contentpack.containeroverhaul.survival.SurvivalMenus;
+import example.contentpack.containeroverhaul.ui.CraftingBlockSelfTest;
+import example.contentpack.containeroverhaul.ui.CuriosAreaSelfTest;
 import example.contentpack.containeroverhaul.ui.InventoryCapacityPolicy;
 import example.contentpack.containeroverhaul.ui.InventoryMigration;
+import example.contentpack.containeroverhaul.ui.RecipeBookSelfTest;
 import example.contentpack.containeroverhaul.ui.SidePanelCommands;
 import example.contentpack.containeroverhaul.ui.SidePanelMounts;
 import example.contentpack.containeroverhaul.ui.SidePanelSelfTest;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * 容器大改。
@@ -57,12 +75,36 @@ public final class ContainerOverhaulPack implements ContentPack {
         LootChests.registerAttachmentType(context.getModEventBus());
         InventoryCapacityPolicy.register();
         SidePanelMounts.register();
+        // 生存菜单（原位 3×3）：菜单类型 + 开屏协议，与 Curios 无关；解锁判定缺席时恒 false
+        SurvivalMenus.register(context.getModEventBus());
+        SurvivalMenuNetwork.register(context.getModEventBus());
+        // Curios 是外部 mod：缺席时整块功能区禁用，主块与合成块照常（Q10）
+        CuriosCompat.install(context.getModEventBus());
         if (CatoxidesBattleRebuildConstants.CLIENT) {
             ContainerScreenGate.install();
             CreativeInventorySlots.install();
             ContainerUiRenderer.init();
             SidePanelLayout.register();
             ContainerCut.register();
+            // 合成块与 Curios 无关：生存菜单上一直在（Q2 拆块），F8 可拖
+            UiEditTargets.register(CraftingBlockPanel.INSTANCE);
+            // 配方书位置也归玩家（Q4/Q5）：小绿书默认贴主面板左侧，打开不再平移面板
+            UiEditTargets.register(RecipeBookPanel.INSTANCE);
+            // 两种生存屏都按原版 inventory 面板走布局（截底 / F8 偏移 / 效果列锚点）
+            ScreenPanels.register(SurvivalMenuScreen.class, ResourceLocation.withDefaultNamespace("inventory"));
+            ScreenPanels.register(SurvivalInventoryScreen.class,
+                    ResourceLocation.withDefaultNamespace("inventory"));
+            // 服务端开的生存菜单 → 我们的屏；同时接「服务端支持」的宣告
+            SurvivalMenuScreens.register(context.getModEventBus());
+            // E 键换屏（Q1-A1）：与 Curios 无关，装不装都换
+            SurvivalScreenSwap.install();
+            // 悬浮板占着右侧：药水效果列挪到主面板左边（M2 效果列）
+            EffectColumnShift.install();
+            CraftingBlockSelfTest.run();
+            if (CuriosCompat.available()) {
+                CuriosAreaRenderer.init();
+                UiEditTargets.register(CuriosAreaPanel.INSTANCE);
+            }
         }
         LogManager.serverInfo(ID, "Loot-chest marker + floating inventory registered");
     }
@@ -75,6 +117,8 @@ public final class ContainerOverhaulPack implements ContentPack {
         InventoryMigration.install();
         SidePanelCommands.install();
         SidePanelSelfTest.run();
+        CuriosAreaSelfTest.run();
+        RecipeBookSelfTest.run();
         LogManager.serverInfo(ID, "Loot chests locked; dropped items live %d ticks", DroppedItemLifetime.DESPAWN_TICKS);
     }
 }

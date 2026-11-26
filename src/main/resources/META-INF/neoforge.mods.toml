@@ -13,6 +13,10 @@ Newline characters can be used and will be replaced properly.'''
 [[mixins]]
 config="catoxidesbattlerebuild.mixins.json"
 
+# Curios 目标混入（可缺席）：插件按 ModList 判断，没装 Curios 时整份配置不应用。
+[[mixins]]
+config="catoxidesbattlerebuild.curios.mixins.json"
+
 [[dependencies.catoxidesbattlerebuild]]
 modId="neoforge"
 type="required"

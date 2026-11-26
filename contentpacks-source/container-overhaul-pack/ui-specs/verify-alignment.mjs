@@ -354,14 +354,48 @@ function verifyPanels() {
   check(skin.includes('textures/gui/panel_skin.png'),
     'painter: 没引用运行时面板贴图 panel_skin.png');
   // 九宫格必须九次 blit：四角 + 四边 + 心。少一次就是某块没画（角/边缺失）。
-  check((skin.match(/blit\(graphics,/g) ?? []).length === 9,
+  // 只数 paint() 方法体：paintBody 复用同一个 blit 助手，算进来会多出一次。
+  const nineStart = skin.indexOf('static void paint(GuiGraphics graphics, PanelCover.Cover cover)');
+  const nineEnd = skin.indexOf('static void paintBody(');
+  const nineSection = nineStart >= 0 && nineEnd > nineStart ? skin.slice(nineStart, nineEnd) : '';
+  check((nineSection.match(/blit\(graphics,/g) ?? []).length === 9,
     'painter: 九宫格应是九次 blit（四角 + 四边 + 心）');
-  // 只画外框的板不能填板身：原版容器屏的槽位格底 / 内部装饰都烘在自己的贴图里。
-  check(skin.includes('if (mode == Panel.Mode.BODY)'),
-    'painter: 板身没有按画法开关（FRAME 板会盖住原版内部）');
-  check(skin.indexOf('if (mode == Panel.Mode.BODY)')
-      < skin.indexOf('innerW, innerH, CORNER, CORNER, 1, 1'),
-    'painter: 板身填充应在画法判断之后（否则 FRAME 也填）');
+  // 画什么由覆盖计划决定：painter 只执行计划，不再认识 Panel / mode（外框留白归求解）。
+  check(skin.includes('paint(GuiGraphics graphics, PanelCover.Cover cover)'),
+    'painter: 没按求解好的覆盖计划画（paint(GuiGraphics, Cover)）');
+  check(skin.includes('for (UiRect fill : PanelCover.filled(rect, CORNER, cover.holes()))'),
+    'painter: 板身没按「内缩 + 挖掉留白洞」的矩形填');
+  // 拉伸条守住 2×corner：小到放不下时只画四角，不画负尺寸。
+  check(skin.includes('if (height > CORNER * 2)') && skin.includes('if (width > CORNER * 2)'),
+    'painter: 拉伸条没按 2×corner 守门（小板会画负尺寸）');
+  // 块的取样来源：板身取 1×1 心、四边取拉伸条、四角取 4×4 角。
+  check(skin.includes('CORNER, CORNER, 1, 1'), 'painter: 板身不是取 skin 中心 1×1');
+  check(skin.includes('TEXTURE - CORNER, 0, CORNER, CORNER')
+    && skin.includes('0, TEXTURE - CORNER, CORNER, CORNER'),
+    'painter: 角块不是取 skin 的 4×4 角');
+  check(!skin.includes('Panel.Mode'),
+    'painter: 还在按 Panel.mode 分支（FRAME 留白应归覆盖求解）');
+
+  // 覆盖求解：纯逻辑（离线自检能跑），输入合并组、输出「一块大面板」的覆盖矩形 + 洞 + 格底。
+  check(!fs.existsSync(path.join(here, '..', 'java', 'example', 'contentpack',
+    'containeroverhaul', 'ui', 'PanelSilhouette.java')),
+    'cover: 已废弃的凹形轮廓求解 PanelSilhouette.java 还在');
+  const cover = readJava(path.join('ui', 'PanelCover.java'));
+  check(!cover.includes('net.minecraft'),
+    'cover: 覆盖求解引入了 MC 类（离线自检跑不了）');
+  check(cover.includes('public static Cover solve(PanelMerge.Group group, int corner)'),
+    'cover: 没有「合并组 → 覆盖」的求解入口');
+  check(cover.includes('record Cover(UiRect rect, List<UiRect> holes, List<UiRect> cells)'),
+    'cover: 覆盖没带留白洞与格底（格底要跟面板一起交出来）');
+  check(cover.includes('group.bounds()'),
+    'cover: 没取「唯一最小覆盖矩形」（合并结果必须是一块凸面板）');
+  check(cover.includes('group.holes(corner)'),
+    'cover: 外框的内部留白没从可画区域里挖掉（FRAME 会盖住原版贴图）');
+  check(cover.includes('public static List<UiRect> filled(UiRect rect, int corner, List<UiRect> holes)')
+    && cover.includes('subtract('),
+    'cover: 板身没按「覆盖矩形内缩后逐洞切分」（洞边会被涂掉或留缝）');
+  check(cover.includes('panel.mode() == Panel.Mode.BODY') && cover.includes('subtractAll(rest, body)'),
+    'cover: 留白洞没按悬浮板矩形扣掉（压进外框的板子会被原版贴图盖住）');
   // 格底要自己画：1.21 的原版 renderSlot 只画物品与悬停高亮，格底属于容器贴图。
   check(skin.includes('textures/gui/slot.png'), 'painter: 没引用运行时格底贴图 slot.png');
   const slotCall = skin.match(/graphics\.blit\(SLOT,([\s\S]*?)\);/);
@@ -386,16 +420,35 @@ function verifyPanels() {
   }
 
   const merge = readJava(path.join('ui', 'PanelMerge.java'));
-  check(merge.includes('a.level() == b.level()'),
-    'merge: 合并没按层级过滤（不同层的板会并成一块）');
-  check(merge.includes('a.mode() == b.mode()'),
-    'merge: 合并没按画法过滤（只画外框的板会与整板并成一块）');
-  check(merge.includes('cells.addAll(b.cells())'),
+  const mc = javaConstants(merge, 'PanelMerge.java');
+  check(merge.includes('public record Group(List<Panel> panels)'),
+    'merge: 合并结果不是「一组面板」');
+  check(merge.includes('public UiRect bounds()'),
+    'merge: 组没给唯一最小覆盖矩形');
+  check(merge.includes('a.level() == b.level()')
+    && merge.includes('(touches(a.rect(), b.rect()) || docked(a.rect(), b.rect()))'),
+    'merge: 同画法没按层级过滤，或没和跨画法共用容差（主框之外的框要严丝合缝才并）');
+  check(merge.includes('docked(body.rect(), frame.rect()) || embedded(body.rect(), frame.rect())'),
+    'merge: 跨画法只走贴合判定（嵌在主框内部的模块不会并）');
+  check(merge.includes('static boolean embedded(UiRect body, UiRect frame)')
+    && merge.includes('frame.contains(body.x() + body.width() / 2.0'),
+    'merge: 内嵌判定不是「板心落在外框里」（模块挂进主面板时没有缝）');
+  check(merge.includes('public static boolean docked(UiRect a, UiRect b)')
+    && merge.includes('gap >= -DOCK_TOLERANCE && gap <= DOCK_TOLERANCE'),
+    'merge: 跨画法没允许「贴紧后往里压一点」（只接受正间隙）');
+  check(merge.includes('public static boolean dockedBelow(UiRect board, UiRect ceiling)'),
+    'merge: 没有「挂在上方面板下沿」的判定（行数变化时无法钉住触边）');
+  check(merge.includes('cells.addAll(panel.cells())'),
     'merge: 合并后没并集格底（合并板上的格子会消失）');
-  check(merge.includes('overlapX >= 0 && overlapY >= 0'),
-    'merge: 贴边判定不是「两轴都不分离」');
   check(merge.includes('(overlapX > 0 || overlapY > 0)'),
-    'merge: 只碰一个角也算贴边（外包矩形会多出没人占的面积）');
+    'merge: 同画法只碰一个角也算贴边（外包矩形会多出没人占的面积）');
+  check(merge.includes('rect.width() <= corner * 2'),
+    'merge: 外框留白没跳过太小的板（2×corner 内的板会被挖空）');
+  // 4px 容差必须与浮板挂靠缝一致：浮板挂在面板右边 BOARD_GAP 处，容差比它小就再也并不上。
+  const side = readJava(path.join('ui', 'SidePanel.java'));
+  const sc = javaConstants(side, 'SidePanel.java');
+  check(mc('DOCK_TOLERANCE') === sc('BOARD_GAP'),
+    `merge: 跨画法容差 ${mc('DOCK_TOLERANCE')} ≠ 浮板挂靠缝 ${sc('BOARD_GAP')}`);
 
   const component = readJava(path.join('client', 'InventoryPanelsComponent.java'));
   check(component.includes('implements ContainerUiComponent'),
@@ -579,12 +632,39 @@ function verifyWiring() {
   check(!hub.includes('drawBoard(') && !hub.includes('blitBoard('),
     'wiring: 渲染入口还在整板 1:1 画（画板应收在 PanelPainter）');
   check(hub.includes('PanelMerge.merge'), 'wiring: 渲染入口没统一合并面板声明');
-  check(hub.includes('PanelPainter.paint(graphics, panel.rect(), panel.mode())'),
-    'wiring: 渲染入口没按声明统一画板（矩形 + 画法）');
-  check(hub.indexOf('PanelMerge.merge') < hub.indexOf('PanelPainter.paint('),
-    'wiring: 先画后合并（贴边缝会留两条边框）');
+  check(hub.includes('PanelCover.solve(group, PanelPainter.CORNER)'),
+    'wiring: 渲染入口没把合并组解成覆盖块');
+  check(hub.includes('PanelPainter.paint(graphics, cover)'),
+    'wiring: 渲染入口没按覆盖块统一画板');
+  check(hub.includes('for (UiRect cell : cover.cells())')
+    && hub.includes('PanelPainter.paintSlot(graphics, cell.x(), cell.y())'),
+    'wiring: 格底没按覆盖块里的格底补画');
+  check(hub.indexOf('PanelMerge.merge') < hub.indexOf('PanelCover.solve('),
+    'wiring: 先解覆盖后合并（合并组才是求解的输入）');
+  check(hub.indexOf('PanelCover.solve(') < hub.indexOf('PanelPainter.paint('),
+    'wiring: 先画后求解（画的块来自覆盖求得的结果）');
   check(hub.indexOf('PanelPainter.paint(') < hub.indexOf('PanelPainter.paintSlot'),
     'wiring: 格底应在面板之后画（否则被板身盖住）');
+  // 只缓存求解结果：每帧照常问声明（摆槽位是必须的），声明变才重算合并/覆盖。
+  check(hub.includes('layout.panels().equals(panels)'),
+    'wiring: 布局没按「声明变化才重算」缓存（每帧重算合并/覆盖）');
+  check(hub.includes('new WeakHashMap<>()'),
+    'wiring: 布局缓存不是按屏实例的 WeakHashMap（关掉的屏会泄漏）');
+  check(hub.includes('private record Layout(List<Panel> panels, List<PanelCover.Cover> covers)'),
+    'wiring: 缓存里不只是声明与求解结果（绘制状态不该进缓存）');
+  // 行数变化钉住触边：物品栏板顶边贴在上半外框下沿时，顶边不动、往另一头长。
+  const sideLayout = readJava(path.join('client', 'SidePanelLayout.java'));
+  check(sideLayout.includes('public void syncResize(AbstractContainerScreen<?> screen)')
+    && sideLayout.includes('PanelMerge.dockedBelow(previous, ceiling)'),
+    'wiring: 行数变化时没有锚定触边（板子会顶进上方面板）');
+  check(sideLayout.includes('setOffset(offsetX(), offsetY() + lastTop - top)'),
+    'wiring: 锚定没记进面板偏移（槽位 / 升级板不会跟着走）');
+  check(readJava(path.join('client', 'ContainerUpperPanelComponent.java'))
+    .includes('static UiRect bounds(AbstractContainerScreen<?> screen)'),
+    'upper: 上半外框没有可复用的矩形入口（锚定拿不到天花板）');
+  check(readJava(path.join('client', 'InventoryPanelsComponent.java'))
+    .includes('board.syncResize(screen)'),
+    'panels: 摆放槽位前没先同步行数变化');
   check(hub.includes('component.placeSlots(screen)') && hub.includes('component.declare(screen)'),
     'wiring: 渲染入口没按「先摆槽位、再收声明」的顺序调部件');
   check(hub.includes('new ContainerUpperPanelComponent()'),
@@ -597,6 +677,128 @@ function verifyWiring() {
     'wiring: 渲染入口没挂物品栏板 / 升级板');
   check(!hub.includes('PlayerInventoryFloatComponent') && !hub.includes('UpgradePanelComponent'),
     'wiring: 渲染入口还引用已删除的旧部件');
+
+  // 新模块必须走同一条声明管线：自己再挂一个背景监听就当成了两块互不相干的框。
+  check(hub.includes('new CuriosAreaComponent()') && hub.includes('new CraftingBlockComponent()'),
+    'wiring: 渲染入口没挂 Curios 功能区 / 合成块（模块会另起一块框）');
+  check(hub.indexOf('PanelPainter.paint(graphics, cover)') < hub.indexOf('component.paintOverlay(')
+    && hub.indexOf('component.paintOverlay(') < hub.indexOf('PanelPainter.paintSlot('),
+    'wiring: 原版子图补画应夹在画板之后、格底之前');
+
+  const curiosComponent = readJava(path.join('client', 'CuriosAreaComponent.java'));
+  check(curiosComponent.includes('implements ContainerUiComponent')
+    && curiosComponent.includes('Panel.body(area, Panel.FLOATING'),
+    'curios: 功能区没当成同层板身交出去（会和主外框各画各的）');
+  check(curiosComponent.includes('CuriosAreaLayout.cellRect(area, i)'),
+    'curios: 格底没按 cellRect 声明（点中区和画出来的格会错位）');
+  const curiosRenderer = readJava(path.join('client', 'CuriosAreaRenderer.java'));
+  check(!curiosRenderer.includes('Render.Background') && !curiosRenderer.includes('PanelMerge'),
+    'curios: 渲染器又自己画背景框（面板应统一由渲染入口合并）');
+  check(curiosRenderer.includes('getChildAt(') && curiosRenderer.includes('cellRect('),
+    'curios: 点击没先让给屏上控件、也没按格底命中（会吃掉配方书按钮等）');
+  check(!curiosRenderer.includes('pressedOnPanel'),
+    'curios: 还在整块面板吞点击（面板没盖住的地方也会被吃掉）');
+  // Foreground 的 Pose 已平移到面板原点：在那里画 tooltip 会整体偏到右下，必须挪到 Render.Post。
+  const foregroundBody = curiosRenderer.split('private static void onPostRender')[0];
+  check(curiosRenderer.includes('ScreenEvent.Render.Post')
+    && curiosRenderer.includes('private static void onPostRender')
+    && !foregroundBody.includes('renderTooltip('),
+    'curios: tooltip 还在 Foreground 里画（坐标被面板原点二次平移，会飘到右下）');
+  const curiosLayout = readJava(path.join('ui', 'CuriosAreaLayout.java'));
+  check(curiosLayout.includes('ANCHOR_Y = CraftingBlockLayout.SOURCE_Y')
+    && curiosLayout.includes('public static int top()'),
+    'curios: 默认位置没对齐原合成区（顶边应取合成区贴图起点）');
+  check(!curiosLayout.includes('dockedTop') && !curiosLayout.includes('dockedBottom'),
+    'curios: 还在按主框底边停靠（应改占原合成区、行数往下长）');
+
+  const craftingComponent = readJava(path.join('client', 'CraftingBlockComponent.java'));
+  check(craftingComponent.includes('Panel.body(CraftingBlockPanel.INSTANCE.currentBounds(screen), Panel.FLOATING'),
+    'crafting: 合成块不是同层板身（跨画法贴合合并不上）');
+  check(craftingComponent.includes('void paintOverlay('),
+    'crafting: 原版子图没在画板之后补（会被板身盖住）');
+  check(!craftingComponent.includes('Panel.frame('),
+    'crafting: 合成块还按外框画（合并规则只对板身生效）');
+  check(craftingComponent.includes('survival.crafting3x3()')
+    && craftingComponent.includes('CraftingBlockLayout.HIDDEN'),
+    'crafting: 合成块没按解锁状态切版式 / 没把锁住的格推走（2×2 与 3×3 会混着画）');
+  check(craftingComponent.includes('CRAFTING_TABLE_TEXTURE')
+    && craftingComponent.includes('CraftingBlockLayout.TABLE_SOURCE_X'),
+    'crafting: 3×3 版式没裁工作台贴图（会拿物品栏 2×2 的子图画 3×3）');
+
+  const survivalScreen = readJava(path.join('client', 'AbstractSurvivalScreen.java'));
+  check(survivalScreen.includes('addRenderableWidget(new ImageButton(')
+    && survivalScreen.includes('RecipeBookComponent.RECIPE_BUTTON_SPRITES')
+    && survivalScreen.includes('toggleVisibility()'),
+    'book: 配方书开关不是自家按钮 / 没走原版开合语义（toggleVisibility）');
+  check(survivalScreen.includes('CuriosAreaPanel.INSTANCE.present(this)'),
+    'book: 点屏外判定没把功能区算进屏内（点功能区会把物品丢出去）');
+  check(survivalScreen.includes('catoxides$setGeometry('),
+    'book: 没把位置注入原版组件（书会画在原版位置）');
+  check(!survivalScreen.includes('updateScreenPosition('),
+    'book: 还在用原版 updateScreenPosition（打开会平移面板）');
+  check(survivalScreen.includes('this.leftPos = (this.width - this.imageWidth) / 2'),
+    'book: init 没把面板位置钉回居中基准（书可见时仍会右移）');
+  check(survivalScreen.includes('lastCrafting3x3')
+    && survivalScreen.includes('recipeBookComponent.recipesUpdated()'),
+    'book: 版式动态切换后没重筛配方书（仍按旧网格尺寸判可合成）');
+  check(survivalScreen.includes('appliedBookWidth')
+    && survivalScreen.includes('recipeBookComponent.initVisuals()'),
+    'book: 几何变化后没重排书内控件（F8 拖动时背景在走、搜索框/分页留在旧位置）');
+
+  // 原位 3×3：真菜单 + 服务端开屏（E 键在客户端，菜单只能服务端开）。
+  const menuScreen = readJava(path.join('client', 'SurvivalMenuScreen.java'));
+  check(menuScreen.includes('AbstractSurvivalScreen<SurvivalMenu>')
+    && menuScreen.includes('getMenu().unlocked()'),
+    'menu: 生存菜单屏没按解锁状态切 2×2 / 3×3');
+  const menu = readJava(path.join('survival', 'SurvivalMenu.java'));
+  check(menu.includes('extends CraftingMenu'),
+    'menu: 没继承原版 CraftingMenu（结果计算 / 配方书 / 关屏倒出要全部自己写）');
+  check(menu.includes('isClientSide') && menu.includes('ContainerLevelAccess.create('),
+    'menu: 没按侧选 access（NULL 会让结果计算与关屏倒出都不执行）');
+  check(menu.includes('getSize()') && menu.includes('unlocked ? 3 : 2'),
+    'menu: 网格尺寸没跟解锁状态（配方书会往锁住的格放料）');
+  check(menu.includes('clicked(int slotId') && menu.includes('GRID_FIRST_SLOT + LOCKED_GRID_SLOTS'),
+    'menu: 锁住的格没拒绝点击（隐藏格可能被塞进物品）');
+  check(menu.includes('AuxPanels.attachAll(this, inventory)'),
+    'menu: 没挂附属板（SimpleMenuProvider 不经 MenuType#create，服务端会少槽）');
+  check(menu.includes('getType()') && menu.includes('SurvivalMenus.type()'),
+    'menu: 没把开屏类型换成本菜单（开屏包会带 CRAFTING，客户端开出工作台屏）');
+  // 动态切换：解锁状态有活通道（数据槽），锁回时藏格物品先倒回物品栏。
+  check(menu.includes('addDataSlot(') && menu.includes('public void setUnlocked(boolean'),
+    'menu: 解锁状态只能开屏时定死（装/卸升级件不会当场切 2×2 ⇄ 3×3）');
+  check(menu.includes('placeItemBackInInventory(stack)'),
+    'menu: 锁回 2×2 前没把藏格物品倒回物品栏（那些物品会拿不出来）');
+  const curiosPolicy = readJava(path.join('curios', 'CuriosPolicy.java'));
+  check(curiosPolicy.includes('CurioChangeEvent.class')
+    && curiosPolicy.includes('menu.setUnlocked(CraftingUnlock.unlocked(player))'),
+    'menu: Curios 装备变化没触发解锁重判（升级件装上/卸下版式不变）');
+  const curiosAccess = readJava(path.join('curios', 'CuriosAccess.java'));
+  check(curiosAccess.includes('survivalMenu.setUnlocked(CraftingUnlock.unlocked(player))'),
+    'menu: 功能区点击后没重判解锁（同格换件不触发 CurioChangeEvent，版式会停在旧状态）');
+  const net = readJava(path.join('survival', 'SurvivalMenuNetwork.java'));
+  check(net.includes('CraftingUnlock.unlocked(player)') && net.includes('buffer.writeBoolean(unlocked)'),
+    'menu: 解锁判定没在服务端做 / 没随开屏数据下发');
+  check(net.includes('player.openMenu(') && net.includes('new SurvivalMenu(id, inventory, unlocked)'),
+    'menu: 开屏不是服务端开的真菜单');
+  check(net.includes('SurvivalSupportPayload.INSTANCE'),
+    'menu: 登录没宣告服务端支持（客户端会退回本地屏）');
+  const swap = readJava(path.join('client', 'SurvivalScreenSwap.java'));
+  check(swap.includes('SurvivalSupport.available()') && swap.includes('event.setCanceled(true)')
+    && swap.includes('SurvivalMenuNetwork.sendOpen()'),
+    'menu: E 键没先等服务端开菜单');
+  check(swap.includes('new SurvivalInventoryScreen(player)'),
+    'menu: 服务端不支持时没有本地回退屏');
+
+  const bookPanel = readJava(path.join('client', 'RecipeBookPanel.java'));
+  check(bookPanel.includes('implements IUiEditTarget')
+    && bookPanel.includes('RecipeBookLayout.defaultX('),
+    'book: 小绿书不是可拖元素（没有 F8 位置声明）');
+  const bookLayout = readJava(path.join('ui', 'RecipeBookLayout.java'));
+  check(bookLayout.includes('2 * (x + xOffset(screenWidth)) + WIDTH')
+    && bookLayout.includes('2 * y + HEIGHT'),
+    'book: 位置反解不是原版两条定位公式的逆运算');
+  check(curiosRenderer.includes('RecipeBookPanel.INSTANCE.currentBounds'),
+    'book: Curios 点击没给打开的书让路（会吞掉书的点击）');
 
   const upgrade = readJava(path.join('client', 'InventoryPanelsComponent.java'));
   check(upgrade.includes('SidePanelLayout.upgrades()'),
@@ -652,6 +854,22 @@ function verifyWiring() {
     'wiring: 包没注册解锁策略（InventoryCapacityPolicy.register()）');
   check(pack.includes('InventoryMigration.install()'),
     'wiring: 包没安装旧存档迁移（InventoryMigration.install()）');
+  check(pack.includes('SurvivalMenus.register(') && pack.includes('SurvivalMenuNetwork.register('),
+    'wiring: 包没注册生存菜单类型 / 开屏协议');
+  check(pack.includes('SurvivalMenuScreens.register('),
+    'wiring: 包没登记生存菜单屏（菜单会开、界面不出现）');
+  check(pack.includes('ScreenPanels.register(SurvivalMenuScreen.class')
+    && pack.includes('ScreenPanels.register(SurvivalInventoryScreen.class'),
+    'wiring: 两种生存屏没登记成 inventory 面板（F8 / 截底 / 效果列锚点会失效）');
+  check(!pack.includes('Crafting3x3Network'),
+    'wiring: 包还引用已删除的独立 3×3 屏协议');
+
+  const craftingLayout = readJava(path.join('ui', 'CraftingBlockLayout.java'));
+  check(craftingLayout.includes('TABLE_SOURCE_X = 29') && craftingLayout.includes('TABLE_SOURCE_Y = 16')
+    && craftingLayout.includes('TABLE_ART_WIDTH = 117') && craftingLayout.includes('TABLE_ART_HEIGHT = 54'),
+    'crafting: 3×3 裁切区不是实测的工作台合成区（29,16 起 117×54）');
+  check(craftingLayout.includes('LOCKED_GRID_SLOTS = 4') && craftingLayout.includes('HIDDEN = -9999'),
+    'crafting: 未解锁的 2×2 四格 / 藏格约定被改了');
 
   // 创造屏共用玩家的 inventoryMenu：必须有关屏闸门，否则悬浮板 / 截底会漏进创造物品栏。
   check(pack.includes('ContainerScreenGate.install()'),

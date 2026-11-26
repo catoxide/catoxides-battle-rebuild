@@ -25,7 +25,8 @@
     "AbstractContainerScreenAccessMixin",
     "ContainerBackgroundShiftMixin",
     "EffectStackShiftMixin",
-    "GuiGraphicsScissorMixin"
+    "GuiGraphicsScissorMixin",
+    "RecipeBookGeometryMixin"
   ],
   "server": [
   ],

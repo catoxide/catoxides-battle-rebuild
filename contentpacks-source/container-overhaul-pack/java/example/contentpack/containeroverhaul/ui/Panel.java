@@ -8,8 +8,9 @@ import java.util.List;
  * 一块面板的声明：矩形、层级、画法、格底。所有自绘面板都按这一种形状交出来，
  * 由渲染器统一走「同层同画法合并 → 画框 → 补格底」，没有第二套写法。
  *
- * <p>层级只决定合并：层级相同的板贴边时并成一块（接缝处两条边框合成一条），
- * 层级不同的板即使贴上去了也各画各的。画法只决定板身：{@link Mode#BODY} 连板身一起现画，
+ * <p>合并规则见 {@link PanelMerge}：同画法的板按层级分组（层级相同、贴边才并成一块），
+ * 原版外框（{@link Mode#FRAME}）与悬浮板（{@link Mode#BODY}）隔着不超过 4px 的缝正对时
+ * 跨画法并成一组，共享一圈外框。画法只决定板身：{@link Mode#BODY} 连板身一起现画，
  * {@link Mode#FRAME} 只画 4px 外框、内部留给原版贴图。
  *
  * <p>{@code cells} 是这块板里要补画的格底（左上角 + 18×18 原版 slot 精灵）。1.21 的原版
@@ -27,7 +28,7 @@ public record Panel(UiRect rect, int level, Mode mode, List<UiRect> cells) {
 
     /** 原版容器屏上半部分：只换外框，内部仍由原版贴图画。 */
     public static final int DOCKED = 0;
-    /** 悬浮板（物品栏 / 升级板）：整块现画，贴边合并。 */
+    /** 悬浮板（物品栏 / 升级板）：整块现画，贴边合并；可与原版外框跨画法合并。 */
     public static final int FLOATING = 1;
 
     public Panel {

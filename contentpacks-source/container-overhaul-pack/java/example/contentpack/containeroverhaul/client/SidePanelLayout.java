@@ -4,11 +4,14 @@ import com.catoxide.catoxidesbattlerebuild.core.ui.AuxPanels;
 import com.catoxide.catoxidesbattlerebuild.core.ui.IUiEditTarget;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiEditTargets;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiRect;
+import example.contentpack.containeroverhaul.ui.PanelMerge;
 import example.contentpack.containeroverhaul.ui.SidePanel;
 import example.contentpack.containeroverhaul.ui.SidePanelMounts;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
+
+import java.lang.ref.WeakReference;
 
 /**
  * 悬浮物品栏的布局：物品栏板一块（{@code storage}，快捷栏在底、背包行往上）+ 升级板一块（{@code upgrades}），
@@ -76,6 +79,11 @@ public final class SidePanelLayout {
     /** 物品栏板：一整块，高度 = (快捷栏 1 行 + 已解锁背包行) × 行高；板顶随行数上移。 */
     public static final class InventoryBoard extends FloatPanel {
 
+        private int lastRows = -1;
+        private int lastTop;
+        private int lastHeight;
+        private WeakReference<AbstractContainerScreen<?>> lastScreen = new WeakReference<>(null);
+
         private InventoryBoard() {}
 
         @Override
@@ -96,6 +104,37 @@ public final class SidePanelLayout {
             return new UiRect(screen.getGuiLeft() + SidePanel.boardX(screen.getXSize()),
                     screen.getGuiTop() + SidePanel.boardY(hotbarY, rows),
                     SidePanel.ROW_WIDTH, SidePanel.boardHeight(rows));
+        }
+
+        /**
+         * 行数变化时钉住触边：板顶贴着更高优先级面板（原版上半外框）的下沿时，顶边不动、
+         * 板子往另一头长；否则维持原行为（钉快捷栏行、板顶随行数上移）。
+         *
+         * <p>补偿直接记进本板偏移：槽位、F8 框、底板、升级板的联动位置都从同一个偏移推出，
+         * 升级板（更低优先级）因此自动跟着板底走，间距不变。
+         */
+        public void syncResize(AbstractContainerScreen<?> screen) {
+            SidePanelMounts.View view = SidePanelMounts.view(screen.getMenu());
+            if (view == null) {
+                return;
+            }
+            int rows = SidePanel.boardRows(view.upgrades());
+            int top = screen.getGuiTop() + SidePanel.boardY(view.hotbarY(), rows) + offsetY();
+            int height = SidePanel.boardHeight(rows);
+            if (lastScreen.get() == screen && lastRows > 0 && rows != lastRows) {
+                UiRect previous = new UiRect(
+                        screen.getGuiLeft() + SidePanel.boardX(screen.getXSize()) + offsetX(),
+                        lastTop, SidePanel.ROW_WIDTH, lastHeight);
+                UiRect ceiling = ContainerUpperPanelComponent.bounds(screen);
+                if (ceiling != null && PanelMerge.dockedBelow(previous, ceiling)) {
+                    setOffset(offsetX(), offsetY() + lastTop - top);
+                    top = lastTop;
+                }
+            }
+            lastScreen = new WeakReference<>(screen);
+            lastRows = rows;
+            lastTop = top;
+            lastHeight = height;
         }
 
         /** 把全部 0–44 物品槽落到「基准格点 + 当前偏移」；渲染器每帧调用一次。 */

@@ -198,6 +198,10 @@ dependencies {
     // Spark-Core for bedrock model loading and server-side bone calculation
     implementation files("libs/spark-core.jar")
 
+    // Curios API（compileOnly：只借 API 编译；运行期由 mods/ 里的 Curios mod 提供）。
+    // 只拿 -api.jar，不把实现类带进编译 classpath。9.5.1 的 neoforge 区间是 [21.1.60,)，本树 241 可用。
+    compileOnly files("libs/curios-api.jar")
+
     // sable 物理库（compileOnly：仅编译期可见，不打进产物。
     // 运行时由 mods/ 里的 sable mod 经 ChildFirstClassLoader 黑名单 parent-only 提供）
     compileOnly("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") {

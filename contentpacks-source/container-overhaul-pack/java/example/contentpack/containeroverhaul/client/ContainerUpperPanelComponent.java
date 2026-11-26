@@ -28,12 +28,17 @@ final class ContainerUpperPanelComponent implements ContainerUiComponent {
 
     @Override
     public List<Panel> declare(AbstractContainerScreen<?> screen) {
+        UiRect rect = bounds(screen);
+        return rect == null ? List.of() : List.of(Panel.frame(rect, Panel.DOCKED));
+    }
+
+    /** 这一屏上半外框的矩形；没有截底登记的屏返回 null。 */
+    static UiRect bounds(AbstractContainerScreen<?> screen) {
         Integer visible = ScreenCuts.visibleHeight(screen);
         if (visible == null) {
-            return List.of();
+            return null;
         }
-        UiRect rect = new UiRect(screen.getGuiLeft(), screen.getGuiTop(), screen.getXSize(),
+        return new UiRect(screen.getGuiLeft(), screen.getGuiTop(), screen.getXSize(),
                 visible + PanelPainter.CORNER);
-        return List.of(Panel.frame(rect, Panel.DOCKED));
     }
 }

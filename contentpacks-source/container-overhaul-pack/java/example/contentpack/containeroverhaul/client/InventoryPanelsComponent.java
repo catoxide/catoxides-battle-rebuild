@@ -34,6 +34,7 @@ final class InventoryPanelsComponent implements ContainerUiComponent {
         }
         SidePanelLayout.InventoryBoard board = SidePanelLayout.storage();
         SidePanelLayout.UpgradePanel upgrades = SidePanelLayout.upgrades();
+        board.syncResize(screen);
         board.place(view, screen.getXSize());
         upgrades.place(view, screen.getXSize());
     }
