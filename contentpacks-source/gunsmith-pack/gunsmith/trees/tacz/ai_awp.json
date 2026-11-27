@@ -1,0 +1,21 @@
+{
+  "gun": "tacz:ai_awp",
+  "archetype": "bolt",
+  "parts": {
+    "frame": {
+      "item": "tech_tree_pack:frame_awp",
+      "texture": "gunsmith_pack:textures/gui/parts/frame_t4.png",
+      "sockets": ["SCOPE", "GRIP", "STOCK", "LASER", "EXTENDED_MAG"]
+    },
+    "barrel": {
+      "item": "tech_tree_pack:barrel_338",
+      "texture": "gunsmith_pack:textures/gui/parts/barrel_t4.png",
+      "sockets": ["MUZZLE"]
+    },
+    "bolt": {
+      "item": "tech_tree_pack:bolt_sniper_t4",
+      "texture": "gunsmith_pack:textures/gui/parts/bolt_t4.png",
+      "sockets": []
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "canvas": [420, 170],
+  "parts": {
+    "barrel": {
+      "rect": [24, 62, 112, 24],
+      "explode": [-10, 0]
+    },
+    "bolt": {
+      "rect": [150, 56, 112, 72],
+      "explode": [0, 0]
+    },
+    "frame": {
+      "rect": [278, 54, 112, 56],
+      "explode": [10, 0]
+    }
+  },
+  "sockets": {
+    "MUZZLE": {"part": "barrel", "at": [36, 74]},
+    "SCOPE": {"part": "frame", "at": [334, 46]},
+    "STOCK": {"part": "frame", "at": [384, 78]},
+    "GRIP": {"part": "frame", "at": [312, 104]},
+    "EXTENDED_MAG": {"part": "frame", "at": [340, 106]},
+    "LASER": {"part": "frame", "at": [372, 104]}
+  }
+}
