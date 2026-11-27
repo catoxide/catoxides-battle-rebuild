@@ -628,13 +628,13 @@ const langFiles = {
 };
 const managed = new Map();
 for (const [local, item] of frames) {
-    managed.set(local, { ...item, kind: "frame", texture: `blueprint_t${clampTier(item.tier)}` });
+    managed.set(local, { ...item, kind: "frame", texture: `frame_t${clampTier(item.tier)}` });
 }
 for (const [local, item] of barrelItems) {
-    managed.set(local, { ...item, kind: "barrel", texture: `drill_t${clampTier(item.tier)}` });
+    managed.set(local, { ...item, kind: "barrel", texture: `barrel_t${clampTier(item.tier)}` });
 }
 for (const [local, item] of boltItems) {
-    managed.set(local, { ...item, kind: "bolt", texture: `blueprint_t${clampTier(item.tier)}` });
+    managed.set(local, { ...item, kind: "bolt", texture: `bolt_t${clampTier(item.tier)}` });
 }
 
 const isManagedLocal = (local) =>

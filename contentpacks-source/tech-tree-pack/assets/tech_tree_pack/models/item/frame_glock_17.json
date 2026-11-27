@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "tech_tree_pack:item/blueprint_t1"
+    "layer0": "tech_tree_pack:item/frame_t1"
   }
 }
