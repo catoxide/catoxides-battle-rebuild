@@ -699,10 +699,10 @@
       "title": "SA58 战斗步枪",
       "desc": "T3 · 步枪 · 308\nccrp:dsa_sa58",
       "page": "guns",
-      "col": 4,
-      "row": 0,
-      "x": 4,
-      "z": 0,
+      "col": 7,
+      "row": 2,
+      "x": 7,
+      "z": 2,
       "icon": "tacz:modern_kinetic_gun",
       "iconCustomData": {
         "GunId": "ccrp:dsa_sa58"
@@ -713,7 +713,7 @@
         {
           "type": "tech",
           "nodes": [
-            "gun_tacz_hk_g3"
+            "gun_tacz_fn_fal"
           ]
         }
       ],
@@ -724,7 +724,7 @@
             {
               "type": "tech",
               "nodes": [
-                "gun_tacz_hk_g3"
+                "gun_tacz_fn_fal"
               ]
             }
           ]
@@ -1022,9 +1022,9 @@
       "desc": "T3 · 步枪 · 308\ntacz:fn_fal",
       "page": "guns",
       "col": 5,
-      "row": 0,
+      "row": 2,
       "x": 5,
-      "z": 0,
+      "z": 2,
       "icon": "tacz:modern_kinetic_gun",
       "iconCustomData": {
         "GunId": "tacz:fn_fal"
@@ -1627,7 +1627,7 @@
         {
           "type": "tech",
           "nodes": [
-            "gun_tacz_fn_fal"
+            "gun_tacz_hk_g3"
           ]
         }
       ],
@@ -1638,7 +1638,7 @@
             {
               "type": "tech",
               "nodes": [
-                "gun_tacz_fn_fal"
+                "gun_tacz_hk_g3"
               ]
             }
           ]
@@ -3050,7 +3050,7 @@
         {
           "type": "tech",
           "nodes": [
-            "gun_tacz_hk_g3",
+            "gun_ccrp_dsa_sa58",
             "gun_tacz_scar_l"
           ]
         }
@@ -3062,7 +3062,7 @@
             {
               "type": "tech",
               "nodes": [
-                "gun_tacz_hk_g3"
+                "gun_ccrp_dsa_sa58"
               ]
             },
             {

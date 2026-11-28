@@ -79,6 +79,10 @@ public final class TechLayoutSelfTest {
         tests.put("edits-swap-siblings", TechLayoutSelfTest::testEditsSwapSiblings);
         tests.put("edits-swap-columns", TechLayoutSelfTest::testEditsSwapColumns);
         tests.put("edits-swap-invalid", TechLayoutSelfTest::testEditsSwapInvalid);
+        tests.put("edits-divider-modes", TechLayoutSelfTest::testDividerModes);
+        tests.put("edits-boundary-cumulative", TechLayoutSelfTest::testResizeBoundaryCumulative);
+        tests.put("edits-boundary-keeps-auto", TechLayoutSelfTest::testResizeBoundaryKeepsAuto);
+        tests.put("edits-boundary-auto-flex", TechLayoutSelfTest::testResizeBoundaryAutoFlex);
         return tests;
     }
 
@@ -431,6 +435,175 @@ public final class TechLayoutSelfTest {
                 "leaf root has nothing to swap");
     }
 
+    /** 邻座可定长就只写邻座；两侧都是弹性尺寸时按谁兜底决定写几侧。 */
+    private static void testDividerModes() {
+        LayoutNode fixedLead = LayoutNode.panel("target", LayoutSize.fixed(26), 26);
+        LayoutNode fixedTrail = LayoutNode.panel("delivery", LayoutSize.fixed(30), 30);
+        LayoutNode ratioLead = LayoutNode.panel("tabs", LayoutSize.ratio(0.25), 22);
+        LayoutNode flex = LayoutNode.panel("progress", LayoutSize.flex(1), 46);
+        LayoutNode auto = LayoutNode.panel("inventory", LayoutSize.auto("inventory-rows"), 54);
+        require(TechLayoutEdits.dividerMode(fixedLead, fixedTrail)
+                        == TechLayoutEdits.DividerMode.BOTH_FIXED,
+                "two fixed panels must both be writable");
+        require(TechLayoutEdits.dividerMode(fixedLead, flex)
+                        == TechLayoutEdits.DividerMode.LEAD_FIXED,
+                "fixed lead / flex trail must only write the lead");
+        require(TechLayoutEdits.dividerMode(fixedLead, auto)
+                        == TechLayoutEdits.DividerMode.LEAD_FIXED,
+                "fixed lead / auto trail must only write the lead (auto keeps its rule)");
+        require(TechLayoutEdits.dividerMode(auto, fixedTrail)
+                        == TechLayoutEdits.DividerMode.TRAIL_FIXED,
+                "auto lead / fixed trail must only write the trail");
+        require(TechLayoutEdits.dividerMode(flex, fixedTrail)
+                        == TechLayoutEdits.DividerMode.TRAIL_FIXED,
+                "flex lead / fixed trail must only write the trail");
+        require(TechLayoutEdits.dividerMode(ratioLead, flex)
+                        == TechLayoutEdits.DividerMode.LEAD_FIXED,
+                "ratio lead / flex trail must only write the lead");
+        require(TechLayoutEdits.dividerMode(flex, ratioLead)
+                        == TechLayoutEdits.DividerMode.TRAIL_FIXED,
+                "flex lead / ratio trail must only write the trail");
+
+        // 两侧都不定长：线要能拖，否则 auto/flex 的边界整条消失（物品栏下沿的回归现场）
+        require(TechLayoutEdits.dividerMode(auto, flex)
+                        == TechLayoutEdits.DividerMode.LEAD_FIXED,
+                "auto lead / flex trail must pin the auto side and let flex absorb the rest");
+        require(TechLayoutEdits.dividerMode(flex, auto)
+                        == TechLayoutEdits.DividerMode.BOTH_FIXED,
+                "flex lead / auto trail must pin both: pinning the flex alone leaves the column short");
+        require(TechLayoutEdits.dividerMode(auto, auto)
+                        == TechLayoutEdits.DividerMode.BOTH_FIXED,
+                "auto/auto has no flex to absorb the rest, so both sides must be pinned");
+        require(TechLayoutEdits.dividerMode(flex, flex)
+                        == TechLayoutEdits.DividerMode.LEAD_FIXED,
+                "flex/flex pins the lead, the trail keeps absorbing the remainder");
+    }
+
+    /**
+     * 分栏线偏移是父容器起的累计值：第三个面板的下边缘不是第三个面板自己的长度。
+     *
+     * <p>回归现场：target 90 / progress flex / inventory 119 / delivery 122，高 400。
+     * 旧实现把累计值 300 写进 inventory 的高度，父容器超订，求解器把上面几块一起压到 min。
+     */
+    private static void testResizeBoundaryCumulative() {
+        LayoutNode root = rootOf("{\"kind\":\"column\",\"children\":["
+                + "{\"panel\":\"target\",\"size\":{\"fixed\":90},\"min\":26},"
+                + "{\"panel\":\"progress\",\"size\":{\"flex\":1},\"min\":46},"
+                + "{\"panel\":\"inventory\",\"size\":{\"fixed\":119},\"minWidth\":166,\"minHeight\":54},"
+                + "{\"panel\":\"delivery\",\"size\":{\"fixed\":122},\"min\":30}]}");
+
+        LayoutSolver.Solved before = solveTree(root, 300, 400);
+        expectRect(before.find("target").rect(), 0, 0, 300, 90);
+        expectRect(before.find("progress").rect(), 0, 90, 300, 69);
+        expectRect(before.find("inventory").rect(), 0, 159, 300, 119);
+        expectRect(before.find("delivery").rect(), 0, 278, 300, 122);
+
+        // 点在当前边界上（不拖动）不改树：点一下不该落盘
+        require(TechLayoutEdits.resizeBoundary(root, new int[0], 2, 159, 400, 278, 54, 30) == root,
+                "clicking the current boundary must not produce a new tree");
+
+        // 拖到 300：只改这一对，上面的 target 仍是 90、flex 的 progress 仍吃剩余
+        LayoutNode edited = TechLayoutEdits.resizeBoundary(root, new int[0], 2, 159, 400, 300, 54, 30);
+        require(edited != root, "drag must produce a new tree");
+        require(root.children().get(2).size().value() == 119, "edit must not mutate the source tree");
+
+        List<String> warnings = new ArrayList<>();
+        LayoutSolver.Solved after = LayoutSolver.solve(edited, 300, 400, rule -> 0, warnings::add);
+        require(warnings.isEmpty(), "corrected drag must not overflow: " + warnings);
+        expectRect(after.find("target").rect(), 0, 0, 300, 90);
+        expectRect(after.find("progress").rect(), 0, 90, 300, 69);
+        expectRect(after.find("inventory").rect(), 0, 159, 300, 141);
+        expectRect(after.find("delivery").rect(), 0, 300, 300, 100);
+    }
+
+    /** 拖 auto 相邻的线不能把 auto 冻成 fixed：物品栏还要按解锁行数继续热申报。 */
+    private static void testResizeBoundaryKeepsAuto() {
+        LayoutNode root = TechLayoutLoader.defaults();
+        LayoutSolver.Solved before = solveTree(root, 400, 600);
+        LayoutSolver.Solved inventory = before.find("inventory");
+        expectRect(inventory.rect(), 212, 480, 188, 90);
+        expectRect(before.find("delivery").rect(), 212, 570, 188, 30);
+
+        // 右列第 2 条线：inventory(auto) / delivery(fixed)，只能改 delivery；上界 570 由 delivery 的 30 抬住
+        LayoutNode edited = TechLayoutEdits.resizeBoundary(root, new int[]{1}, 2,
+                480, 600, 540, 54, 30);
+        require(edited != root, "divider with one fixed side must still be draggable");
+        LayoutNode inventoryNode = edited.children().get(1).children().get(2);
+        require(inventoryNode.size().kind() == LayoutSize.Kind.AUTO
+                        && "inventory-rows".equals(inventoryNode.size().rule()),
+                "auto inventory must keep its rule after a neighbor drag: " + inventoryNode.size());
+        require(edited.children().get(1).children().get(3).size().value() == 60,
+                "delivery must take the new size");
+
+        // 解锁行数变化后，auto 高度跟着变（同一个拖动结果，只换规则取值）
+        List<String> warnings = new ArrayList<>();
+        LayoutSolver.Solved after = LayoutSolver.solve(edited, 400, 600, rule -> 120, warnings::add);
+        require(warnings.isEmpty(), "layout must solve without warnings: " + warnings);
+        expectRect(after.find("inventory").rect(), 212, 420, 188, 120);
+        expectRect(after.find("progress").rect(), 212, 26, 188, 394);
+        expectRect(after.find("delivery").rect(), 212, 540, 188, 60);
+
+        // 对立面：progress(flex) / inventory(auto)。只写 auto 一侧，flex 会把剩余吃掉、
+        // 边界黏在原地；只写 flex 一侧，整列没有 flex 兜底，delivery 会悬空。所以两侧一起定长。
+        LayoutNode pinned = TechLayoutEdits.resizeBoundary(root, new int[]{1}, 1,
+                26, 570, 200, 46, 54);
+        require(pinned != root, "flex/auto divider must be draggable");
+        LayoutNode progressNode = pinned.children().get(1).children().get(1);
+        LayoutNode pinnedInventory = pinned.children().get(1).children().get(2);
+        require(progressNode.size().kind() == LayoutSize.Kind.FIXED
+                        && progressNode.size().value() == 174,
+                "flex lead must be pinned once its boundary is dragged: " + progressNode.size());
+        require(pinnedInventory.size().kind() == LayoutSize.Kind.FIXED
+                        && pinnedInventory.size().value() == 370,
+                "auto trail must be pinned too (no flex left to absorb): " + pinnedInventory.size());
+
+        LayoutSolver.Solved pinnedSolved = solveTree(pinned, 400, 600);
+        expectRect(pinnedSolved.find("target").rect(), 212, 0, 188, 26);
+        expectRect(pinnedSolved.find("progress").rect(), 212, 26, 188, 174);
+        expectRect(pinnedSolved.find("inventory").rect(), 212, 200, 188, 370);
+        expectRect(pinnedSolved.find("delivery").rect(), 212, 570, 188, 30);
+    }
+
+    /**
+     * 回归现场：物品栏 auto 紧贴 progress flex（用户存盘的右列顺序）。
+     *
+     * <p>旧实现把这条线判成「没有可写的一侧」，线根本不生成，物品栏下沿永远选不中。
+     * 现在写 auto 的一侧并转 fixed，flex 继续吃剩余，整列仍是满的。
+     */
+    private static void testResizeBoundaryAutoFlex() {
+        LayoutNode root = rootOf("{\"kind\":\"column\",\"children\":["
+                + "{\"panel\":\"delivery\",\"size\":{\"fixed\":77},\"min\":30},"
+                + "{\"panel\":\"inventory\",\"size\":{\"auto\":\"inventory-rows\"},"
+                + "\"minWidth\":166,\"minHeight\":54},"
+                + "{\"panel\":\"progress\",\"size\":{\"flex\":1},\"min\":46},"
+                + "{\"panel\":\"target\",\"size\":{\"fixed\":59},\"min\":26}]}");
+
+        LayoutSolver.Solved before = solveTree(root, 400, 600);
+        expectRect(before.find("delivery").rect(), 0, 0, 400, 77);
+        expectRect(before.find("inventory").rect(), 0, 77, 400, 90);
+        expectRect(before.find("progress").rect(), 0, 167, 400, 374);
+        expectRect(before.find("target").rect(), 0, 541, 400, 59);
+
+        LayoutNode edited = TechLayoutEdits.resizeBoundary(root, new int[0], 1,
+                77, 541, 300, 54, 46);
+        require(edited != root, "inventory/progress boundary must be draggable");
+        LayoutNode inventoryNode = edited.children().get(1);
+        LayoutNode progressNode = edited.children().get(2);
+        require(inventoryNode.size().kind() == LayoutSize.Kind.FIXED
+                        && inventoryNode.size().value() == 223,
+                "dragged auto side must become fixed at the dragged size: " + inventoryNode.size());
+        require(progressNode.size().kind() == LayoutSize.Kind.FLEX,
+                "flex must keep absorbing the rest: " + progressNode.size());
+        require(root.children().get(1).size().kind() == LayoutSize.Kind.AUTO,
+                "edit must not mutate the source tree");
+
+        LayoutSolver.Solved after = solveTree(edited, 400, 600);
+        expectRect(after.find("delivery").rect(), 0, 0, 400, 77);
+        expectRect(after.find("inventory").rect(), 0, 77, 400, 223);
+        expectRect(after.find("progress").rect(), 0, 300, 400, 241);
+        expectRect(after.find("target").rect(), 0, 541, 400, 59);
+    }
+
     // ==================== 工具 ====================
 
     private static LayoutSolver.Solved solveTree(LayoutNode root, int width, int height) {
@@ -455,6 +628,12 @@ public final class TechLayoutSelfTest {
 
     private static String tree(String root) {
         return "{\"schemaVersion\":1,\"root\":" + root + "}";
+    }
+
+    private static LayoutNode rootOf(String rootJson) {
+        TechLayoutLoader.Result result = TechLayoutLoader.parse(parseJson(tree(rootJson)));
+        require(result.ok(), "layout must parse: " + result.problems());
+        return result.root();
     }
 
     private static void rejects(String json, String expectedFragment) {

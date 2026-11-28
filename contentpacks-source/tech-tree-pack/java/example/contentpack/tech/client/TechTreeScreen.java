@@ -13,9 +13,9 @@ import example.contentpack.tech.TechTree;
 import example.contentpack.tech.TechTreeLoader;
 import example.contentpack.tech.TechTreeMenu;
 import example.contentpack.tech.client.layout.LayoutNode;
-import example.contentpack.tech.client.layout.LayoutSize;
 import example.contentpack.tech.client.layout.LayoutSolver;
 import example.contentpack.tech.client.layout.TechLayoutEdits;
+import example.contentpack.tech.client.layout.TechLayoutEdits.DividerMode;
 import example.contentpack.tech.client.layout.TechLayoutLoader;
 import example.contentpack.tech.client.layout.TechLayoutStore;
 import example.contentpack.tech.network.TechResearchTargetPayload;
@@ -197,17 +197,15 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     private boolean layoutEditing;
     private String draggedPanel;
 
-    /** 拖拽时改哪个节点的尺寸：线的左侧/上侧、右侧/下侧、或两者（都是定长时）。 */
-    private enum DividerMode {
-        LEAD_FIXED,
-        TRAIL_FIXED,
-        BOTH_FIXED
-    }
-
-    /** 一条可拖的分栏线：路径指向父容器，{@code index} 是线左侧/上侧的子节点下标。 */
+    /**
+     * 一条可拖的分栏线：路径指向父容器，{@code index} 是线左侧/上侧的子节点下标。
+     *
+     * <p>{@code leadStart}/{@code trailEnd} 是这对相邻节点在父容器主轴上的起止偏移，
+     * 拖拽时只改这对之内、外框不动。
+     */
     private record Divider(int[] parentPath, int index, boolean row, UiRect hit,
-                           int alongStart, int along, int leadFloor, int trailFloor,
-                           DividerMode mode) {
+                           int alongStart, int leadStart, int trailEnd,
+                           int leadFloor, int trailFloor) {
     }
 
     public TechTreeScreen(TechTreeMenu menu, Inventory inventory, Component title) {
@@ -328,52 +326,43 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     }
 
     /**
-     * 线两侧节点的尺寸规格决定拖拽改谁：定长侧直接写新长度；flex 侧不动（它自己吃剩余）；
-     * auto 侧不参与（它的长度由规则算，拖它就是制造冲突），所以 auto 相邻的线不给拖。
+     * 可拖性由 {@link TechLayoutEdits#dividerMode} 定：邻座可定长就只写邻座（auto 继续热申报），
+     * 两侧都是弹性尺寸时按 mode 把这条线定长。拖拽边界用解出来的矩形取这对节点的起止偏移。
      */
     private static Divider makeDivider(LayoutSolver.Solved parent, List<LayoutNode> children,
                                        int index, int[] path) {
         LayoutNode lead = children.get(index);
         LayoutNode trail = children.get(index + 1);
-        if (lead.collapsed() || trail.collapsed()
-                || lead.size().kind() == LayoutSize.Kind.AUTO) {
+        if (TechLayoutEdits.dividerMode(lead, trail) == DividerMode.NONE) {
             return null;
-        }
-        DividerMode mode;
-        if (trail.size().kind() == LayoutSize.Kind.FLEX) {
-            mode = DividerMode.LEAD_FIXED;
-        } else if (lead.size().kind() == LayoutSize.Kind.FLEX) {
-            if (trail.size().kind() == LayoutSize.Kind.AUTO) {
-                return null;
-            }
-            mode = DividerMode.TRAIL_FIXED;
-        } else {
-            mode = DividerMode.BOTH_FIXED;
         }
 
         boolean row = parent.node().kind() == LayoutNode.Kind.ROW;
         UiRect rect = parent.rect();
         int alongStart = row ? rect.x() : rect.y();
-        int along = row ? rect.width() : rect.height();
         int leadFloor = paneFloor(lead, row);
         int trailFloor = paneFloor(trail, row);
-        if (along <= leadFloor + trailFloor) {
+        UiRect leadRect = parent.children().get(index).rect();
+        UiRect trailRect = parent.children().get(index + 1).rect();
+        int leadStart = (row ? leadRect.x() : leadRect.y()) - alongStart;
+        int trailEnd = (row ? trailRect.x() + trailRect.width()
+                : trailRect.y() + trailRect.height()) - alongStart;
+        if (trailEnd - leadStart <= leadFloor + trailFloor) {
             return null;
         }
 
-        UiRect leadRect = parent.children().get(index).rect();
         if (row) {
             int boundary = leadRect.x() + leadRect.width();
             int x = Math.max(rect.x(), Math.min(rect.x() + rect.width() - DIVIDER_HIT,
                     boundary - DIVIDER_HIT / 2));
             return new Divider(path, index, true, new UiRect(x, rect.y(), DIVIDER_HIT, rect.height()),
-                    alongStart, along, leadFloor, trailFloor, mode);
+                    alongStart, leadStart, trailEnd, leadFloor, trailFloor);
         }
         int boundary = leadRect.y() + leadRect.height();
         int y = Math.max(rect.y(), Math.min(rect.y() + rect.height() - DIVIDER_HIT,
                 boundary - DIVIDER_HIT / 2));
         return new Divider(path, index, false, new UiRect(rect.x(), y, rect.width(), DIVIDER_HIT),
-                alongStart, along, leadFloor, trailFloor, mode);
+                alongStart, leadStart, trailEnd, leadFloor, trailFloor);
     }
 
     /** 拖拽下限沿父容器主轴取；容器再兜一个可操作宽度，叶节点用聚合后的最小尺寸。 */
@@ -391,31 +380,16 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         return null;
     }
 
-    /** 拖分栏线：光标换算成线到主轴的偏移，钳在两端的下限之间，再按 mode 写进树。 */
+    /** 拖分栏线：光标换算成父容器主轴上的边界，交给纯函数改这对节点。 */
     private void dragDivider(Divider divider, double mouseX, double mouseY) {
         if (layoutTree == null) {
             return;
         }
-        int position = (int) (divider.row() ? mouseX : mouseY) - divider.alongStart();
-        int lead = Math.max(divider.leadFloor(),
-                Math.min(divider.along() - divider.trailFloor(), position));
-        int trail = divider.along() - lead;
-        LayoutNode base = layoutTree;
-        LayoutNode edited = switch (divider.mode()) {
-            case LEAD_FIXED -> TechLayoutEdits.replace(base,
-                    TechLayoutEdits.childPath(divider.parentPath(), divider.index()),
-                    node -> node.withSize(LayoutSize.fixed(lead)));
-            case TRAIL_FIXED -> TechLayoutEdits.replace(base,
-                    TechLayoutEdits.childPath(divider.parentPath(), divider.index() + 1),
-                    node -> node.withSize(LayoutSize.fixed(trail)));
-            case BOTH_FIXED -> TechLayoutEdits.replace(
-                    TechLayoutEdits.replace(base,
-                            TechLayoutEdits.childPath(divider.parentPath(), divider.index()),
-                            node -> node.withSize(LayoutSize.fixed(lead))),
-                    TechLayoutEdits.childPath(divider.parentPath(), divider.index() + 1),
-                    node -> node.withSize(LayoutSize.fixed(trail)));
-        };
-        if (edited != base) {
+        int boundary = (int) (divider.row() ? mouseX : mouseY) - divider.alongStart();
+        LayoutNode edited = TechLayoutEdits.resizeBoundary(layoutTree, divider.parentPath(),
+                divider.index(), divider.leadStart(), divider.trailEnd(), boundary,
+                divider.leadFloor(), divider.trailFloor());
+        if (edited != layoutTree) {
             layoutOverride = edited;
             updateLayout();
         }
@@ -1712,8 +1686,8 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         }
         Divider divider = dividerAt(mouseX, mouseY);
         if (divider != null) {
+            // 只挂上，不立刻改树：auto 侧一旦被写就转 fixed，单纯点一下不该冻住它。
             activeDivider = divider;
-            dragDivider(divider, mouseX, mouseY);
             return true;
         }
         if (insideView(mouseX, mouseY)) {
