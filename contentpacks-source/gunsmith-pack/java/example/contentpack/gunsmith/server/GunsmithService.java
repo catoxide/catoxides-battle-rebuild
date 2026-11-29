@@ -1,5 +1,6 @@
 package example.contentpack.gunsmith.server;
 
+import com.catoxide.catoxidesbattlerebuild.core.inventory.ItemReturns;
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryPolicies;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import com.tacz.guns.api.item.IGun;
@@ -69,7 +70,7 @@ public final class GunsmithService {
             return;
         }
         menu.setCarried(ItemStack.EMPTY);
-        player.getInventory().placeItemBackInInventory(carried);
+        ItemReturns.give(player, carried);
     }
 
     private record Provider(GunsmithMode mode, int unlockedSlots, int gunSlot) implements MenuProvider {

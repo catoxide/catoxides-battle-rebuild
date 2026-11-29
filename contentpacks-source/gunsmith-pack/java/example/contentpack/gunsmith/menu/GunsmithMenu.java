@@ -1,5 +1,6 @@
 package example.contentpack.gunsmith.menu;
 
+import com.catoxide.catoxidesbattlerebuild.core.inventory.ItemReturns;
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import com.tacz.guns.api.TimelessAPI;
@@ -364,7 +365,7 @@ public final class GunsmithMenu extends AbstractContainerMenu {
             playerInventory.setChanged();
             return slot;
         }
-        player.drop(gun, false);
+        ItemReturns.give(player, gun);
         return NO_GUN;
     }
 
@@ -498,6 +499,9 @@ public final class GunsmithMenu extends AbstractContainerMenu {
     /**
      * 服务端拆解：把目标枪拆回三件（{@code gunsmith_parts} 优先），弹药与配件先弹出，
      * 部件按「回收槽 → 背包 → 脚下」落回。返回 true 表示枪已拆掉，界面需要换回组装页。
+     *
+     * <p>三件必须先全部解析成功才开始拆：部件 id 失效（例如旧命名空间残留）时中止，
+     * 不能出现「枪清掉了、部件没回来」的吞物品。
      */
     public boolean disassemble(Player player) {
         if (player.level().isClientSide || isAssemble()) {
@@ -508,6 +512,16 @@ public final class GunsmithMenu extends AbstractContainerMenu {
         ResourceLocation[] parts = currentParts();
         if (gun == null || parts == null) {
             return false;
+        }
+        List<ItemStack> partItems = new ArrayList<>(parts.length);
+        for (ResourceLocation partId : parts) {
+            ItemStack part = itemStack(partId);
+            if (part.isEmpty()) {
+                LogManager.serverWarn(TAG, "拆解中止：部件 %s 不存在，枪 %s 未拆",
+                        partId, gun.getGunId(gunStack));
+                return false;
+            }
+            partItems.add(part);
         }
         HolderLookup.Provider registries = player.registryAccess();
         for (AttachmentType type : AttachmentType.values()) {
@@ -524,11 +538,8 @@ public final class GunsmithMenu extends AbstractContainerMenu {
             giveBack(ammo, player);
         }
         setGunStack(ItemStack.EMPTY);
-        for (ResourceLocation partId : parts) {
-            ItemStack part = itemStack(partId);
-            if (!part.isEmpty()) {
-                giveBack(part, player);
-            }
+        for (ItemStack part : partItems) {
+            giveBack(part, player);
         }
         broadcastChanges();
         return true;
@@ -722,13 +733,13 @@ public final class GunsmithMenu extends AbstractContainerMenu {
         ItemStack left = ammoContainer.getItem(0);
         if (!left.isEmpty()) {
             ammoContainer.setItem(0, ItemStack.EMPTY);
-            player.getInventory().placeItemBackInInventory(left);
+            ItemReturns.give(player, left);
         }
         for (int i = 0; i < ASSEMBLY_COUNT; i++) {
             ItemStack part = assemblyContainer.getItem(i);
             if (!part.isEmpty()) {
                 assemblyContainer.setItem(i, ItemStack.EMPTY);
-                player.getInventory().placeItemBackInInventory(part);
+                ItemReturns.give(player, part);
             }
         }
     }
@@ -745,9 +756,12 @@ public final class GunsmithMenu extends AbstractContainerMenu {
      * HK枪机T2–T5 = .308/5.56），枪机不能锁定弹种，所以枪膛弹不能跟着枪机/枪身残留：
      * 退弹必须连 {@code hasBulletInBarrel} 那一发一起退掉并清标记。
      * 用背包弹药供弹的枪不持有弹量，直接不动；弹药 id 取枪索引，取不到就不猜。
+     *
+     * <p>回收槽只有一个：一次只退一叠，余量留在枪里，再点一次接着退。
+     * 多出来的叠不往背包里塞 —— 屏上看不见，容易被当成丢子弹。
      */
     private void ejectAmmo(Player player) {
-        List<ItemStack> ammo = takeAmmo(gunStack());
+        List<ItemStack> ammo = takeAmmo(gunStack(), true);
         if (ammo.isEmpty()) {
             return;
         }
@@ -763,10 +777,16 @@ public final class GunsmithMenu extends AbstractContainerMenu {
     }
 
     /**
-     * 把弹匣 + 枪膛的子弹倒成弹药物品（超过单叠上限会拆成多叠）并清空枪上弹量。
+     * 把弹匣 + 枪膛的子弹倒成弹药物品并扣掉枪上弹量。
      * 背包弹药供弹的枪不持有弹量，返回空表。
+     *
+     * @param oneStack 只倒一叠（退弹槽只有一格）；false = 全部倒出，超过单叠上限拆成多叠
      */
     private static List<ItemStack> takeAmmo(ItemStack gunStack) {
+        return takeAmmo(gunStack, false);
+    }
+
+    private static List<ItemStack> takeAmmo(ItemStack gunStack, boolean oneStack) {
         IGun gun = IGun.getIGunOrNull(gunStack);
         if (gun == null || gun.useInventoryAmmo(gunStack)) {
             return List.of();
@@ -783,27 +803,42 @@ public final class GunsmithMenu extends AbstractContainerMenu {
             return List.of();
         }
         ResourceLocation ammoId = index.map(entry -> entry.getGunData().getAmmoId()).orElse(null);
-        List<ItemStack> stacks = ammoStacks(ammoId, total);
-        if (stacks.isEmpty()) {
+        ItemStack template = ammoTemplate(ammoId);
+        if (template.isEmpty()) {
             return List.of();
         }
-        gun.setCurrentAmmoCount(gunStack, 0);
-        if (chamber) {
+        int taking = oneStack ? Math.min(total, template.getMaxStackSize()) : total;
+        int fromMag = Math.min(current, taking);
+        gun.setCurrentAmmoCount(gunStack, current - fromMag);
+        if (taking > fromMag) {
             gun.setBulletInBarrel(gunStack, false);
         }
-        return stacks;
+        return splitAmmo(template, taking);
     }
 
     private static List<ItemStack> ammoStacks(ResourceLocation ammoId, int total) {
-        if (ammoId == null || total <= 0) {
-            return List.of();
+        ItemStack template = ammoTemplate(ammoId);
+        return template.isEmpty() ? List.of() : splitAmmo(template, total);
+    }
+
+    /** 通用弹药物品 + AmmoId（TaCZ 只有一个 tacz:ammo 物品，弹种全在数据上）。 */
+    private static ItemStack ammoTemplate(ResourceLocation ammoId) {
+        if (ammoId == null) {
+            return ItemStack.EMPTY;
         }
         ItemStack template = new ItemStack(ModItems.AMMO.get());
         IAmmo ammo = IAmmo.getIAmmoOrNull(template);
         if (ammo == null) {
-            return List.of();
+            return ItemStack.EMPTY;
         }
         ammo.setAmmoId(template, ammoId);
+        return template;
+    }
+
+    private static List<ItemStack> splitAmmo(ItemStack template, int total) {
+        if (total <= 0) {
+            return List.of();
+        }
         int max = Math.max(1, template.getMaxStackSize());
         List<ItemStack> stacks = new ArrayList<>();
         for (int left = total; left > 0; left -= max) {
@@ -826,7 +861,7 @@ public final class GunsmithMenu extends AbstractContainerMenu {
             ammoContainer.setItem(0, stack);
             ammoContainer.setChanged();
         } else {
-            player.getInventory().placeItemBackInInventory(stack);
+            ItemReturns.give(player, stack);
         }
     }
 

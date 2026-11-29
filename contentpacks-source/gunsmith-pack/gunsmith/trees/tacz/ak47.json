@@ -3,17 +3,17 @@
   "archetype": "ak",
   "parts": {
     "frame": {
-      "item": "tech_tree_pack:frame_akm",
+      "item": "sagittarius:frame_akm",
       "texture": "gunsmith_pack:textures/gui/parts/frame_t2.png",
       "sockets": ["SCOPE", "GRIP", "STOCK", "LASER", "EXTENDED_MAG"]
     },
     "barrel": {
-      "item": "tech_tree_pack:barrel_762mm",
+      "item": "sagittarius:barrel_762mm",
       "texture": "gunsmith_pack:textures/gui/parts/barrel_t1.png",
       "sockets": ["MUZZLE"]
     },
     "bolt": {
-      "item": "tech_tree_pack:bolt_ak_t2",
+      "item": "sagittarius:bolt_ak_t2",
       "texture": "gunsmith_pack:textures/gui/parts/bolt_t2.png",
       "sockets": []
     }
