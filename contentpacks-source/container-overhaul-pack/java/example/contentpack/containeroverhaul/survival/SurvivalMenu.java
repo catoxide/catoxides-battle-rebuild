@@ -1,5 +1,6 @@
 package example.contentpack.containeroverhaul.survival;
 
+import com.catoxide.catoxidesbattlerebuild.core.inventory.ItemReturns;
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import com.catoxide.catoxidesbattlerebuild.core.ui.AuxPanels;
 import com.mojang.datafixers.util.Pair;
@@ -152,7 +153,7 @@ public final class SurvivalMenu extends CraftingMenu {
                 continue;
             }
             slot.set(ItemStack.EMPTY);
-            owner.getInventory().placeItemBackInInventory(stack);
+            ItemReturns.give(owner, stack);
         }
     }
 

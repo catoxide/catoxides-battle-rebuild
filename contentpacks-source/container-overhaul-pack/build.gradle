@@ -11,6 +11,12 @@ apply from: '../contentpack.gradle'
 
 // 容器规则（战利品箱锁定 / 掉落物寿命）：只用 core + MC + NeoForge
 
+dependencies {
+    // Curios API 只做编译期契约；运行期由 Curios mod 提供（包类加载器找不到时回落 parent），
+    // 所以不进 Module-Lib-Requires —— 避免 API 类被再加载一份、静态状态发散。
+    compileOnly files(rootProject.file('libs/curios-api.jar'))
+}
+
 // ui-specs/ 是贴图的生成源（PNG 由 texture-editor 从它渲染），运行期用不到
 tasks.named('contentpackJar') {
     exclude 'ui-specs/**'
