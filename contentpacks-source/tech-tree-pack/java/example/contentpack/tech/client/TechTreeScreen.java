@@ -805,9 +805,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             if (active) {
                 graphics.fill(x + 1, tabY + 1, x + tabW - 1, tabY + 2, PANEL_LIGHT);
             }
-            Item icon = TechItems.resolve(page.icon());
-            if (icon != null) {
-                graphics.renderItem(new ItemStack(icon), x + 2, tabY + 2);
+            ItemStack icon = TechItems.stack(page.icon(), page.iconCustomData());
+            if (!icon.isEmpty()) {
+                graphics.renderItem(icon, x + 2, tabY + 2);
             }
             int color = active ? TEXT : TEXT_DIM;
             graphics.drawString(font, font.plainSubstrByWidth(page.title(), tabW - 24),
@@ -1035,8 +1035,10 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         boolean hasTarget = target != null;
         boolean bonus = hasTarget && TechTiers.autoComplete(
                 TechClientState.progress(target.id()).auto(), target.researchCost());
-        boolean targetComplete = hasTarget
-                && TechClientState.progress(target.id()).total() >= target.researchCost();
+        boolean targetComplete = hasTarget && TechTiers.completed(
+                TechClientState.progress(target.id()).auto(),
+                TechClientState.progress(target.id()).manual(),
+                target.researchCost());
         boolean enabled = ready && affordable && hasTarget && !targetComplete
                 && TechClientState.boundPos() != null;
 
@@ -1119,19 +1121,15 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         TechNode activeNode = tree.node(TechClientState.activeNode());
         String targetTitle = activeNode == null
                 ? tr("tech_tree_pack.ui.no_research_target") : activeNode.title();
-        String pointsLabel = tr("tech_tree_pack.ui.tech_points", TechClientState.points());
-        int pointsW = font.width(pointsLabel);
-        // 折叠按钮压在右列顶栏右上角：给科技点数字让出按钮宽度，文字才不会被按钮盖住。
+        // 折叠按钮压在右列顶栏右上角，标题要给它让出宽度才不会被盖住。
         UiRect collapse = collapseButtonRect();
         int reserve = !collapsibleCollapsed && collapse != null
                 && collapse.y() < panel.y() + panel.height()
                 && collapse.x() + collapse.width() > panel.x() ? collapse.width() + 4 : 0;
         graphics.drawString(font, font.plainSubstrByWidth(
                         tr("tech_tree_pack.ui.research_target", targetTitle),
-                        Math.max(24, innerW - pointsW - 6 - reserve)),
+                        Math.max(24, innerW - reserve)),
                 ix, panel.y() + 3, activeNode == null ? TEXT_DIM : MET_COLOR, false);
-        graphics.drawString(font, pointsLabel,
-                ix + Math.max(0, innerW - reserve - pointsW), panel.y() + 3, TEXT_DIM, false);
 
         if (targetButton != null) {
             drawTargetButton(graphics, targetButton);
@@ -1288,7 +1286,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     private void drawProgressBar(GuiGraphics graphics, int x, int y, int w, int h,
                                  TechNode node, TechSyncPayload.ProgressState state, boolean unlocked) {
         graphics.fill(x, y, x + w, y + h, PROGRESS_TRACK);
-        int cost = node.researchCost();
+        int cost = TechTiers.effectiveCost(node.researchCost(), state.auto());
         if (unlocked) {
             graphics.fill(x, y, x + w, y + h, BAR_OK);
             return;
@@ -1309,8 +1307,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     }
 
     private int drawResearchProgress(GuiGraphics graphics, TechNode node, int x, int y, int w) {
-        int cost = node.researchCost();
         TechSyncPayload.ProgressState state = TechClientState.progress(node.id());
+        int rawCost = node.researchCost();
+        int cost = TechTiers.effectiveCost(rawCost, state.auto());
         boolean unlocked = TechClientState.isUnlocked(node.id());
 
         graphics.drawString(font, tr("tech_tree_pack.ui.research_progress"), x, y, TEXT, false);
@@ -1329,7 +1328,24 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
                         tr("tech_tree_pack.ui.progress_total", total, cost), w),
                 x, y, unlocked || total >= cost ? OK_COLOR : TEXT_DIM, false);
         y += 11;
-        if (!unlocked && TechTiers.autoComplete(state.auto(), cost)) {
+        if (!unlocked && rawCost > 0) {
+            List<ResourceLocation> pool = tree.researchItemsFor(node);
+            if (!pool.isEmpty()) {
+                int value = Math.max(1, rawCost / 8);
+                int totalItems = (rawCost + value - 1) / value;
+                int needItems = (Math.max(0, cost - total) + value - 1) / value;
+                Item coupon = TechItems.resolve(pool.get(0));
+                if (coupon != null) {
+                    graphics.renderItem(new ItemStack(coupon), x, y);
+                }
+                graphics.drawString(font, font.plainSubstrByWidth(
+                                tr("tech_tree_pack.ui.research_items", needItems, totalItems),
+                                Math.max(0, w - 18)),
+                        x + 18, y + 4, needItems > 0 ? TEXT_DIM : OK_COLOR, false);
+                y += 18;
+            }
+        }
+        if (!unlocked && TechTiers.autoComplete(state.auto(), rawCost)) {
             graphics.drawString(font, font.plainSubstrByWidth(
                             tr("tech_tree_pack.ui.manual_bonus"), w),
                     x, y, MET_COLOR, false);
@@ -1468,7 +1484,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         }
         boolean unlocked = TechClientState.isUnlocked(selected.id());
         boolean met = TechClientState.isMet(selected.id());
-        boolean researched = TechClientState.progress(selected.id()).total() >= selected.researchCost();
+        TechSyncPayload.ProgressState selectedProgress = TechClientState.progress(selected.id());
+        boolean researched = TechTiers.completed(selectedProgress.auto(), selectedProgress.manual(),
+                selected.researchCost());
         boolean affordable = canAfford(selected);
 
         String label;
@@ -1792,9 +1810,10 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     // ==================== 判定 ====================
 
     private boolean canUnlock(TechNode node) {
+        TechSyncPayload.ProgressState progress = TechClientState.progress(node.id());
         return TechClientState.boundPos() != null
                 && TechClientState.isMet(node.id())
-                && TechClientState.progress(node.id()).total() >= node.researchCost()
+                && TechTiers.completed(progress.auto(), progress.manual(), node.researchCost())
                 && canAfford(node);
     }
 
@@ -1807,8 +1826,12 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
 
     private boolean canSubmit(TechTree.Research entry) {
         TechNode target = tree.node(TechClientState.activeNode());
-        if (TechClientState.boundPos() == null || target == null
-                || TechClientState.progress(target.id()).total() >= target.researchCost()) {
+        if (TechClientState.boundPos() == null || target == null) {
+            return false;
+        }
+        TechSyncPayload.ProgressState targetProgress = TechClientState.progress(target.id());
+        if (TechTiers.completed(targetProgress.auto(), targetProgress.manual(),
+                target.researchCost())) {
             return false;
         }
         TechSyncPayload.ResearchState state = TechClientState.researchState(entry.id());

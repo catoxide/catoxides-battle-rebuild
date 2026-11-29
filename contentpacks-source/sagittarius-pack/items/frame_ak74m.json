@@ -1,0 +1,12 @@
+{
+  "id": "frame_ak74m",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "AK74M Frame",
+    "zh_cn": "AK74M枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

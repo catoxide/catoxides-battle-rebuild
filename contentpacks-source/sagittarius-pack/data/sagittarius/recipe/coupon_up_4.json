@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "sagittarius:blueprint_coupon_4"
+    },
+    {
+      "item": "sagittarius:blueprint_coupon_4"
+    },
+    {
+      "item": "sagittarius:blueprint_coupon_4"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "sagittarius:blueprint_coupon_5"
+  }
+}

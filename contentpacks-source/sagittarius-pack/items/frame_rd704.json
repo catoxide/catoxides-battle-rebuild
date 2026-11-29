@@ -1,0 +1,12 @@
+{
+  "id": "frame_rd704",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "RD704 Frame",
+    "zh_cn": "RD704枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

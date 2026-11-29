@@ -3,17 +3,17 @@ package example.contentpack.tech;
 /**
  * 研究目标 tier 的统一换算：最低转速、应力倍率、自动研究上限与手动加成。
  *
- * <p>tier 1..6 与用户给定的最低转速 8 / 16 / 32 / 64 / 128 / 256 RPM 一一对应，
- * 应力倍率同为每级 ×2（tier 1 为基准 8 SU，tier 6 为 256 SU）。
+ * <p>tier 0..5 与最低转速 8 / 16 / 32 / 64 / 128 / 256 RPM 一一对应，
+ * 应力倍率同为每级 ×2（tier 0 为基准 8 SU，tier 5 为 256 SU）。
  * 这里只做整数换算，不读存档、不碰世界状态。
  */
 public final class TechTiers {
 
-    public static final int MIN_TIER = 1;
-    public static final int MAX_TIER = 6;
-    /** tier 1 的最低转速（RPM）。 */
+    public static final int MIN_TIER = 0;
+    public static final int MAX_TIER = 5;
+    /** tier 0 的最低转速（RPM）。 */
     public static final int BASE_RPM = 8;
-    /** tier 1 的应力占用（SU）。 */
+    /** tier 0 的应力占用（SU）。 */
     public static final float BASE_STRESS = 8.0F;
     /** 自动研究最多贡献解锁成本的 40%（向下取整，保证不超过 40%）。 */
     private static final int AUTO_NUMERATOR = 2;
@@ -29,11 +29,11 @@ public final class TechTiers {
     }
 
     public static int minRpm(int tier) {
-        return BASE_RPM << (clamp(tier) - 1);
+        return BASE_RPM << clamp(tier);
     }
 
     public static float stressImpact(int tier) {
-        return BASE_STRESS * (1 << (clamp(tier) - 1));
+        return BASE_STRESS * (1 << clamp(tier));
     }
 
     /** 自动研究上限（点数）；成本为 0 表示不需要点数。 */
@@ -46,13 +46,25 @@ public final class TechTiers {
         return cap > 0 && autoPoints >= cap;
     }
 
-    /** 自动研究满 40% 之后的手动提交点数。 */
-    public static int withManualBonus(int basePoints) {
-        return Math.round(basePoints * MANUAL_BONUS);
+    
+    /** 没有显式声明 researchCost 时的缺省值：tier 0 = 8，逐级翻倍。 */
+    public static int defaultResearchCost(int tier) {
+        return BASE_RPM << clamp(tier);
     }
 
-    /** 没有显式声明 researchCost 时的缺省值：tier 1 = 8，逐级翻倍。 */
-    public static int defaultResearchCost(int tier) {
-        return BASE_RPM << (clamp(tier) - 1);
+    /**
+     * 结算用的有效成本：自动研究满 40% 后，总需求按 ÷ {@link #MANUAL_BONUS} 折算
+     * （等效于 8 张研究交付物 → 4 张）。自动未满时就是原成本。
+     */
+    public static int effectiveCost(int cost, int autoPoints) {
+        if (cost <= 0 || !autoComplete(autoPoints, cost)) {
+            return Math.max(0, cost);
+        }
+        return Math.max(0, Math.round(cost / MANUAL_BONUS));
+    }
+
+    /** 研究完成判定（含自动研究后的有效成本折算）。 */
+    public static boolean completed(int autoPoints, int manualPoints, int cost) {
+        return cost <= 0 || autoPoints + manualPoints >= effectiveCost(cost, autoPoints);
     }
 }

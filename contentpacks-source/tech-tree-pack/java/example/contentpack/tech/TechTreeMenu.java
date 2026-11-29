@@ -1,5 +1,6 @@
 package example.contentpack.tech;
 
+import com.catoxide.catoxidesbattlerebuild.core.inventory.ItemReturns;
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -115,40 +115,40 @@ public final class TechTreeMenu extends AbstractContainerMenu {
     }
 
     /**
-     * 临时测试（2026-11-22）：交付槽里的铁锭 1:1 换成当前研究目标的点数。
+     * 交付槽里的研究物品（按目标 tier 的券）换成研究进度。
      *
-     * <p>只在服务端扣（客户端点完等同步）；没有目标或目标已满时 {@code credited == 0}，
-     * 物品原样留在槽里。
+     * <p>只在服务端扣（客户端点完等同步）；没有目标、物品不在目标池里或目标已满时
+     * {@code consumed == 0}，物品原样留在槽里（关屏退回）。
      */
     @Override
     public void slotsChanged(Container container) {
         if (container == delivery) {
-            exchangeIronIngots();
+            exchangeResearchItems();
         }
         super.slotsChanged(container);
     }
 
     /**
-     * 服务端每 tick 都会调到这里，兑换跟着目标走：先放铁锭再开始研究、目标解锁后换下一个，
-     * 都不用重新动一下槽。{@code creditIronIngots} 没目标/已满时返回 0，天然幂等。
+     * 服务端每 tick 都会调到这里，兑换跟着目标走：先放券再开始研究、目标解锁后换下一个，
+     * 都不用重新动一下槽。没目标/物品不匹配/已满时返回 0，天然幂等。
      */
     @Override
     public void broadcastChanges() {
-        exchangeIronIngots();
+        exchangeResearchItems();
         super.broadcastChanges();
     }
 
-    private void exchangeIronIngots() {
+    private void exchangeResearchItems() {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
         ItemStack stack = delivery.getItem(0);
-        if (stack.isEmpty() || !stack.is(Items.IRON_INGOT)) {
+        if (stack.isEmpty()) {
             return;
         }
-        int credited = TechService.creditIronIngots(serverPlayer, tablePos, stack.getCount());
-        if (credited > 0) {
-            stack.shrink(credited);
+        int consumed = TechService.creditResearchItems(serverPlayer, tablePos, stack);
+        if (consumed > 0) {
+            stack.shrink(consumed);
             delivery.setItem(0, stack.isEmpty() ? ItemStack.EMPTY : stack);
         }
     }
@@ -162,7 +162,7 @@ public final class TechTreeMenu extends AbstractContainerMenu {
         }
         ItemStack remaining = delivery.removeItemNoUpdate(0);
         if (!remaining.isEmpty()) {
-            player.getInventory().placeItemBackInInventory(remaining);
+            ItemReturns.give(player, remaining);
         }
     }
 

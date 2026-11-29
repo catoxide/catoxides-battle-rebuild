@@ -1,6 +1,7 @@
 package example.contentpack.tech.compat;
 
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackContext;
+import com.catoxide.catoxidesbattlerebuild.core.registry.ContentHolders;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.Util;
@@ -8,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -96,8 +96,14 @@ public final class CreateStressCompat {
         // 转换器界面（打开/快照请求）只在 Create 在场时注册
         StressConverterNetwork.register(context.getModEventBus());
 
+        // 放进本包的创造栏（批量注册按 pack id 生成：tech_tree_pack:pack_tech_tree_pack）
+        ResourceLocation packTabId = ResourceLocation.fromNamespaceAndPath(
+                NAMESPACE, "pack_" + context.currentPackId().toLowerCase());
         context.getModEventBus().addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            boolean inPackTab = ContentHolders.creativeTab(packTabId)
+                    .map(tab -> tab.getKey().equals(event.getTabKey()))
+                    .orElse(false);
+            if (inPackTab) {
                 event.accept(ITEM.get());
             }
         });

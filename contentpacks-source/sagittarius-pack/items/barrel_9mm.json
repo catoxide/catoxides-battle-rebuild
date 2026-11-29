@@ -1,0 +1,12 @@
+{
+  "id": "barrel_9mm",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "9mm Barrel",
+    "zh_cn": "9mm枪管"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

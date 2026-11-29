@@ -1,0 +1,12 @@
+{
+  "id": "frame_m16",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "M16 Frame",
+    "zh_cn": "M16枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

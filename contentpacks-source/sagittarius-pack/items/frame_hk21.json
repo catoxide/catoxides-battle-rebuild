@@ -1,0 +1,12 @@
+{
+  "id": "frame_hk21",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "HK21 Frame",
+    "zh_cn": "HK21枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "frame_sa58",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "SA58 Frame",
+    "zh_cn": "SA58枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "bolt_smg_t4",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "SMG Bolt T4",
+    "zh_cn": "冲锋枪枪机T4"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

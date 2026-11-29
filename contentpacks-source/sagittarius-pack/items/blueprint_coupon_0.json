@@ -1,0 +1,12 @@
+{
+  "id": "blueprint_coupon_0",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Tech Voucher T0",
+    "zh_cn": "科技点兑换券 T0"
+  },
+  "stackSize": 64,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

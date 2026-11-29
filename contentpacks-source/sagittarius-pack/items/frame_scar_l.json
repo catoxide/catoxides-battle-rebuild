@@ -1,0 +1,12 @@
+{
+  "id": "frame_scar_l",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "SCAR-L Frame",
+    "zh_cn": "SCAR-L枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "bolt_ar_t2",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "AR Bolt T2",
+    "zh_cn": "AR枪机T2"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

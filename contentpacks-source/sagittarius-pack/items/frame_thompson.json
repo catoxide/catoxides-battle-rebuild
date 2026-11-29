@@ -1,0 +1,12 @@
+{
+  "id": "frame_thompson",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Thompson Frame",
+    "zh_cn": "汤姆逊枪身"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "frame_spr15",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "SPR-15 Frame",
+    "zh_cn": "SPR-15枪身"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

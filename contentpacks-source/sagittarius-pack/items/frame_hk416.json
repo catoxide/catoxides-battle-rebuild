@@ -1,0 +1,12 @@
+{
+  "id": "frame_hk416",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "HK416 Frame",
+    "zh_cn": "HK416枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "frame_honeybadger",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Honeybadger Frame",
+    "zh_cn": "蜜獾枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

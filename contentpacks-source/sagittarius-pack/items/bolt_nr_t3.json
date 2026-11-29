@@ -1,0 +1,12 @@
+{
+  "id": "bolt_nr_t3",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "NR Bolt T3",
+    "zh_cn": "NR枪机T3"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "tech_tree_pack:item/bolt_t4"
-  }
-}

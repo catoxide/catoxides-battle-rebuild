@@ -1,0 +1,12 @@
+{
+  "id": "frame_ar57",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "AR57 Frame",
+    "zh_cn": "AR57枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

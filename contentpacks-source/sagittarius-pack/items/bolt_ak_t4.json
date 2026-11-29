@@ -1,0 +1,12 @@
+{
+  "id": "bolt_ak_t4",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "AK Bolt T4",
+    "zh_cn": "AK枪机T4"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "blueprint_coupon_3",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Tech Voucher T3",
+    "zh_cn": "科技点兑换券 T3"
+  },
+  "stackSize": 64,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

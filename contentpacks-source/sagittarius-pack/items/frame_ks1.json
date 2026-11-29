@@ -1,0 +1,12 @@
+{
+  "id": "frame_ks1",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "KS-1 Frame",
+    "zh_cn": "KS-1枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

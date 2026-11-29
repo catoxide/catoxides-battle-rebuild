@@ -1,0 +1,12 @@
+{
+  "id": "frame_m4_sopmod2",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "M4 SOPMOD II Frame",
+    "zh_cn": "M4 SOPMOD II枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

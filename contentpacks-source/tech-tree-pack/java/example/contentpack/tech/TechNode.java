@@ -18,8 +18,9 @@ import java.util.List;
  * @param resetWhen     满足这些条件时自动回退为未解锁（空 = 不按条件重置）
  * @param unlockTriggers 解锁时写入的自定义触发器
  * @param quest         是否给该节点生成一条个人任务（解锁即完成）
- * @param tier          研究物品 tier（1..6）：决定转换机最低转速与应力倍率
+ * @param tier          研究物品 tier（0..5）：决定转换机最低转速与应力倍率
  * @param researchCost  解锁该节点需要的专属研究点（不通用；0 = 不需要点数）
+ * @param researchItems 可作为研究进度交付的物品池（空 = 用树级 tier 映射）
  */
 public record TechNode(
         String id,
@@ -41,7 +42,8 @@ public record TechNode(
         List<TechRequirement> resetWhen,
         List<String> unlockTriggers,
         int tier,
-        int researchCost
+        int researchCost,
+        List<ResourceLocation> researchItems
 ) {
     public record Reward(ResourceLocation item, int count) {
     }
@@ -56,5 +58,6 @@ public record TechNode(
         unlockTriggers = List.copyOf(unlockTriggers);
         tier = TechTiers.clamp(tier);
         researchCost = Math.max(0, researchCost);
+        researchItems = researchItems == null ? List.of() : List.copyOf(researchItems);
     }
 }

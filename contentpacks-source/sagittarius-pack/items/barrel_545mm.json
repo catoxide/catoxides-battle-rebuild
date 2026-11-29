@@ -1,0 +1,12 @@
+{
+  "id": "barrel_545mm",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "5.45mm Barrel",
+    "zh_cn": "5.45mm枪管"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

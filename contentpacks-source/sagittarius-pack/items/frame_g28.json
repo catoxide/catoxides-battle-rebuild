@@ -1,0 +1,12 @@
+{
+  "id": "frame_g28",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "G28 Frame",
+    "zh_cn": "G28枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

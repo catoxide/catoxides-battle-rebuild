@@ -1,0 +1,12 @@
+{
+  "id": "barrel_68mm",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "6.8mm Barrel",
+    "zh_cn": "6.8mm枪管"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

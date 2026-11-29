@@ -1,11 +1,13 @@
 package example.contentpack.tech;
 
+import com.catoxide.catoxidesbattlerebuild.core.inventory.ItemReturns;
 import com.catoxide.catoxidesbattlerebuild.core.quest.QuestInstance;
 import com.catoxide.catoxidesbattlerebuild.core.quest.QuestSystem;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.tech.network.TechSyncPayload;
 import example.contentpack.tech.network.TechTableSyncPayload;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -206,29 +208,46 @@ public final class TechService {
     }
 
     /**
-     * 临时测试（2026-11-22）：研究台交付槽把铁锭 1:1 换成当前研究目标的点数。
+     * 研究台交付槽：只接受当前研究目标的物品池（默认按 tier 查 {@code researchItems}），
+     * 每件折 {@code researchCost / 8} 点手动进度。
      *
-     * <p>口径与 {@link #creditQuestPoints} 相同：没有目标或目标已满时返回 0，
-     * 调用方据此决定不扣物品。
+     * <p>返回实际消耗的物品个数（0 = 不是目标物品 / 没有目标 / 已满），
+     * 调用方据此决定扣几个。有效成本（自动满 40% 后 ÷1.2）由
+     * {@link TechSavedData#addManualProgress} 内部结算。
      */
-    public static int creditIronIngots(ServerPlayer player, BlockPos tablePos, int amount) {
-        if (player.getServer() == null || tablePos == null || amount <= 0) {
+    public static int creditResearchItems(ServerPlayer player, BlockPos tablePos, ItemStack stack) {
+        if (player.getServer() == null || tablePos == null || stack == null || stack.isEmpty()) {
             return 0;
         }
-        ActiveResearch active = activeResearch(player.serverLevel(), tablePos);
+        ServerLevel level = player.serverLevel();
+        ActiveResearch active = activeResearch(level, tablePos);
         if (!active.hasTarget()) {
             return 0;
         }
-        TechTableKey table = TechTableKey.of(player.serverLevel(), tablePos);
-        int accepted = data(player).addManualProgress(table, active.nodeId(), amount, active.cost());
+        List<ResourceLocation> pool = tree.researchItemsFor(active.node());
+        if (pool.isEmpty() || !pool.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
+            return 0;
+        }
+        int cost = active.cost();
+        if (cost <= 0) {
+            return 0;
+        }
+        int value = Math.max(1, cost / 8);
+        int remaining = TechTiers.effectiveCost(cost, active.auto()) - active.total();
+        if (remaining <= 0) {
+            return 0;
+        }
+        int consume = Math.min(stack.getCount(), (remaining + value - 1) / value);
+        TechTableKey table = TechTableKey.of(level, tablePos);
+        int accepted = data(player).addManualProgress(table, active.nodeId(), consume * value, cost);
         if (accepted <= 0) {
             return 0;
         }
         TechRequirementEngine.Context context = new TechRequirementEngine.Context(
-                tablePos, TechBlocks.tierAt(player.serverLevel(), tablePos), table.dimension());
+                tablePos, TechBlocks.tierAt(level, tablePos), table.dimension());
         lastTable.put(player.getUUID(), context);
         sync(player, context);
-        return accepted;
+        return Math.min(consume, (accepted + value - 1) / value);
     }
 
     // ==================== 科技点 ====================
@@ -501,8 +520,8 @@ public final class TechService {
             return UnlockResult.MISSING_REQUIREMENT;
         }
         TechSavedData data = data(player);
-        if (node.researchCost() > 0
-                && data.progress(tableKey, nodeId).total() < node.researchCost()) {
+        TechSavedData.NodeProgress progress = data.progress(tableKey, nodeId);
+        if (!TechTiers.completed(progress.auto(), progress.manual(), node.researchCost())) {
             return UnlockResult.INSUFFICIENT_RESOURCES;
         }
         for (TechCost cost : node.costs()) {
@@ -609,7 +628,7 @@ public final class TechService {
         if (!active.hasTarget()) {
             return SubmitResult.NO_TARGET;
         }
-        if (active.total() >= active.cost()) {
+        if (TechTiers.completed(active.auto(), active.manual(), active.cost())) {
             return SubmitResult.COMPLETE;
         }
         long now = System.currentTimeMillis();
@@ -623,9 +642,8 @@ public final class TechService {
             return SubmitResult.INSUFFICIENT_RESOURCES;
         }
         payAll(player, tableKey, entry.costs(), delivery);
-        int awarded = active.autoComplete()
-                ? TechTiers.withManualBonus(entry.points())
-                : entry.points();
+        // 手动加成统一由有效成本（TechTiers.effectiveCost）结算，这里不再二次加成。
+        int awarded = entry.points();
         TechSavedData data = data(player);
         int accepted = data.addManualProgress(tableKey, active.nodeId(), awarded, active.cost());
         data.recordResearchTime(tableKey, researchId, now);
@@ -824,7 +842,7 @@ public final class TechService {
             int remaining = reward.count();
             while (remaining > 0) {
                 int chunk = Math.min(remaining, 64);
-                player.getInventory().placeItemBackInInventory(new ItemStack(item, chunk));
+                ItemReturns.give(player, new ItemStack(item, chunk));
                 remaining -= chunk;
             }
         }

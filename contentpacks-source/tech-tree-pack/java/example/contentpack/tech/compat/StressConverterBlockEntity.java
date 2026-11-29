@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>研究目标由研究台界面指定（每张台子一个）。只有存在目标、转速达到该目标 tier 的最低转速、
  * 且自动研究还没吃满 40% 时才转化；其它情况应力占用为 0（没有研究不消耗应力）。
- * 应力占用 = 8 SU × 2^(tier-1)，通过 {@code KineticNetwork.updateStressFor} 动态刷新。
+ * 应力占用 = 8 SU × 2^tier，通过 {@code KineticNetwork.updateStressFor} 动态刷新。
  *
  * <p>小数部分累积在 {@link #pendingPoints} 里并随方块实体存档；整数部分交给
  * {@link TechService#creditAutoPoints} 写入当前目标节点（封顶 40%，超出丢弃）。

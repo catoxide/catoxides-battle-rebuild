@@ -13,9 +13,11 @@
  * 节点可见性（2026-11-23）：除根节点外，每个节点的 visibleWhen 都写成「前置任一」
  * （多个前置为「或」），即任一前置被研发前整个节点在界面上隐藏；根节点 visibleWhen 为空。
  *
- * 节点 tier（TechTiers 1..6）：源表「科技树tier」是 T0–T5，落库时 +1；
- * 枪机按 id 后缀 _tN（T0–T5）同样 +1；枪管 / 弹药取覆盖枪械的最低档 +1。
- * researchCost 显式写出，公式与 TechTiers.defaultResearchCost 一致（8 << tier-1）。
+ * 节点 tier（TechTiers 0..5）：与源表「科技树tier」同号，不偏移；
+ * 枪机按 id 后缀 _tN（T0–T5）同号；枪管 / 弹药取覆盖枪械的最低档。
+ * researchCost 显式写出，公式与 TechTiers.defaultResearchCost 一致（8 << tier）。
+ * 研究券按节点 tier 发放：tree.researchItems 写 0..5 → sagittarius:blueprint_coupon_0..5
+ * （物品与 3:1 升 / 2:1 降配方也在本生成器产出；掉落只出 0–4，T5 券只能由低档合成）。
  *
  * 用法：node tools/tech-blueprints/build-tree.mjs
  */
@@ -26,9 +28,13 @@ import { readWorkbook } from "./xlsx.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
-const PACK = path.join(ROOT, "contentpacks-source/tech-tree-pack");
+const PACK = path.join(ROOT, "contentpacks-source/sagittarius-pack");
 const WORKBOOK = path.join(PACK, "_schematic/gun-tree-source.xlsx");
-const NS = "tech_tree_pack";
+const NS = "sagittarius";
+
+// 源表里的物品 id 可能带旧命名空间（tech_tree_pack:）；输出命名空间统一由 NS 决定。
+const localOf = (id) => (id ?? "").replace(/^[a-z0-9_.\-]+:/, "");
+const nsId = (id) => `${NS}:${localOf(id)}`;
 
 const ID_PATTERN = /^[a-z0-9_.\-]+$/;
 const TIER_RARITY = ["common", "uncommon", "rare", "epic", "epic"];
@@ -48,10 +54,15 @@ const splitIds = (value) => {
 };
 const clampTier = (tier) => Math.min(5, Math.max(1, tier));
 
-/** 源表 T0–T5 → 节点 tier 1..6（与 TechTiers.MIN_TIER / MAX_TIER 对齐）。 */
-const nodeTier = (sourceTier) => Math.min(6, Math.max(1, sourceTier + 1));
+/** 源表 T0–T5 直接作为节点 tier（与 TechTiers.MIN_TIER / MAX_TIER 对齐）。 */
+const nodeTier = (sourceTier) => Math.min(5, Math.max(0, sourceTier));
 /** 与 TechTiers.defaultResearchCost 一致：8 / 16 / 32 / 64 / 128 / 256。 */
-const researchCostFor = (tier) => 8 << (tier - 1);
+const researchCostFor = (tier) => 8 << tier;
+/** 节点 tier → 可提交的研究券；T0–T5 各一种，物品由本包（items/）注册。 */
+const researchItemFor = (tier) => `${NS}:blueprint_coupon_${tier}`;
+/** 研究券贴图沿用旧蓝图券 blueprint_t1..t5；只有 5 张，tier 4/5 暂共用 t5。 */
+const couponTexture = (tier) => `blueprint_t${Math.min(5, tier + 1)}`;
+const couponLocal = (tier) => `blueprint_coupon_${tier}`;
 
 const sheets = readWorkbook(WORKBOOK);
 const sheet = (name) => {
@@ -249,7 +260,7 @@ for (const gun of guns) {
         requirements: parents.length > 0 ? [techRequirement(parents)] : [],
         visibleWhen: visibleWhenFor(parents),
         costs: [],
-        rewards: [{ item: gun.frameItem, count: 1 }],
+        rewards: [{ item: nsId(gun.frameItem), count: 1 }],
         quest: true,
     });
 }
@@ -288,7 +299,7 @@ for (const declaration of boltNodes) {
         page: "bolts",
         col: col ?? 0,
         row,
-        icon: declaration.item,
+        icon: nsId(declaration.item),
         tier: tierValue,
         researchCost: researchCostFor(tierValue),
         requirements: parents.length > 1 ? [anyRequirement(parents)]
@@ -327,7 +338,7 @@ barrelNodes.forEach((declaration, index) => {
         page: "barrels",
         col: index % 5,
         row: Math.floor(index / 5),
-        icon: declaration.item,
+        icon: nsId(declaration.item),
         tier: tierValue,
         researchCost: researchCostFor(tierValue),
         requirements: [anyRequirement(covered)],
@@ -353,7 +364,9 @@ ammoNodes.forEach((declaration, index) => {
         page: "ammo",
         col: index % 7,
         row: Math.floor(index / 7),
-        icon: declaration.item,
+        // TaCZ 只注册了通用物品 tacz:ammo，具体弹种由 AmmoId 数据决定
+        icon: "tacz:ammo",
+        iconCustomData: { AmmoId: declaration.item },
         tier: tierValue,
         researchCost: researchCostFor(tierValue),
         requirements: [anyRequirement(covered)],
@@ -365,11 +378,12 @@ ammoNodes.forEach((declaration, index) => {
 });
 
 // 5) 页签 / 研究项 / 研究台
+// TaCZ 的枪/弹图标是 BEWLR：栈上缺 GunId/AmmoId 时渲染为空，页签必须带图标数据。
 const pages = [
-    { id: "guns", title: "枪械", icon: "tacz:modern_kinetic_gun" },
+    { id: "guns", title: "枪械", icon: "tacz:modern_kinetic_gun", iconCustomData: { GunId: "tacz:glock_17" } },
     { id: "bolts", title: "枪机", icon: `${NS}:bolt_pistol` },
     { id: "barrels", title: "枪管", icon: `${NS}:barrel_762mm` },
-    { id: "ammo", title: "弹药", icon: "tacz:9mm" },
+    { id: "ammo", title: "弹药", icon: "tacz:ammo", iconCustomData: { AmmoId: "tacz:9mm" } },
 ];
 // 2026-11-22 临时测试开关：研究项免物品、每次固定 +10 科技点。
 // 原始 costs/points 仍留在条目里，改回 false 重新生成即可恢复。
@@ -436,10 +450,13 @@ const TABLE_UPGRADE_SPEC = {
     ],
 };
 const table = TABLE_UPGRADES ? TABLE_UPGRADE_SPEC : { maxTier: 1, upgrades: [] };
+const researchItems = Object.fromEntries(
+    Array.from({ length: 6 }, (_, tier) => [String(tier), researchItemFor(tier)]));
 const tree = {
     title: "枪械工程 · 蓝图研发",
     // 研究点任务线已在 TechTreePack.QUEST_RESEARCH_LINE 关闭，配置也归零。
     points: { questReward: 0 },
+    researchItems,
     pages,
     table,
     research,
@@ -470,8 +487,10 @@ function validate() {
         if (!pageIds.has(node.page)) {
             problems.push(`节点 ${node.id} 的页签不存在: ${node.page}`);
         }
-        if (!Number.isInteger(node.tier) || node.tier < 1 || node.tier > 6) {
-            problems.push(`节点 ${node.id} 的 tier 越界（应为 1..6）: ${node.tier}`);
+        if (!Number.isInteger(node.tier) || node.tier < 0 || node.tier > 5) {
+            problems.push(`节点 ${node.id} 的 tier 越界（应为 0..5）: ${node.tier}`);
+        } else if (researchItems[node.tier] !== researchItemFor(node.tier)) {
+            problems.push(`节点 ${node.id} 的 tier ${node.tier} 没有对应的研究券`);
         }
         if (!Number.isInteger(node.researchCost) || node.researchCost < 0) {
             problems.push(`节点 ${node.id} 的 researchCost 非法: ${node.researchCost}`);
@@ -575,17 +594,17 @@ if (problems.length > 0) {
 
 const frames = new Map();
 for (const gun of guns) {
-    if (!gun.frameItem.startsWith(`${NS}:`)) {
-        throw new Error(`枪 ${gun.id} 的枪身物品不在 ${NS} 命名空间: ${gun.frameItem}`);
+    const local = localOf(gun.frameItem);
+    if (local === "") {
+        throw new Error(`枪 ${gun.id} 缺少枪身物品: ${gun.frameItem}`);
     }
-    const local = gun.frameItem.slice(NS.length + 1);
     const entry = frames.get(local) ?? { local, name: gun.frameName, tier: 0 };
     entry.tier = Math.max(entry.tier, gun.tier);
     frames.set(local, entry);
 }
 const barrelItems = new Map();
 for (const declaration of barrelNodes) {
-    const local = declaration.item.replace(`${NS}:`, "");
+    const local = localOf(declaration.item);
     const label = declaration.title.replace(/枪管$/, "");
     const tiers = guns.filter((gun) => gun.barrelMm === label).map((gun) => gun.tier);
     if (tiers.length === 0) {
@@ -595,7 +614,7 @@ for (const declaration of barrelNodes) {
 }
 const boltItems = new Map();
 for (const declaration of boltNodes) {
-    const local = declaration.item.replace(`${NS}:`, "");
+    const local = localOf(declaration.item);
     const match = /_t(\d)$/.exec(local);
     boltItems.set(local, { local, name: declaration.title, tier: clampTier(match ? Number(match[1]) : 1) });
 }
@@ -604,6 +623,9 @@ function titleCaseToken(token) {
     return token === "" ? token : token[0].toUpperCase() + token.slice(1);
 }
 function toEnglish(item, kind) {
+    if (kind === "coupon") {
+        return item.en;
+    }
     if (kind === "barrel") {
         return `${item.name.replace(/枪管$/, "")} Barrel`;
     }
@@ -636,9 +658,23 @@ for (const [local, item] of barrelItems) {
 for (const [local, item] of boltItems) {
     managed.set(local, { ...item, kind: "bolt", texture: `bolt_t${clampTier(item.tier)}` });
 }
+// 研究券：可堆叠，交付槽按 tier 收；掉落只出 0–4，T5 由三张 T4 合成。
+for (let tier = 0; tier <= 5; tier++) {
+    const local = couponLocal(tier);
+    managed.set(local, {
+        local,
+        kind: "coupon",
+        tier,
+        texture: couponTexture(tier),
+        name: `科技点兑换券 T${tier}`,
+        en: `Tech Voucher T${tier}`,
+        stackSize: 64,
+    });
+}
 
 const isManagedLocal = (local) =>
-    /^(frame|barrel|bolt)_/.test(local) && !/_(blueprint|drill)$/.test(local);
+    /^blueprint_coupon_\d$/.test(local)
+    || (/^(frame|barrel|bolt)_/.test(local) && !/_(blueprint|drill)$/.test(local));
 
 for (const dir of [itemsDir, modelsDir]) {
     if (!fs.existsSync(dir)) {
@@ -664,7 +700,7 @@ for (const item of managed.values()) {
         id: local,
         namespace: NS,
         lang: { en_us: toEnglish(item, item.kind), zh_cn: item.name },
-        stackSize: 1,
+        stackSize: item.stackSize ?? 1,
         rarity: TIER_RARITY[tier - 1],
         creative: true,
         fireResistant: false,
@@ -672,6 +708,30 @@ for (const item of managed.values()) {
     writeJson(path.join(modelsDir, `${local}.json`), {
         parent: "minecraft:item/generated",
         textures: { layer0: `${NS}:item/${item.texture}` },
+    });
+}
+
+// 研究券兑换：3 张同级 → 1 张上一级；1 张高级 → 2 张下一级（3:1 换上来、2:1 换下去）。
+const recipeDir = path.join(PACK, "data", NS, "recipe");
+if (fs.existsSync(recipeDir)) {
+    for (const entry of fs.readdirSync(recipeDir)) {
+        if (/^coupon_(up|down)_\d+\.json$/.test(entry)) {
+            fs.unlinkSync(path.join(recipeDir, entry));
+        }
+    }
+}
+for (let tier = 0; tier < 5; tier++) {
+    writeJson(path.join(recipeDir, `coupon_up_${tier}.json`), {
+        type: "minecraft:crafting_shapeless",
+        category: "misc",
+        ingredients: [0, 1, 2].map(() => ({ item: researchItemFor(tier) })),
+        result: { count: 1, id: researchItemFor(tier + 1) },
+    });
+    writeJson(path.join(recipeDir, `coupon_down_${tier}.json`), {
+        type: "minecraft:crafting_shapeless",
+        category: "misc",
+        ingredients: [{ item: researchItemFor(tier + 1) }],
+        result: { count: 2, id: researchItemFor(tier) },
     });
 }
 
@@ -691,7 +751,37 @@ for (const [locale, file] of Object.entries(langFiles)) {
         existing[`${prefix}${item.local}`] = locale === "zh_cn"
                 ? item.name : toEnglish(item, item.kind);
     }
+    // 创造栏标题（core 按包 id 生成：sagittarius:pack_sagittarius），缺键会直接显示原始键
+    existing[`itemGroup.${NS}:pack_${NS}`] = locale === "zh_cn" ? "枪械部件" : "Gun Parts";
     writeJson(file, existing);
+}
+
+// 迁移守卫（2026-11-27）：物品与树已迁到 Sagittarius，基础包不再保留 item.* 语言键。
+const LEGACY_PACK = path.join(ROOT, "contentpacks-source/tech-tree-pack");
+for (const locale of ["zh_cn", "en_us"]) {
+    const legacyFile = path.join(LEGACY_PACK, "assets/tech_tree_pack/lang", `${locale}.json`);
+    if (!fs.existsSync(legacyFile)) {
+        continue;
+    }
+    const lang = JSON.parse(fs.readFileSync(legacyFile, "utf8"));
+    let removed = 0;
+    for (const key of Object.keys(lang)) {
+        if (key.startsWith("item.tech_tree_pack.")) {
+            delete lang[key];
+            removed++;
+        }
+    }
+    if (removed > 0) {
+        writeJson(legacyFile, lang);
+        console.log(`legacy lang ${locale}: removed ${removed} item key(s) from tech-tree-pack`);
+    }
+}
+
+// 永久检查：基础包不得再持有物品/树数据（迁到 Sagittarius 后只剩机制与界面资源）。
+for (const stale of ["items", "techs/tree.json"]) {
+    if (fs.existsSync(path.join(LEGACY_PACK, stale))) {
+        console.warn(`[warn] tech-tree-pack 仍持有数据: ${stale}（应在 sagittarius-pack）`);
+    }
 }
 
 // ==================== 输出 ====================

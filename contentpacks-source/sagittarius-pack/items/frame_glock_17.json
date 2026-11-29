@@ -1,0 +1,12 @@
+{
+  "id": "frame_glock_17",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Glock 17 Frame",
+    "zh_cn": "格洛克17枪身"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

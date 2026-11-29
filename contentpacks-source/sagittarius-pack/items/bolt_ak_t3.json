@@ -1,0 +1,12 @@
+{
+  "id": "bolt_ak_t3",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "AK Bolt T3",
+    "zh_cn": "AK枪机T3"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

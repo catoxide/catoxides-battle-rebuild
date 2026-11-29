@@ -1,0 +1,12 @@
+{
+  "id": "frame_a545",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "A-545 Frame",
+    "zh_cn": "A-545枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

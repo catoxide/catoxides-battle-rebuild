@@ -1,0 +1,19 @@
+// sagittarius-pack —— 当前版本数据包：部件物品 + 科技树数据。
+// 机制（研究台 / 界面 / 网络 / 状态）归 tech-tree-pack，本包只提供数据。
+plugins {
+    id 'java-library'
+    id 'net.neoforged.gradle.userdev'
+}
+
+apply from: '../contentpack.gradle'
+
+// legacy/ 是旧 KJS 名单的存档（不注册），不进包 jar。
+tasks.named('contentpackJar') {
+    exclude 'legacy/**'
+}
+
+// 根 build.gradle 里那条 neoFormListLibraries 缓存修正只作用在根项目上，包项目要自己挂一次
+// （同一个 NeoGradle 缺陷：ng_execute 的 key 不含 gradleUserHome，缓存搬迁后恢复旧绝对路径 → NPE）
+tasks.matching { it.name in ['neoFormListLibraries', 'neoFormTransformLibraries'] }.configureEach {
+    inputs.property('gradleUserHome', gradle.gradleUserHomeDir.absolutePath)
+}

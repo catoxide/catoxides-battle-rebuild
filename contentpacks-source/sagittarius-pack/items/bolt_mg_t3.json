@@ -1,0 +1,12 @@
+{
+  "id": "bolt_mg_t3",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "MG Bolt T3",
+    "zh_cn": "机枪枪机T3"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

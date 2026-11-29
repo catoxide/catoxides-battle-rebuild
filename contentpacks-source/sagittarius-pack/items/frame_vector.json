@@ -1,0 +1,12 @@
+{
+  "id": "frame_vector",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Vector Frame",
+    "zh_cn": "维克托枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "frame_ak104",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "AK104 Frame",
+    "zh_cn": "AK104枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

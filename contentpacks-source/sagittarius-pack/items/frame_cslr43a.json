@@ -1,0 +1,12 @@
+{
+  "id": "frame_cslr43a",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "CS/LR43A Frame",
+    "zh_cn": "CS/LR43A枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

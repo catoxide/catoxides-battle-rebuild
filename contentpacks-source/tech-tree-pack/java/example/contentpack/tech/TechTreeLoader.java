@@ -1,5 +1,8 @@
 package example.contentpack.tech;
 
+import com.catoxide.catoxidesbattlerebuild.core.contentpack.CapabilityRegistry;
+import com.catoxide.catoxidesbattlerebuild.core.tech.ITechTreeData;
+import com.catoxide.catoxidesbattlerebuild.core.tech.TechDataCaps;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -10,9 +13,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -39,7 +39,7 @@ public final class TechTreeLoader {
     private TechTreeLoader() {
     }
 
-    /** 包 jar 根目录下的树数据；解析一次后缓存（两端各自解析自己的包）。 */
+    /** 树数据由数据包通过 {@code tech:tree_data} 提供；解析一次后缓存。 */
     public static synchronized TechTree load() {
         if (cached == null) {
             cached = parse();
@@ -48,22 +48,26 @@ public final class TechTreeLoader {
     }
 
     private static TechTree parse() {
-        try (InputStream in = TechTreeLoader.class.getClassLoader().getResourceAsStream(PATH)) {
-            if (in == null) {
-                LogManager.serverError(TAG, "缺少 %s（应位于包 jar 根目录）", PATH);
+        try {
+            String raw = CapabilityRegistry.get(TechDataCaps.TREE_DATA)
+                    .map(ITechTreeData::json)
+                    .orElse(null);
+            if (raw == null || raw.isBlank()) {
+                LogManager.serverError(TAG, "没有数据包提供 %s（tech:tree_data 缺失；"
+                        + "数据包需在 register() 里 provide）", PATH);
                 return TechTree.EMPTY;
             }
-            JsonObject root = JsonParser.parseReader(
-                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject root = JsonParser.parseString(raw).getAsJsonObject();
             String title = root.has("title") ? root.get("title").getAsString() : "Tech Tree";
             if (!root.has("nodes") || !root.get("nodes").isJsonArray()) {
                 LogManager.serverError(TAG, "%s 缺少 nodes 数组", PATH);
                 return new TechTree(title, TechTree.TableSpec.DEFAULT, TechTree.PointsSpec.DEFAULT,
-                        List.of(TechTree.DEFAULT_PAGE), List.of(), List.of());
+                        List.of(TechTree.DEFAULT_PAGE), List.of(), List.of(), Map.of());
             }
 
             TechTree.TableSpec table = parseTable(root.get("table"));
             TechTree.PointsSpec points = parsePoints(root.get("points"));
+            Map<Integer, List<ResourceLocation>> researchItems = parseResearchItems(root.get("researchItems"));
             List<TechTree.Page> pages = parsePages(root.get("pages"));
             List<TechNode> nodes = new ArrayList<>();
             for (JsonElement element : root.getAsJsonArray("nodes")) {
@@ -94,7 +98,7 @@ public final class TechTreeLoader {
                             + "from %s (table maxTier=%d, questReward=%d, %d problem(s))",
                     nodes.size(), research.size(), pages.size(), PATH,
                     table.maxTier(), points.questReward(), problems.size());
-            return new TechTree(title, table, points, pages, research, nodes);
+            return new TechTree(title, table, points, pages, research, nodes, researchItems);
         } catch (Exception e) {
             LogManager.serverError(TAG, "解析 " + PATH + " 失败: " + e.getMessage(), e);
             return TechTree.EMPTY;
@@ -114,9 +118,18 @@ public final class TechTreeLoader {
             ResourceLocation icon = json.has("icon")
                     ? ResourceLocation.parse(json.get("icon").getAsString()) : DEFAULT_ICON;
             pages.add(new TechTree.Page(id,
-                    json.has("title") ? json.get("title").getAsString() : id, icon));
+                    json.has("title") ? json.get("title").getAsString() : id, icon,
+                    readIconCustomData(json)));
         }
         return pages;
+    }
+
+    private static CompoundTag readIconCustomData(JsonObject json) {
+        if (!json.has("iconCustomData") || !json.get("iconCustomData").isJsonObject()) {
+            return null;
+        }
+        Tag tag = JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, json.get("iconCustomData"));
+        return tag instanceof CompoundTag compound ? compound : null;
     }
 
     /** 补齐节点/研究项用到但未声明的页签，保证不会丢内容。 */
@@ -136,7 +149,7 @@ public final class TechTreeLoader {
         }
         for (String pageId : used) {
             byId.computeIfAbsent(pageId,
-                    id -> new TechTree.Page(id, id, DEFAULT_ICON));
+                    id -> new TechTree.Page(id, id, DEFAULT_ICON, null));
         }
         if (byId.isEmpty()) {
             byId.put(TechTree.DEFAULT_PAGE.id(), TechTree.DEFAULT_PAGE);
@@ -149,6 +162,60 @@ public final class TechTreeLoader {
             return raw;
         }
         return pages.isEmpty() ? TechTree.DEFAULT_PAGE.id() : pages.get(0).id();
+    }
+
+    // ==================== 研究交付物品 ====================
+
+    /** 节点级覆盖：{@code researchItems}（数组或单值）优先，也接受单数 {@code researchItem}。 */
+    private static List<ResourceLocation> parseNodeResearchItems(JsonObject json) {
+        if (json.has("researchItems")) {
+            return parseItemPool(json.get("researchItems"));
+        }
+        if (json.has("researchItem")) {
+            return parseItemPool(json.get("researchItem"));
+        }
+        return List.of();
+    }
+
+    /** 树级 tier → 物品池：值为字符串或字符串数组。非法 tier 键直接报错。 */
+    private static Map<Integer, List<ResourceLocation>> parseResearchItems(JsonElement element) {
+        Map<Integer, List<ResourceLocation>> out = new LinkedHashMap<>();
+        if (element == null || element.isJsonNull()) {
+            return out;
+        }
+        for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+            int tier;
+            try {
+                tier = Integer.parseInt(entry.getKey());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("researchItems 的键必须是 tier 数字: " + entry.getKey());
+            }
+            if (tier < TechTiers.MIN_TIER || tier > TechTiers.MAX_TIER) {
+                throw new IllegalArgumentException("researchItems 的 tier 越界: " + tier);
+            }
+            List<ResourceLocation> pool = parseItemPool(entry.getValue());
+            if (!pool.isEmpty()) {
+                out.put(tier, pool);
+            }
+        }
+        return out;
+    }
+
+    private static List<ResourceLocation> parseItemPool(JsonElement element) {
+        List<ResourceLocation> out = new ArrayList<>();
+        if (element == null || element.isJsonNull()) {
+            return out;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement entry : element.getAsJsonArray()) {
+                if (entry.isJsonPrimitive()) {
+                    out.add(ResourceLocation.parse(entry.getAsString()));
+                }
+            }
+        } else if (element.isJsonPrimitive()) {
+            out.add(ResourceLocation.parse(element.getAsString()));
+        }
+        return out;
     }
 
     // ==================== 节点 ====================
@@ -166,13 +233,7 @@ public final class TechTreeLoader {
             throw new IllegalArgumentException("x 与 z 必须同时给出");
         }
         ResourceLocation icon = ResourceLocation.parse(required(json, "icon"));
-        CompoundTag iconCustomData = null;
-        if (json.has("iconCustomData") && json.get("iconCustomData").isJsonObject()) {
-            Tag tag = JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, json.get("iconCustomData"));
-            if (tag instanceof CompoundTag compound) {
-                iconCustomData = compound;
-            }
-        }
+        CompoundTag iconCustomData = readIconCustomData(json);
 
         List<TechRequirement> requirements = parseRequirements(json.get("requirements"));
         // 旧字段兼容：requires 合并为条件（tableTier 已弃用，不再生成台子层级门槛）
@@ -210,7 +271,7 @@ public final class TechTreeLoader {
         return new TechNode(id, title, desc, page, col, row, x, z, icon, iconCustomData,
                 requirements, costs, rewards, quest, visibleWhen,
                 Math.max(0, resetAfterTicks), resetWhen, unlockTriggers,
-                tier, Math.max(0, researchCost));
+                tier, Math.max(0, researchCost), parseNodeResearchItems(json));
     }
 
     // ==================== 研究项 ====================

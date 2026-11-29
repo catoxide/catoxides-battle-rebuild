@@ -1,0 +1,12 @@
+{
+  "id": "frame_cr300",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "CR300 Frame",
+    "zh_cn": "CR300枪身"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

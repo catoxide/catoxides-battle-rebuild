@@ -1,0 +1,12 @@
+{
+  "id": "frame_cslr44",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "CS/LR44 Frame",
+    "zh_cn": "CS/LR44枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "frame_mk14",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "MK14 Frame",
+    "zh_cn": "MK14枪身"
+  },
+  "stackSize": 1,
+  "rarity": "epic",
+  "creative": true,
+  "fireResistant": false
+}

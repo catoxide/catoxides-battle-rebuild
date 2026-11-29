@@ -140,7 +140,8 @@ public final class TechSavedData extends SavedData {
             return 0;
         }
         NodeProgress current = progress(table, nodeId);
-        int accepted = Math.min(amount, Math.max(0, cost - current.total()));
+        int effective = TechTiers.effectiveCost(cost, current.auto());
+        int accepted = Math.min(amount, Math.max(0, effective - current.total()));
         if (accepted <= 0) {
             return 0;
         }
