@@ -50,8 +50,13 @@ public class UpgradableChestRenderer implements BlockEntityRenderer<UpgradableCh
         float offset = stack.getItem() instanceof BlockItem ? 0.0F : 0.01F;
         pose.translate(0.0, 0.0, 0.5F + offset);
         pose.scale(0.5F, 0.5F, 0.5F);
+        // 用面外那一格的 light；FIXED 是物品展示框的平光，这里改成 NONE 走方块/世界光照
+        int faceLight = chest.getLevel() == null
+                ? light
+                : net.minecraft.client.renderer.LevelRenderer.getLightColor(
+                        chest.getLevel(), chest.getBlockPos().relative(facing));
         net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(
-                stack, ItemDisplayContext.FIXED, light, overlay, pose, buffer, chest.getLevel(), 0);
+                stack, ItemDisplayContext.NONE, faceLight, overlay, pose, buffer, chest.getLevel(), 0);
         pose.popPose();
     }
 }
