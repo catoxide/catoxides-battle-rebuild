@@ -41,6 +41,11 @@ public class UpgradableChestScreen extends AbstractContainerScreen<UpgradableChe
         graphics.fill(right - 1, y, right, bottom, 0xFF555555);
 
         for (Slot slot : this.menu.slots) {
+            // 只画这一屏自己的格：SidePanelMounts 追加的背包行/升级槽在 placeSlots 之前
+            // 还停在默认初值（x=184+，在面板外），画出来就是右下角多出来的那块框。
+            if (slot.x < 0 || slot.y < 0 || slot.x >= this.imageWidth || slot.y >= this.imageHeight) {
+                continue;
+            }
             PanelPainter.paintSlot(graphics, this.leftPos + slot.x - 1, this.topPos + slot.y - 1);
         }
     }

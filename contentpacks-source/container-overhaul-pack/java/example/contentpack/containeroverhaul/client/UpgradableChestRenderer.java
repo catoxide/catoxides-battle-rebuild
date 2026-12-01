@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,10 +36,19 @@ public class UpgradableChestRenderer implements BlockEntityRenderer<UpgradableCh
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(facing.getRotation());
-        // 面中心往外 1/16，避免和桶盖贴图打架；0.5 格面 → 0.4375 是框的经典偏移
-        pose.translate(0.0, 0.0, 0.4375);
-        pose.mulPose(Axis.YP.rotationDegrees(180)); // 让物品正面朝外
+        // 把本地 +Z 转到朝外的面法线：Direction.getRotation() 是 HUD 用的，不是面朝向
+        switch (facing) {
+            case SOUTH -> {
+            }
+            case NORTH -> pose.mulPose(Axis.YP.rotationDegrees(180.0F));
+            case EAST -> pose.mulPose(Axis.YP.rotationDegrees(90.0F));
+            case WEST -> pose.mulPose(Axis.YP.rotationDegrees(-90.0F));
+            case UP -> pose.mulPose(Axis.XN.rotationDegrees(90.0F));
+            case DOWN -> pose.mulPose(Axis.XP.rotationDegrees(90.0F));
+        }
+        // 方块类物品按立方体半深抬到面外，平板物品贴面即可；0.4375 会埋进去
+        float offset = stack.getItem() instanceof BlockItem ? 0.25F : 0.01F;
+        pose.translate(0.0, 0.0, 0.5F + offset);
         pose.scale(0.5F, 0.5F, 0.5F);
         net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(
                 stack, ItemDisplayContext.FIXED, light, overlay, pose, buffer, chest.getLevel(), 0);
