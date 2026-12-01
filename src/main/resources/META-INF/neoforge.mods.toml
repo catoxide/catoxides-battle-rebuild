@@ -30,3 +30,12 @@ type="required"
 versionRange="[1.21.1]"
 ordering="NONE"
 side="BOTH"
+
+# 临时脚本运行时（Rhino，KubeJS 同款引擎；2026-12-01 临时决议）。
+# 缺席时包脚本跳过、走 native 兜底；见 design/SCRIPTING_RUNTIME.md。
+[[dependencies.catoxidesbattlerebuild]]
+modId="rhino"
+type="optional"
+versionRange="[2101.2.7-build.81,)"
+ordering="AFTER"
+side="BOTH"

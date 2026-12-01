@@ -42,11 +42,9 @@ public class DurabilityPack implements ContentPack {
     @Override
     public void register(ContentPackContext context) {
         this.context = context;
-        // 注册配置（ModConfigSpec → toml，游戏内可编辑 + reload 生效）
-        // 回调由 core 按 spec 过滤：包自己监听 ModConfigEvent 会在别的包配置加载时
-        // 读自己尚未加载的 spec，抛 "Cannot get config value before config is loaded"。
-        context.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,
-                DurabilityConfig.SPEC, "durability-pack-common", DurabilityConfig::load);
+        // 声明式配置（包根目录 config-declarations.json 的 "degradation" 配置）：
+        // 全部 HOT，运行期每次现读；不要再走 registerConfig(ModConfigSpec) 那条旧路。
+        DurabilityConfig.bind(context.config("degradation"));
 
         // 通过 mod 总线注册 RegisterCapabilitiesEvent（mod 加载阶段）
         context.getModEventBus().addListener((RegisterCapabilitiesEvent event) -> {

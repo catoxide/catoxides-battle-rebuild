@@ -4,9 +4,12 @@ import com.catoxide.catoxidesbattlerebuild.CatoxidesBattleRebuildConstants;
 import com.catoxide.catoxidesbattlerebuild.core.container.ContainerPolicies;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPack;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackContext;
+import com.catoxide.catoxidesbattlerebuild.core.recipe.RecipeJsonRewrites;
+import com.catoxide.catoxidesbattlerebuild.core.script.ContentPackScripting;
 import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenPanels;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiEditTargets;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
+import example.contentpack.containeroverhaul.chest.UpgradableChests;
 import example.contentpack.containeroverhaul.client.ContainerCut;
 import example.contentpack.containeroverhaul.client.ContainerScreenGate;
 import example.contentpack.containeroverhaul.client.ContainerUiRenderer;
@@ -42,6 +45,11 @@ import net.neoforged.neoforge.common.NeoForge;
  * <p>当前切片：
  * <ul>
  *   <li>战利品箱不可拆卸/不可置入 + 掉落物 45s 消失；</li>
+ *   <li>「保留」附魔（灵魂绑定）：带附魔的物品死亡不掉落，保留时清掉其它附魔
+ *       （{@link Soulbound}）；</li>
+ *   <li>可升级箱子（{@code sagittarius:chest}，HUD 二期容器层）：
+ *       产出原版箱子的配方删除、以原版箱子为原料的配方改指它
+ *       （{@link RecipeJsonRewrites}）；</li>
  *   <li>玩家物品栏扩到 45 格（快捷栏 9 + 背包 4 行），用装备中的 Curios 扩容件逐行解锁；锁住的格
  *       不可见、不可放入/取出，所有自动放置都跳过；</li>
  *   <li>物品栏屏与箱子屏截掉原版下半块，物品格全部挪到右侧悬浮板：快捷栏在底、背包行往上长，
@@ -75,6 +83,17 @@ public final class ContainerOverhaulPack implements ContentPack {
     @Override
     public void register(ContentPackContext context) {
         LootChests.registerAttachmentType(context.getModEventBus());
+        Soulbound.register(context.getModEventBus());
+        // 可升级箱子（命名空间 sagittarius）：方块 / 物品 / 方块实体 / 原版 3 行箱子菜单
+        UpgradableChests.register(context.getModEventBus());
+        // 合成接管：产出原版箱子的配方全删，用原版箱子作原料的配方全换成我们的箱子。
+        // 临时运行时（Rhino）下由本包 jar 的 scripts/chest.js 注册同样的规则；
+        // 脚本缺席（没装 Rhino / 本包没脚本）时才在这里走 native 兜底。
+        if (!ContentPackScripting.ran(getId())) {
+            RecipeJsonRewrites.removeOutput(ResourceLocation.withDefaultNamespace("chest"));
+            RecipeJsonRewrites.replaceIngredient(ResourceLocation.withDefaultNamespace("chest"),
+                    UpgradableChests.CHEST_ID);
+        }
         InventoryCapacityPolicy.register();
         SidePanelMounts.register();
         // 生存菜单（原位 3×3）：菜单类型 + 开屏协议，与 Curios 无关；解锁判定缺席时恒 false
@@ -118,6 +137,7 @@ public final class ContainerOverhaulPack implements ContentPack {
         ContainerPolicies.register(LootChests.POLICY);
         LootChests.installEventListeners();
         DroppedItemLifetime.install();
+        Soulbound.install();
         InventoryMigration.install();
         SidePanelCommands.install();
         SidePanelSelfTest.run();

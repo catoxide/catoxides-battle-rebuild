@@ -1,0 +1,17 @@
+{
+  "catoxidesbattlerebuild.configuration.section.durability.pack.common.toml": "耐久改革",
+  "catoxidesbattlerebuild.configuration.section.durability.pack.common.toml.title": "耐久改革",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation": "降级",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.button": "降级",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.mendingChance": "经验修补：每修复 1 点的概率",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.anvilRatio": "铁砧：修复量比例",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.mergeLossRatio": "合并：最大耐久损失比例",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.mergeFloorRatio": "合并：最大耐久地板比例",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.overrides": "按物品覆盖",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.overrides.button": "覆盖",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.overrides.mendingOverrides": "经验修补覆盖",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.overrides.anvilOverrides": "铁砧覆盖",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.exempt": "豁免物品",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.exempt.button": "豁免",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.exempt.exemptItems": "豁免物品列表"
+}

@@ -1,0 +1,17 @@
+{
+  "catoxidesbattlerebuild.configuration.section.durability.pack.common.toml": "Durability Overhaul",
+  "catoxidesbattlerebuild.configuration.section.durability.pack.common.toml.title": "Durability Overhaul",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation": "Degradation",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.button": "Degradation",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.mendingChance": "Mending: chance per repaired point",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.anvilRatio": "Anvil: ratio of restored durability",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.mergeLossRatio": "Merge: max durability loss ratio",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.degradation.mergeFloorRatio": "Merge: max durability floor ratio",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.overrides": "Per-item overrides",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.overrides.button": "Overrides",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.overrides.mendingOverrides": "Mending overrides",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.overrides.anvilOverrides": "Anvil overrides",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.exempt": "Exempt items",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.exempt.button": "Exempt",
+  "catoxidesbattlerebuild.configuration.durability_pack.degradation.exempt.exemptItems": "Exempt items"
+}
