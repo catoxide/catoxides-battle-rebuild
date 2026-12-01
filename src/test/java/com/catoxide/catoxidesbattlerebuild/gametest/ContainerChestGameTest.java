@@ -73,9 +73,9 @@ public class ContainerChestGameTest {
 
         Player player = context.makeMockPlayer(GameType.SURVIVAL);
         AbstractContainerMenu menu = ((MenuProvider) be).createMenu(0, player.getInventory(), player);
-        // 0 storage + 1 upgrade slot + 36 player slots
-        context.assertTrue(menu.slots.size() == 1 + 36,
-                "expected 1 upgrade slot + 36 player slots, got " + menu.slots.size());
+        // 0 storage + 1 display slot + 1 upgrade slot + 36 player slots
+        context.assertTrue(menu.slots.size() == 2 + 36,
+                "expected display + upgrade + 36 player slots, got " + menu.slots.size());
 
         // 只能一级一级升：空箱子只吃 2×3
         ItemStack twoByThree = upgradeItem("chest_upgrade_2x3");
@@ -88,12 +88,18 @@ public class ContainerChestGameTest {
         context.assertTrue(chest.getContainerSize() == 6, "2x3 must expose 6 slots");
 
         AbstractContainerMenu upgraded = ((MenuProvider) be).createMenu(1, player.getInventory(), player);
-        // 6 storage + 1 upgrade slot + 36 player slots
-        context.assertTrue(upgraded.slots.size() == 6 + 1 + 36,
-                "upgraded menu must be 6 + 1 + 36 slots, got " + upgraded.slots.size());
+        // 6 storage + 1 display slot + 1 upgrade slot + 36 player slots
+        context.assertTrue(upgraded.slots.size() == 6 + 2 + 36,
+                "upgraded menu must be 6 + 2 + 36 slots, got " + upgraded.slots.size());
 
         chest.setItem(0, new ItemStack(Items.DIAMOND, 3));
         context.assertTrue(chest.getItem(0).getCount() == 3, "container must keep its items");
+
+        // 展示槽独立于升级槽：放进去不消耗，BER 读的是它
+        Container display = displayContainer(be);
+        display.setItem(0, new ItemStack(Items.EMERALD));
+        context.assertTrue(((ItemStack) display(be)).is(Items.EMERALD),
+                "display slot must keep the item");
         context.succeed();
     }
 
@@ -169,6 +175,22 @@ public class ContainerChestGameTest {
             return (Boolean) chest.getClass().getMethod("applyUpgrade", ItemStack.class).invoke(chest, stack);
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("cannot call applyUpgrade", e);
+        }
+    }
+
+    private static Container displayContainer(Object chest) {
+        try {
+            return (Container) chest.getClass().getMethod("displayContainer").invoke(chest);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("cannot read display container", e);
+        }
+    }
+
+    private static Object display(Object chest) {
+        try {
+            return chest.getClass().getMethod("display").invoke(chest);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("cannot read display", e);
         }
     }
 }

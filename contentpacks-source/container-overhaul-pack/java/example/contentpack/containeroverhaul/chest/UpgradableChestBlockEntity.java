@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -38,9 +39,14 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
     public static final int MAX_SLOTS = 45;
 
     private static final String TAG_TIER = "Tier";
+    private static final String TAG_DISPLAY = "Display";
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(MAX_SLOTS, ItemStack.EMPTY);
     private int tierOrdinal;
+
+    /** 桶头展示的物品：独立于升级槽，放进什么就显示什么，不消耗。 */
+    private ItemStack display = ItemStack.EMPTY;
+    private final Container displayContainer = new DisplayContainer();
 
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         @Override
@@ -77,6 +83,28 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
 
     public ChestTier tier() {
         return ChestTier.byOrdinal(tierOrdinal);
+    }
+
+    /** 桶头展示槽的容器（菜单里的展示格用）。 */
+    public Container displayContainer() {
+        return displayContainer;
+    }
+
+    public ItemStack display() {
+        return display;
+    }
+
+    /** 破坏方块时把展示物品单独掉出来（存储格由 Containers.dropContentsOnDestroy 负责）。 */
+    public void dropDisplay() {
+        if (this.level != null && !display.isEmpty()) {
+            Containers.dropItemStack(this.level,
+                    this.worldPosition.getX() + 0.5,
+                    this.worldPosition.getY() + 0.5,
+                    this.worldPosition.getZ() + 0.5,
+                    display.copy());
+            display = ItemStack.EMPTY;
+            setChanged();
+        }
     }
 
     /** 材料是不是“下一档”的升级材料。 */
@@ -252,10 +280,79 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
     // 存档
     // ============================================================
 
+    /** 展示槽的 1 格容器：写进 BE 的 {@link #display}，每次变化同步给客户端 BER。 */
+    private final class DisplayContainer implements Container {
+
+        @Override
+        public int getContainerSize() {
+            return 1;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return display.isEmpty();
+        }
+
+        @Override
+        public ItemStack getItem(int slot) {
+            return display;
+        }
+
+        @Override
+        public ItemStack removeItem(int slot, int amount) {
+            if (display.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack result = display.split(amount);
+            setChanged();
+            syncToClient();
+            return result;
+        }
+
+        @Override
+        public ItemStack removeItemNoUpdate(int slot) {
+            ItemStack result = display;
+            display = ItemStack.EMPTY;
+            setChanged();
+            syncToClient();
+            return result;
+        }
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            display = stack;
+            if (stack.getCount() > getMaxStackSize()) {
+                stack.setCount(getMaxStackSize());
+            }
+            setChanged();
+            syncToClient();
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return UpgradableChestBlockEntity.this.stillValid(player);
+        }
+
+        @Override
+        public void clearContent() {
+            display = ItemStack.EMPTY;
+            setChanged();
+            syncToClient();
+        }
+
+        @Override
+        public void setChanged() {
+            UpgradableChestBlockEntity.this.setChanged();
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt(TAG_TIER, tierOrdinal);
+        if (!display.isEmpty()) {
+            tag.put(TAG_DISPLAY, display.save(registries));
+        }
         ContainerHelper.saveAllItems(tag, items, registries);
     }
 
@@ -266,6 +363,7 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
         tierOrdinal = tag.contains(TAG_TIER)
                 ? Math.max(0, Math.min(tag.getInt(TAG_TIER), ChestTier.values().length - 1))
                 : ChestTier.THREE_BY_NINE.ordinal();
+        display = ItemStack.parse(registries, tag.getCompound(TAG_DISPLAY)).orElse(ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, items, registries);
     }
 }

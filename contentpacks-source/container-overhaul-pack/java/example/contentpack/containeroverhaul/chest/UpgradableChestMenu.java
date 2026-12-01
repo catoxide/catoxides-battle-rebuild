@@ -26,6 +26,7 @@ public class UpgradableChestMenu extends AbstractContainerMenu {
     private final UpgradableChestBlockEntity chest;
     private final ChestTier tier;
     private final int storageSlots;
+    private final int displaySlotIndex;
     private final int upgradeSlotIndex;
     private final int imageHeight;
 
@@ -59,10 +60,17 @@ public class UpgradableChestMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(storage, i, storageX + col * SLOT, storageY + row * SLOT));
         }
 
-        int upgradeY = storageY + (rows > 0 ? rows * SLOT + 4 : 0);
-        int upgradeX = (IMAGE_WIDTH - SLOT) / 2;
+        int specialY = storageY + (rows > 0 ? rows * SLOT + 4 : 0);
+        int specialX = (IMAGE_WIDTH - (SLOT * 2 + 4)) / 2;
+
+        // 桶头展示槽：放什么显示什么，不消耗
+        this.displaySlotIndex = this.slots.size();
+        var displayContainer = chest != null ? chest.displayContainer() : new SimpleContainer(1);
+        this.addSlot(new Slot(displayContainer, 0, specialX, specialY));
+
+        // 升级槽：只吃下一档材料，放进即消耗
         this.upgradeSlotIndex = this.slots.size();
-        this.addSlot(new Slot(new SimpleContainer(1), 0, upgradeX, upgradeY) {
+        this.addSlot(new Slot(new SimpleContainer(1), 0, specialX + SLOT + 4, specialY) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -74,7 +82,7 @@ public class UpgradableChestMenu extends AbstractContainerMenu {
             }
         });
 
-        int playerY = upgradeY + SLOT + 14;
+        int playerY = specialY + SLOT + 14;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
@@ -156,8 +164,8 @@ public class UpgradableChestMenu extends AbstractContainerMenu {
         if (index == upgradeSlotIndex) {
             return ItemStack.EMPTY;
         }
-        if (index < storageSlots) {
-            if (!this.moveItemStackTo(stack, storageSlots + 1, this.slots.size(), true)) {
+        if (index < storageSlots || index == displaySlotIndex) {
+            if (!this.moveItemStackTo(stack, storageSlots + 2, this.slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
         } else {

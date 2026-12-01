@@ -115,6 +115,10 @@ public class UpgradableChestBlock extends BaseEntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                             boolean movedByPiston) {
+        // 展示槽不在 Container 的容量里，单独掉
+        if (level.getBlockEntity(pos) instanceof UpgradableChestBlockEntity chest) {
+            chest.dropDisplay();
+        }
         // 原版箱子同款：方块被换成别的方块时把内容物掉出来（同方块换状态不会重复掉）
         Containers.dropContentsOnDestroy(state, newState, level, pos);
         super.onRemove(state, level, pos, newState, movedByPiston);
