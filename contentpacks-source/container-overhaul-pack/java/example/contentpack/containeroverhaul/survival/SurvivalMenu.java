@@ -4,7 +4,9 @@ import com.catoxide.catoxidesbattlerebuild.core.inventory.ItemReturns;
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import com.catoxide.catoxidesbattlerebuild.core.ui.AuxPanels;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -45,6 +47,13 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
  * 解锁状态可以动态切换（{@link #setUnlocked}）：开屏时由服务端判定一次并随开屏数据下发，
  * 之后装备/卸下升级件时由 {@code CurioChangeEvent} 触发重判（本包功能区上的点击另在
  * {@code CuriosAccess} 里即点即判 —— 同格换件不触发该事件），经原版菜单数据槽同步到客户端。
+ *
+ * <p><b>2×2 的四格必须落在容器里连续的 2×2</b>（{@link #NARROW_CELLS}）：原版
+ * {@code CraftingInput.ofPositioned} 按「占用格的外接矩形」裁剪，形制配方
+ * （{@code ShapedRecipePattern.matches}）再按 {@code width/height} 精确匹配。容器顺序的前四格
+ * 0–3 的外接矩形是 3×2（0/1/2 在第一行，3 在第二行第一列），任何 2×2 形制配方（例如工作台）
+ * 都匹配不上，而无序配方不看网格形状，所以表现是「无序能合、工作台这种合不了」。未解锁时把
+ * 菜单槽 1–4 重绑到容器格 0/1/3/4（左上角 2×2，行优先），裁剪才是 2×2；视觉位置不变。
  */
 public final class SurvivalMenu extends CraftingMenu {
 
@@ -68,6 +77,16 @@ public final class SurvivalMenu extends CraftingMenu {
     private static final EquipmentSlot[] ARMOR_TYPES = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
+    /**
+     * 2×2 版式下网格槽（1–9）→ 容器格。前四格 = 3×3 容器左上角连续的 2×2，行优先 0,1,3,4 ——
+     * 正好对上 2×2 网格的行优先顺序（{@code CraftingInput} 裁剪与配方书都按这个顺序看）；
+     * 其余五格（右列 + 底行）在 2×2 里看不见，占 2,5,6,7,8（只需是 0–8 的双射，槽 5–9 会被藏起来）。
+     */
+    private static final int[] NARROW_CELLS = {0, 1, 3, 4, 2, 5, 6, 7, 8};
+
+    /** 版式数据槽的下标：本菜单只有这一个数据槽（{@code CraftingMenu} 与附属板都不加），恒 0。 */
+    private static final int LAYOUT_DATA_SLOT = 0;
+
     private final Player owner;
     private boolean unlocked;
 
@@ -75,15 +94,16 @@ public final class SurvivalMenu extends CraftingMenu {
         super(containerId, inventory, access(inventory));
         this.owner = inventory.player;
         this.unlocked = unlocked;
-        for (int k = 0; k < ARMOR_SLOTS; k++) {
-            addSlot(new ArmorSlot(inventory, owner, ARMOR_TYPES[k],
-                    PlayerInventoryLayout.ARMOR_START + (ARMOR_SLOTS - 1 - k), 8, 8 + k * 18));
+        // 网格槽换成可重绑的 GridSlot：2×2 的前四格要落到容器里连续的 2×2（见 NARROW_CELLS）。
+        // super 已经按 3×3 顺序加好槽，这里原位替换 —— 不增删槽，lastSlots/remoteSlots 的索引不变。
+        for (int i = 0; i < GRID_SLOTS; i++) {
+            int menuSlot = GRID_FIRST_SLOT + i;
+            Slot vanilla = slots.get(menuSlot);
+            slots.set(menuSlot, new GridSlot(vanilla.container, menuSlot, vanilla.x, vanilla.y));
         }
-        addSlot(new OffhandSlot(inventory, owner, PlayerInventoryLayout.OFFHAND_SLOT, 77, 62));
-        // 服务端由 SimpleMenuProvider 直接构造，不经过 MenuType#create，附属板要在这里挂。
-        // 客户端 MenuType#create 也会再调一次，AuxPanels 按菜单实例去重。
-        AuxPanels.attachAll(this, inventory);
-        // 解锁状态的活通道：服务端改字段 → broadcastChanges 经数据槽下发 → 客户端 set() 写回字段。
+        applyGridLayout(unlocked);
+        // 解锁状态的活通道：服务端改字段 → broadcastChanges 经数据槽下发 → 客户端 set() 走同一个
+        // setUnlocked（重绑网格 + 换版式）。只有这一个数据槽，监听下标恒 LAYOUT_DATA_SLOT。
         addDataSlot(new DataSlot() {
             @Override
             public int get() {
@@ -92,9 +112,33 @@ public final class SurvivalMenu extends CraftingMenu {
 
             @Override
             public void set(int value) {
-                SurvivalMenu.this.unlocked = value != 0;
+                SurvivalMenu.this.setUnlocked(value != 0);
             }
         });
+        for (int k = 0; k < ARMOR_SLOTS; k++) {
+            addSlot(new ArmorSlot(inventory, owner, ARMOR_TYPES[k],
+                    PlayerInventoryLayout.ARMOR_START + (ARMOR_SLOTS - 1 - k), 8, 8 + k * 18));
+        }
+        addSlot(new OffhandSlot(inventory, owner, PlayerInventoryLayout.OFFHAND_SLOT, 77, 62));
+        // 服务端由 SimpleMenuProvider 直接构造，不经过 MenuType#create，附属板要在这里挂。
+        // 客户端 MenuType#create 也会再调一次，AuxPanels 按菜单实例去重。
+        AuxPanels.attachAll(this, inventory);
+    }
+
+    /** 2×2 版式下菜单槽（1–9）落在哪个容器格；启动自检用它验证四格是连续 2×2。 */
+    public static int narrowCell(int menuSlot) {
+        return menuSlot >= GRID_FIRST_SLOT && menuSlot < GRID_FIRST_SLOT + GRID_SLOTS
+                ? NARROW_CELLS[menuSlot - GRID_FIRST_SLOT]
+                : -1;
+    }
+
+    /** 把网格槽绑到当前版式的容器格：3×3 就是容器顺序，2×2 见 {@link #NARROW_CELLS}。 */
+    private void applyGridLayout(boolean wide) {
+        for (int i = 0; i < GRID_SLOTS; i++) {
+            if (slots.get(GRID_FIRST_SLOT + i) instanceof GridSlot grid) {
+                grid.bindCell(wide ? i : NARROW_CELLS[i]);
+            }
+        }
     }
 
     /**
@@ -126,22 +170,32 @@ public final class SurvivalMenu extends CraftingMenu {
     }
 
     /**
-     * 动态切换 2×2 / 3×3（服务端权威）：装/卸升级件后由服务端重判并调用，改动经
-     * 构造时登记的数据槽随 {@code broadcastChanges} 同步到客户端，屏下一帧就换版式。
+     * 动态切换 2×2 / 3×3（服务端权威）：装/卸升级件后由服务端重判并调用，改动经构造时登记的
+     * 数据槽同步到客户端，屏下一帧就换版式。客户端收到数据槽时也走这个方法（重绑 + 换版式，
+     * 倒物品与发数据槽两步在客户端自动空转）。
      *
-     * <p>锁回 2×2 前把藏起来的 5 格倒回物品栏（背包放不下就掉在脚下）：
-     * 隐藏格必须为空（S1 的「锁回前必须为空」），否则那些物品再也拿不出来。
+     * <p>顺序不能换：先重绑网格槽（2×2 的可见四格必须落在容器连续的 2×2 上），再把 2×2
+     * 藏起来的 5 格倒回物品栏（此时槽 5–9 正是那五格），最后把新状态提前发给客户端
+     * （{@link #syncLayoutToClient}）。
      */
     public void setUnlocked(boolean value) {
         if (this.unlocked == value) {
             return;
         }
+        this.unlocked = value;
+        applyGridLayout(value);
         if (!value) {
             ejectHiddenGrid();
         }
-        this.unlocked = value;
+        syncLayoutToClient(value);
     }
 
+    /**
+     * 把 2×2 藏起来的 5 格倒回物品栏（背包放不下就掉在脚下）。
+     *
+     * <p>必须在重绑之后调用：2×2 下槽 5–9 才对应容器格 2/5/6/7/8（3×3 时那五格是 4–8）。
+     * 隐藏格必须为空（S1 的「锁回前必须为空」），否则那些物品再也拿不出来。
+     */
     private void ejectHiddenGrid() {
         if (owner.level().isClientSide) {
             return;
@@ -154,6 +208,21 @@ public final class SurvivalMenu extends CraftingMenu {
             }
             slot.set(ItemStack.EMPTY);
             ItemReturns.give(owner, stack);
+        }
+    }
+
+    /**
+     * 换版式时抢在 {@code broadcastChanges} 的槽位包之前把新状态发给客户端。
+     *
+     * <p>原版 {@code broadcastChanges} 先发槽位包、后发数据槽。而重绑之后「哪个槽里是什么」
+     * 在服务端已经按新绑定解释；客户端若在旧绑定上收那批包，会写进错误的容器格 —— 本地副本
+     * 错位，服务端之后也不会再发包纠正（它认为客户端已经一致）。提前发一次数据槽，客户端就
+     * 先重绑、再用新绑定收那批包；两边容器格的内容本来相同，那批包只是显示对齐，不会多搬物品。
+     */
+    private void syncLayoutToClient(boolean value) {
+        if (owner instanceof ServerPlayer player && player.connection != null) {
+            player.connection.send(new ClientboundContainerSetDataPacket(
+                    this.containerId, LAYOUT_DATA_SLOT, value ? 1 : 0));
         }
     }
 
@@ -261,6 +330,55 @@ public final class SurvivalMenu extends CraftingMenu {
     /** 护甲格 46–49 对应头 / 胸 / 腿 / 脚（{@code EquipmentSlot#getIndex()} 头 = 3）。 */
     private static int armorSlotFor(EquipmentSlot equip) {
         return ARMOR_FIRST_SLOT + (ARMOR_SLOTS - 1 - equip.getIndex());
+    }
+
+    /**
+     * 网格槽：容器格可随版式重绑（2×2 ⇄ 3×3）。
+     *
+     * <p>原版 {@code Slot} 的容器格是构造时定死的（读写都走私有 final 的那个下标），要换格位
+     * 只能换槽对象或重写读写。这里选后者：槽对象从开屏到关屏不变，屏（{@code moveSlot}）、
+     * 配方书、点击处理都按菜单下标找槽，不受影响。{@code index} 仍是菜单下标（原版
+     * {@code addSlot} 的语义），容器格看 {@code getContainerSlot()}。
+     */
+    private static final class GridSlot extends Slot {
+
+        private int cell;
+
+        GridSlot(Container container, int menuSlot, int x, int y) {
+            super(container, menuSlot - GRID_FIRST_SLOT, x, y);
+            this.cell = menuSlot - GRID_FIRST_SLOT;
+            this.index = menuSlot;
+        }
+
+        void bindCell(int cell) {
+            this.cell = cell;
+        }
+
+        @Override
+        public ItemStack getItem() {
+            return this.container.getItem(this.cell);
+        }
+
+        @Override
+        public void set(ItemStack stack) {
+            this.container.setItem(this.cell, stack);
+            this.setChanged();
+        }
+
+        @Override
+        public ItemStack remove(int amount) {
+            return this.container.removeItem(this.cell, amount);
+        }
+
+        @Override
+        public int getContainerSlot() {
+            return this.cell;
+        }
+
+        @Override
+        public int getSlotIndex() {
+            return this.cell;
+        }
     }
 
     /** 原版 {@code ArmorSlot} 的行为：装/卸事件、绑定诅咒（{@code PREVENT_ARMOR_CHANGE}）不可脱。 */

@@ -33,6 +33,7 @@ import example.contentpack.containeroverhaul.ui.SidePanelCommands;
 import example.contentpack.containeroverhaul.ui.SidePanelMounts;
 import example.contentpack.containeroverhaul.ui.SidePanelSelfTest;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * 容器大改。
@@ -119,6 +120,9 @@ public final class ContainerOverhaulPack implements ContentPack {
         SidePanelSelfTest.run();
         CuriosAreaSelfTest.run();
         RecipeBookSelfTest.run();
+        // 合成块的几何自检在客户端跑（要读贴图常量）；配方判定口径要真实 RecipeManager，
+        // 只能在服务端起服后跑 —— 2×2 四格必须落在容器连续的 2×2 上，光看槽位坐标查不出来。
+        NeoForge.EVENT_BUS.addListener(CraftingBlockSelfTest::onServerStarted);
         LogManager.serverInfo(ID, "Loot chests locked; dropped items live %d ticks", DroppedItemLifetime.DESPAWN_TICKS);
     }
 }

@@ -766,8 +766,15 @@ function verifyWiring() {
   // 动态切换：解锁状态有活通道（数据槽），锁回时藏格物品先倒回物品栏。
   check(menu.includes('addDataSlot(') && menu.includes('public void setUnlocked(boolean'),
     'menu: 解锁状态只能开屏时定死（装/卸升级件不会当场切 2×2 ⇄ 3×3）');
-  check(menu.includes('placeItemBackInInventory(stack)'),
+  check(menu.includes('ItemReturns.give('),
     'menu: 锁回 2×2 前没把藏格物品倒回物品栏（那些物品会拿不出来）');
+  // 2×2 的四格必须重绑到容器里连续的 2×2：原版 CraftingInput 按占用格的外接矩形裁剪 +
+  // 形制配方按 width/height 精确匹配，L 形（容器前四格 0–3）只有无序配方能合。
+  check(menu.includes('NARROW_CELLS') && menu.includes('bindCell('),
+    'menu: 2×2 四格没绑到容器连续的 2×2（形制配方会匹配不上，只有无序能合）');
+  // 换绑必须先于槽位包到达客户端，否则客户端按旧绑定解释那批包、写进错误的容器格。
+  check(menu.includes('ClientboundContainerSetDataPacket'),
+    'menu: 换版式没抢在槽位包前通知客户端（客户端会按旧绑定写错容器格）');
   const curiosPolicy = readJava(path.join('curios', 'CuriosPolicy.java'));
   check(curiosPolicy.includes('CurioChangeEvent.class')
     && curiosPolicy.includes('menu.setUnlocked(CraftingUnlock.unlocked(player))'),
