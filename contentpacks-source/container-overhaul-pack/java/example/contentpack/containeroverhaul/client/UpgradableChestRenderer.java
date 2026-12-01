@@ -46,8 +46,8 @@ public class UpgradableChestRenderer implements BlockEntityRenderer<UpgradableCh
             case UP -> pose.mulPose(Axis.XN.rotationDegrees(90.0F));
             case DOWN -> pose.mulPose(Axis.XP.rotationDegrees(90.0F));
         }
-        // 方块类物品按立方体半深抬到面外，平板物品贴面即可；0.4375 会埋进去
-        float offset = stack.getItem() instanceof BlockItem ? 0.25F : 0.01F;
+        // 方块类物品以面中心为基准（半进半出，像嵌在面上）；平板物品贴面
+        float offset = stack.getItem() instanceof BlockItem ? 0.0F : 0.01F;
         pose.translate(0.0, 0.0, 0.5F + offset);
         pose.scale(0.5F, 0.5F, 0.5F);
         net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(
