@@ -1,6 +1,8 @@
 {
   "block.sagittarius.chest": "Upgradable Chest",
   "container.sagittarius.chest": "Upgradable Chest",
+  "container.sagittarius.chest.display": "Display",
+  "container.sagittarius.chest.upgrade": "Upgrade",
   "item.sagittarius.chest_upgrade_2x3": "Chest Upgrade: 2x3",
   "item.sagittarius.chest_upgrade_3x3": "Chest Upgrade: 3x3",
   "item.sagittarius.chest_upgrade_2x9": "Chest Upgrade: 2x9",

@@ -1,5 +1,6 @@
 package example.contentpack.containeroverhaul.chest;
 
+import com.catoxide.catoxidesbattlerebuild.core.ui.AuxPanels;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -93,6 +94,13 @@ public class UpgradableChestMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInventory, col, 8 + col * SLOT, playerY + 58));
         }
         this.imageHeight = playerY + 82 + 6;
+
+        // 服务端菜单由 MenuProvider 直接构造（不走 MenuType.create 的 mixin），
+        // 这里补挂可变物品栏（多出的背包行 + 升级槽）；客户端由 mixin 挂，attachAll 幂等。
+        if (playerInventory.player instanceof ServerPlayer
+                || playerInventory.player.level().isClientSide) {
+            AuxPanels.attachAll(this, playerInventory);
+        }
     }
 
     public UpgradableChestBlockEntity chest() {
@@ -105,6 +113,14 @@ public class UpgradableChestMenu extends AbstractContainerMenu {
 
     public int imageHeight() {
         return imageHeight;
+    }
+
+    public Slot displaySlot() {
+        return this.slots.get(displaySlotIndex);
+    }
+
+    public Slot upgradeSlot() {
+        return this.slots.get(upgradeSlotIndex);
     }
 
     @Override

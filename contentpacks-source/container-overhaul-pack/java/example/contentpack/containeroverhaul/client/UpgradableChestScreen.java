@@ -44,4 +44,18 @@ public class UpgradableChestScreen extends AbstractContainerScreen<UpgradableChe
             PanelPainter.paintSlot(graphics, this.leftPos + slot.x - 1, this.topPos + slot.y - 1);
         }
     }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderLabels(graphics, mouseX, mouseY);
+        label(graphics, this.menu.displaySlot(), "container.sagittarius.chest.display");
+        label(graphics, this.menu.upgradeSlot(), "container.sagittarius.chest.upgrade");
+    }
+
+    /** 展示 / 升级两个特殊槽的上方小标；坐标是面板局部坐标（Pose 已平移到面板原点）。 */
+    private void label(GuiGraphics graphics, Slot slot, String key) {
+        Component text = Component.translatable(key);
+        int width = this.font.width(text);
+        graphics.drawString(this.font, text, slot.x + 9 - width / 2, slot.y - 10, 0x404040, false);
+    }
 }
