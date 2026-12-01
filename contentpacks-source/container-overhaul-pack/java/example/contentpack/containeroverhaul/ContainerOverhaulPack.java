@@ -24,6 +24,7 @@ import example.contentpack.containeroverhaul.client.SurvivalInventoryScreen;
 import example.contentpack.containeroverhaul.client.SurvivalMenuScreen;
 import example.contentpack.containeroverhaul.client.SurvivalMenuScreens;
 import example.contentpack.containeroverhaul.client.SurvivalScreenSwap;
+import example.contentpack.containeroverhaul.client.UpgradableChestClient;
 import example.contentpack.containeroverhaul.curios.CuriosCompat;
 import example.contentpack.containeroverhaul.integration.InventoryProfilesNextCompat;
 import example.contentpack.containeroverhaul.survival.SurvivalMenuNetwork;
@@ -84,7 +85,7 @@ public final class ContainerOverhaulPack implements ContentPack {
     public void register(ContentPackContext context) {
         LootChests.registerAttachmentType(context.getModEventBus());
         Soulbound.register(context.getModEventBus());
-        // 可升级箱子（命名空间 sagittarius）：方块 / 物品 / 方块实体 / 原版 3 行箱子菜单
+        // 可升级箱子（命名空间 sagittarius）：方块 / 物品 / 方块实体 / 自定义菜单（0 格起 + 升级槽）
         UpgradableChests.register(context.getModEventBus());
         // 合成接管：产出原版箱子的配方全删，用原版箱子作原料的配方全换成我们的箱子。
         // 临时运行时（Rhino）下由本包 jar 的 scripts/chest.js 注册同样的规则；
@@ -104,6 +105,7 @@ public final class ContainerOverhaulPack implements ContentPack {
         if (CatoxidesBattleRebuildConstants.CLIENT) {
             ContainerScreenGate.install();
             CreativeInventorySlots.install();
+            UpgradableChestClient.register(context.getModEventBus());
             ContainerUiRenderer.init();
             SidePanelLayout.register();
             ContainerCut.register();
