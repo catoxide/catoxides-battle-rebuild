@@ -96,6 +96,18 @@ public final class SidePanel {
         return Math.max(0, Math.min(unlocked, MAX_ITEM_SLOTS) / ROW_SLOTS - 1);
     }
 
+    /**
+     * 「存储行」在容器下标里的闭区间 {@code [first, last]}：从第 1 个背包格（9）到最后一个已解锁格。
+     *
+     * <p>给第三方排序 mod（IPN）喂槽位模型用。{@code last < first} 表示空区间（只有快捷栏时）。
+     * 第 4 行（36–44）属同一连续区间，不需要单独分支。
+     */
+    public static int[] storageRange(int unlocked) {
+        int first = ROW_SLOTS;
+        int clamped = Math.max(0, Math.min(unlocked, MAX_ITEM_SLOTS));
+        return new int[]{first, Math.max(first - 1, clamped - 1)};
+    }
+
     /** 底板行数 = 快捷栏 1 行 + 已解锁背包行（1–5）。 */
     public static int boardRows(int unlocked) {
         return backpackRows(unlocked) + 1;

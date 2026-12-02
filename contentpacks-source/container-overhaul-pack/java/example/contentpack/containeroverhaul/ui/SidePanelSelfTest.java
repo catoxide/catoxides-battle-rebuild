@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +63,7 @@ public final class SidePanelSelfTest {
         tests.put("槽位都在板内", SidePanelSelfTest::slotsInsideBoard);
         tests.put("与 core 常量一致", SidePanelSelfTest::coreParity);
         tests.put("扩容件卸下不锁住内容", SidePanelSelfTest::upgradeUnequipGuard);
+        tests.put("排序 mod 的存储区间", SidePanelSelfTest::storageRangeForSorters);
         tests.put("旧存档迁移映射", SidePanelSelfTest::migrationMapping);
         tests.put("同画法贴边合并", SidePanelSelfTest::panelMerge);
         tests.put("跨画法贴合合并", SidePanelSelfTest::crossModeDock);
@@ -160,6 +162,25 @@ public final class SidePanelSelfTest {
                 "包内物品格数 " + SidePanel.MAX_ITEM_SLOTS + " ≠ core " + PlayerInventoryLayout.ITEM_SLOTS);
         check(SidePanel.EXTRA_ROW_START + SidePanel.EXTRA_ROW_SLOTS == PlayerInventoryLayout.ARMOR_START,
                 "补挂的背包行没有接在护甲区前面");
+    }
+
+    /**
+     * 喂给排序 mod（IPN）的「存储行」闭区间：从 9 到「最后一个已解锁格」，未解锁 = 空区间。
+     * 排序 mod 只认这个区间，锁着的行它就不会去动。
+     */
+    private static void storageRangeForSorters() {
+        check(SidePanel.storageRange(SidePanel.BASE_UNLOCKED)[0] == SidePanel.ROW_SLOTS
+                        && SidePanel.storageRange(SidePanel.BASE_UNLOCKED)[1] == SidePanel.ROW_SLOTS - 1,
+                "只有快捷栏时存储区间应为空（9..8）");
+        int[] one = SidePanel.storageRange(InventoryUpgrades.unlockedForItems(1));
+        check(one[0] == 9 && one[1] == 17, "1 件扩容件时存储区间应为 9..17，实际 " + Arrays.toString(one));
+        int[] four = SidePanel.storageRange(InventoryUpgrades.unlockedForItems(4));
+        check(four[0] == 9 && four[1] == SidePanel.MAX_ITEM_SLOTS - 1,
+                "满解锁时存储区间应到 44，实际 " + Arrays.toString(four));
+        int[] clamp = SidePanel.storageRange(99);
+        check(clamp[1] == SidePanel.MAX_ITEM_SLOTS - 1, "超出格数应夹到最后一个物品格");
+        check(SidePanel.storageRange(0)[1] < SidePanel.storageRange(0)[0],
+                "0 格应是空区间（last < first）");
     }
 
     /**

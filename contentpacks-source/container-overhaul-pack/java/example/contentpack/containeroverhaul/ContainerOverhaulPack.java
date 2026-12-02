@@ -22,6 +22,7 @@ import example.contentpack.containeroverhaul.client.SurvivalMenuScreen;
 import example.contentpack.containeroverhaul.client.SurvivalMenuScreens;
 import example.contentpack.containeroverhaul.client.SurvivalScreenSwap;
 import example.contentpack.containeroverhaul.curios.CuriosCompat;
+import example.contentpack.containeroverhaul.integration.InventoryProfilesNextCompat;
 import example.contentpack.containeroverhaul.survival.SurvivalMenuNetwork;
 import example.contentpack.containeroverhaul.survival.SurvivalMenus;
 import example.contentpack.containeroverhaul.ui.CraftingBlockSelfTest;
@@ -101,6 +102,8 @@ public final class ContainerOverhaulPack implements ContentPack {
             SurvivalScreenSwap.install();
             // 悬浮板占着右侧：药水效果列挪到主面板左边（M2 效果列）
             EffectColumnShift.install();
+            // 排序 mod（IPN）软联动：缺席无副作用；在场按解锁行数喂它的玩家槽位模型
+            InventoryProfilesNextCompat.install();
             CraftingBlockSelfTest.run();
             if (CuriosCompat.available()) {
                 CuriosAreaRenderer.init();

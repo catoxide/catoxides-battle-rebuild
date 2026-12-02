@@ -862,6 +862,23 @@ function verifyWiring() {
   check(!pack.includes('Crafting3x3Network'),
     'wiring: 包还引用已删除的独立 3×3 屏协议');
 
+  // 排序 mod（IPN）软联动三件套：MANIFEST 声明 / ModList gate / 反射桥接（不引它的 jar）。
+  const manifest = fs.readFileSync(path.join(packRoot, 'MANIFEST.MF'), 'utf8');
+  check(manifest.includes('inventoryprofilesnext'),
+    'ipn: MANIFEST 没声明可选 mod inventoryprofilesnext');
+  const ipn = readJava(path.join('integration', 'InventoryProfilesNextCompat.java'));
+  check(ipn.includes('ModList.get()') && ipn.includes('isLoaded(MOD_ID)'),
+    'ipn: 没按 ModList gate（缺席会白加载/炸）');
+  check(ipn.includes('"org.anti_ad.mc.ipnext.inventory.AreaTypes"')
+    && ipn.includes('setPlayerSlotIds'),
+    'ipn: 没喂 AreaTypes.setPlayerSlotIds（排序仍按原版 9..35/40 的模型）');
+  check(!ipn.includes('import org.anti_ad') && !ipn.includes('import top.theillusivec4'),
+    'ipn: 桥接类直接 import 了第三方类型（应保持反射，避免把 AGPL 的 jar 变成编译依赖）');
+  check(ipn.includes('SidePanel.storageRange('),
+    'ipn: 槽位区间没跟解锁行数走（会往锁着的行里排）');
+  check(pack.includes('InventoryProfilesNextCompat.install()'),
+    'ipn: 包没在客户端接线（install 不会跑）');
+
   const craftingLayout = readJava(path.join('ui', 'CraftingBlockLayout.java'));
   check(craftingLayout.includes('TABLE_SOURCE_X = 29') && craftingLayout.includes('TABLE_SOURCE_Y = 16')
     && craftingLayout.includes('TABLE_ART_WIDTH = 117') && craftingLayout.includes('TABLE_ART_HEIGHT = 54'),
