@@ -876,8 +876,16 @@ function verifyWiring() {
     'ipn: 桥接类直接 import 了第三方类型（应保持反射，避免把 AGPL 的 jar 变成编译依赖）');
   check(ipn.includes('SidePanel.storageRange('),
     'ipn: 槽位区间没跟解锁行数走（会往锁着的行里排）');
+  check(ipn.includes('doSort') && ipn.includes('GeneralInventoryActions'),
+    'ipn: 没给自建屏留排序入口（doSort）');
   check(pack.includes('InventoryProfilesNextCompat.install()'),
     'ipn: 包没在客户端接线（install 不会跑）');
+  const ipnScreen = readJava(path.join('client', 'AbstractSurvivalScreen.java'));
+  check(ipnScreen.includes('InventoryProfilesNextCompat.available()')
+    && ipnScreen.includes('InventoryProfilesNextCompat.sort(this.menu)'),
+    'ipn: 自建生存屏没有整理按钮（IPN 的按钮只出现在它认得的屏上）');
+  check(ipnScreen.includes('positionSortButton()'),
+    'ipn: 整理按钮没每帧跟配方书按钮重排（面板拖动后会错位）');
 
   const craftingLayout = readJava(path.join('ui', 'CraftingBlockLayout.java'));
   check(craftingLayout.includes('TABLE_SOURCE_X = 29') && craftingLayout.includes('TABLE_SOURCE_Y = 16')

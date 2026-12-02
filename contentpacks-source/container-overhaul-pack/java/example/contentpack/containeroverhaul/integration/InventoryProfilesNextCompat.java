@@ -6,6 +6,7 @@ import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.containeroverhaul.ui.SidePanel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -20,7 +21,7 @@ import java.lang.reflect.Proxy;
  * <ol>
  *   <li><b>声明</b>：本包 MANIFEST 的 {@code Module-Mod-Optional: …, inventoryprofilesnext}；</li>
  *   <li><b>gate</b>：{@link #available()} 只查 {@code ModList}，不 import 任何 IPN 类型；</li>
- *   <li><b>桥接隔离</b>：真正碰 IPN 类的只有 {@link #apply}，而且走<b>反射</b> ——
+ *   <li><b>桥接隔离</b>：真正碰 IPN 类的只有 {@link #apply}/{@link #sort}，而且走<b>反射</b> ——
  *       不编译依赖、不把它的 jar 打进/放进本仓库（IPN 是 AGPL-3，我们只调用它公开的 API）。</li>
  * </ol>
  *
@@ -30,6 +31,10 @@ import java.lang.reflect.Proxy;
  * 副手指到第 4 行」。IPN 2.2.5 留了公开注入点 {@code AreaTypes.setPlayerSlotIds(...)}，且它的
  * {@code playerStorage/playerHotbar/playerMainhand} 区域是<b>惰性</b>读这个字段的（{@code AreaTypes}
  * 里的 lambda 每次现取），所以喂一份我们的模型就够了，不用碰它的排序算法。
+ *
+ * <p>「整理」按钮：IPN 自己的按钮只出现在它认得的屏类上，我们自建的生存屏 / 回退屏不在它的屏表里
+ * （也没有加它的 {@code @IPNGuiHint} 注解 —— 那需要把 AGPL 的 jar 变成编译依赖），所以由
+ * {@code AbstractSurvivalScreen} 自己加一个按钮，点击走 {@link #sort}。
  *
  * <p>两个已知边界（不阻塞排序本身）：
  * <ul>
@@ -45,6 +50,7 @@ public final class InventoryProfilesNextCompat {
 
     private static boolean wired;
     private static boolean failed;
+    private static boolean surfaceVerified;
     private static int appliedUnlocked = Integer.MIN_VALUE;
 
     private InventoryProfilesNextCompat() {
@@ -60,8 +66,10 @@ public final class InventoryProfilesNextCompat {
             LogManager.clientInfo(TAG, "Inventory Profiles Next 未安装：不喂槽位模型（排序 mod 缺席不影响物品栏）");
             return;
         }
+        // 反射面校验放到第一次客户端 tick：那时 IPN 自己的 Kotlin 初始化已经跑完，
+        // 提前 Class.forName 会把它的 <clinit> 拽在 mod loading 中途执行。
         NeoForge.EVENT_BUS.addListener(InventoryProfilesNextCompat::onClientTick);
-        LogManager.clientInfo(TAG, "Inventory Profiles Next 已接入：会按解锁行数喂它的玩家槽位模型");
+        LogManager.clientInfo(TAG, "Inventory Profiles Next 已接线：首个 tick 校验反射面后按解锁行数喂槽位模型");
     }
 
     /** 只查 ModList，不加载任何 IPN 类型。 */
@@ -70,14 +78,50 @@ public final class InventoryProfilesNextCompat {
         return mods != null && mods.isLoaded(MOD_ID);
     }
 
-    /** 已成功喂进去的解锁数；-1 表示还没成功过（自检/日志用）。 */
+    /** 已成功喂进去的解锁数；{@code Integer.MIN_VALUE} 表示还没成功过（自检/日志用）。 */
     public static int appliedUnlocked() {
         return appliedUnlocked;
+    }
+
+    /**
+     * 用 IPN 的排序动作整理当前菜单（我们自己的“整理”按钮调这个）。
+     *
+     * <p>IPN 对<b>不认识的菜单</b>默认按 {@code {SORTABLE_STORAGE, RECTANGULAR, WIDTH_9}} 处理，
+     * 正好是我们的悬浮板形状；排序区仍受上面喂的 {@code PlayerSlotIds} 约束，只动解锁的行。
+     *
+     * @return 是否真的调到了 IPN（缺席 / 版本不匹配返回 false）
+     */
+    public static boolean sort(AbstractContainerMenu menu) {
+        if (menu == null || !available() || failed) {
+            return false;
+        }
+        try {
+            Class<?> actions = Class.forName("org.anti_ad.mc.ipnext.inventory.GeneralInventoryActions");
+            Object instance = actions.getField("INSTANCE").get(null);
+            actions.getMethod("doSort", AbstractContainerMenu.class, boolean.class, boolean.class)
+                    .invoke(instance, menu, false, false);
+            return true;
+        } catch (Throwable error) {
+            failed = true;
+            LogManager.clientWarn(TAG, "IPN 排序调用失败（版本不匹配？），本次会话不再重试：%s", error);
+            return false;
+        }
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
         if (failed) {
             return;
+        }
+        if (!surfaceVerified) {
+            try {
+                verifyReflectionSurface();
+                surfaceVerified = true;
+                LogManager.clientInfo(TAG, "反射面校验通过（AreaTypes / PlayerSlotIds / doSort）");
+            } catch (Throwable error) {
+                failed = true;
+                LogManager.clientWarn(TAG, "IPN 反射面不匹配（版本不同？），本次会话不接入排序：%s", error);
+                return;
+            }
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
@@ -98,6 +142,27 @@ public final class InventoryProfilesNextCompat {
             failed = true;
             LogManager.clientWarn(TAG, "IPN 槽位模型注入失败（版本不匹配？），本次会话不再重试：%s", error);
         }
+    }
+
+    /**
+     * 把所有反射签名解析一遍（不执行）——接入时就确认 IPN 版本对得上，别等第一次 tick 才炸。
+     */
+    private static void verifyReflectionSurface() throws ReflectiveOperationException {
+        Class<?> areaTypesClass = Class.forName("org.anti_ad.mc.ipnext.inventory.AreaTypes");
+        areaTypesClass.getField("INSTANCE");
+        areaTypesClass.getMethod("setPlayerSlotIds",
+                Class.forName("org.anti_ad.mc.ipnext.inventory.PlayerSlotIds"));
+
+        Class<?> rangeClass = Class.forName("kotlin.ranges.IntRange");
+        rangeClass.getConstructor(int.class, int.class);
+
+        Class<?> function0 = Class.forName("kotlin.jvm.functions.Function0");
+        Class<?> slotIdsClass = Class.forName("org.anti_ad.mc.ipnext.inventory.PlayerSlotIds");
+        slotIdsClass.getConstructor(rangeClass, rangeClass, int.class, function0);
+
+        Class<?> actions = Class.forName("org.anti_ad.mc.ipnext.inventory.GeneralInventoryActions");
+        actions.getField("INSTANCE");
+        actions.getMethod("doSort", AbstractContainerMenu.class, boolean.class, boolean.class);
     }
 
     /**
