@@ -1,6 +1,7 @@
 package example.contentpack.containeroverhaul.client;
 
 import example.contentpack.containeroverhaul.chest.UpgradableChestMenu;
+import example.contentpack.containeroverhaul.ui.SidePanelMounts;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -40,9 +41,13 @@ public class UpgradableChestScreen extends AbstractContainerScreen<UpgradableChe
         graphics.fill(x, bottom - 1, right, bottom, 0xFF555555);
         graphics.fill(right - 1, y, right, bottom, 0xFF555555);
 
+        // 有悬浮板时玩家格/追加格交给浮板画；否则会在底边留下搬走前的格底残影，
+        // 而且那些格子已经不在原位置，点不中。
+        boolean floating = SidePanelMounts.view(this.menu) != null;
         for (Slot slot : this.menu.slots) {
-            // 只画这一屏自己的格：SidePanelMounts 追加的背包行/升级槽在 placeSlots 之前
-            // 还停在默认初值（x=184+，在面板外），画出来就是右下角多出来的那块框。
+            if (floating && slot.index >= this.menu.ownedSlotCount()) {
+                continue;
+            }
             if (slot.x < 0 || slot.y < 0 || slot.x >= this.imageWidth || slot.y >= this.imageHeight) {
                 continue;
             }

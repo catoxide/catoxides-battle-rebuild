@@ -115,6 +115,11 @@ public class UpgradableChestMenu extends AbstractContainerMenu {
         return imageHeight;
     }
 
+    /** 本菜单自己拥有的格数（存储 + 展示 + 升级）；之后的玩家格/浮板格由布局层画。 */
+    public int ownedSlotCount() {
+        return storageSlots + 2;
+    }
+
     public Slot displaySlot() {
         return this.slots.get(displaySlotIndex);
     }
