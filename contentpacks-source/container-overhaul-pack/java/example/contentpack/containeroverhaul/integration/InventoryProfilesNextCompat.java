@@ -84,7 +84,28 @@ public final class InventoryProfilesNextCompat {
     }
 
     /**
-     * 用 IPN 的排序动作整理当前菜单（我们自己的“整理”按钮调这个）。
+     * IPN 是否已经给<b>当前屏</b>建好了它自己的按钮（整理 / 一键导入）。
+     *
+     * <p>它把按钮建在自己的渲染管线里（不进原版 {@code children()}），但
+     * {@code ContainerScreenEventHandler.currentWidgets} 是它的公开状态，每次屏 init 时整体替换。
+     * 用这个判断来决定要不要加我们的回退按钮，避免同一个屏出现两个入口。
+     */
+    public static boolean hasNativeButtons() {
+        if (!available() || failed) {
+            return false;
+        }
+        try {
+            Class<?> handler = Class.forName("org.anti_ad.mc.ipnext.gui.inject.ContainerScreenEventHandler");
+            Object instance = handler.getField("INSTANCE").get(null);
+            Object widgets = handler.getMethod("getCurrentWidgets").invoke(instance);
+            return widgets instanceof java.util.Collection<?> collection && !collection.isEmpty();
+        } catch (Throwable error) {
+            return false;
+        }
+    }
+
+    /**
+     * 用 IPN 的排序动作整理当前菜单（回退按钮调这个；IPN 自己的按钮在场时不会用到）。
      *
      * <p>IPN 对<b>不认识的菜单</b>默认按 {@code {SORTABLE_STORAGE, RECTANGULAR, WIDTH_9}} 处理，
      * 正好是我们的悬浮板形状；排序区仍受上面喂的 {@code PlayerSlotIds} 约束，只动解锁的行。
@@ -163,6 +184,12 @@ public final class InventoryProfilesNextCompat {
         Class<?> actions = Class.forName("org.anti_ad.mc.ipnext.inventory.GeneralInventoryActions");
         actions.getField("INSTANCE");
         actions.getMethod("doSort", AbstractContainerMenu.class, boolean.class, boolean.class);
+
+        // 屏级按钮状态（判断 IPN 有没有给当前屏建原生按钮）
+        Class<?> screenHandler =
+                Class.forName("org.anti_ad.mc.ipnext.gui.inject.ContainerScreenEventHandler");
+        screenHandler.getField("INSTANCE");
+        screenHandler.getMethod("getCurrentWidgets");
     }
 
     /**

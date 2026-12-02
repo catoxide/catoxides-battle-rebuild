@@ -878,14 +878,21 @@ function verifyWiring() {
     'ipn: 槽位区间没跟解锁行数走（会往锁着的行里排）');
   check(ipn.includes('doSort') && ipn.includes('GeneralInventoryActions'),
     'ipn: 没给自建屏留排序入口（doSort）');
+  check(ipn.includes('hasNativeButtons') && ipn.includes('getCurrentWidgets'),
+    'ipn: 没判断 IPN 是否已给当前屏建好原生按钮（会出现两个入口）');
   check(pack.includes('InventoryProfilesNextCompat.install()'),
     'ipn: 包没在客户端接线（install 不会跑）');
   const ipnScreen = readJava(path.join('client', 'AbstractSurvivalScreen.java'));
   check(ipnScreen.includes('InventoryProfilesNextCompat.available()')
     && ipnScreen.includes('InventoryProfilesNextCompat.sort(this.menu)'),
-    'ipn: 自建生存屏没有整理按钮（IPN 的按钮只出现在它认得的屏上）');
+    'ipn: 自建生存屏没有排序回退入口');
+  check(ipnScreen.includes('hasNativeButtons()'),
+    'ipn: 自建屏不判断 IPN 原生按钮，会和它重复');
   check(ipnScreen.includes('positionSortButton()'),
-    'ipn: 整理按钮没每帧跟配方书按钮重排（面板拖动后会错位）');
+    'ipn: 回退按钮没每帧跟配方书按钮重排（面板拖动后会错位）');
+  const uiRenderer = readJava(path.join('client', 'ContainerUiRenderer.java'));
+  check(uiRenderer.includes('EventPriority.HIGHEST'),
+    'ipn: 面板绘制没抢在 IPN 按钮之前（Background 里会盖住它的整理/一键导入）');
 
   const craftingLayout = readJava(path.join('ui', 'CraftingBlockLayout.java'));
   check(craftingLayout.includes('TABLE_SOURCE_X = 29') && craftingLayout.includes('TABLE_SOURCE_Y = 16')

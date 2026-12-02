@@ -11,6 +11,7 @@ import example.contentpack.containeroverhaul.ui.PanelCover;
 import example.contentpack.containeroverhaul.ui.PanelMerge;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -43,7 +44,8 @@ public final class ContainerUiRenderer {
     private ContainerUiRenderer() {}
 
     public static void init() {
-        NeoForge.EVENT_BUS.addListener(ContainerUiRenderer::onBackground);
+        // HIGHEST：先画我们的板，别把同样挂在 Background 上的第三方按钮（IPN 的整理/一键导入）盖掉。
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ContainerUiRenderer::onBackground);
     }
 
     private static void onBackground(ContainerScreenEvent.Render.Background event) {

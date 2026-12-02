@@ -121,14 +121,14 @@ public abstract class AbstractSurvivalScreen<T extends RecipeBookMenu<?, ?>>
     }
 
     /**
-     * 「整理」按钮：IPN 在场时挂在配方书按钮右边。
+     * 「整理」回退按钮：只有 IPN 没给这个屏建它自己的按钮时才加（IPN 在场时优先用它的
+     * 整理 / 一键导入两个原生按钮）。
      *
-     * <p>IPN 自己的按钮只出现在它认得的屏类上（我们自建的生存屏 / 回退屏都不在它的屏表里），
-     * 所以这里给一个同样效果的入口：点击直接调 IPN 的排序动作，排序区仍是我们喂过的
-     * 解锁行（见 {@link InventoryProfilesNextCompat}）。IPN 缺席时整个按钮不存在。
+     * <p>IPN 的按钮建在它自己的渲染管线上、由它自己摆在屏里；我们只负责别把它的绘制盖掉
+     * （{@code ContainerUiRenderer} 在 Background 事件里用 HIGHEST 先画）。
      */
     private Button addSortButton() {
-        if (!InventoryProfilesNextCompat.available()) {
+        if (!InventoryProfilesNextCompat.available() || InventoryProfilesNextCompat.hasNativeButtons()) {
             return null;
         }
         UiRect bounds = sortButtonBounds();
