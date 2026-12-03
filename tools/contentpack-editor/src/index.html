@@ -152,6 +152,7 @@
         <option value="block" data-i18n="content.block">方块</option>
         <option value="quest" data-i18n="quest.title">任务</option>
         <option value="tech" data-i18n="tech.title">科技树</option>
+        <option value="loottable" data-i18n="loottable.title">掉落表</option>
         <option value="contract" data-i18n="contract.title">动画契约</option>
       </select>
       <span id="packNameLabel" class="muted"></span>
@@ -526,6 +527,9 @@
       </div>
       <div id="tapeMount"></div>
     </div>
+
+    <!-- 掉落表图形化编辑器（池/条目/函数 三张表；保存直写正式包） -->
+    <div id="lootTableEditorContent" class="hidden"></div>
   </main>
 </div>
 
@@ -557,6 +561,9 @@
 <script src="views/techEditor.js"></script>
 <script src="views/deployStatus.js"></script>
 <script src="views/gitHistoryView.js"></script>
+<script src="core/lootTable.js"></script>
+<script src="views/lootTableList.js"></script>
+<script src="views/lootTableEditor.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

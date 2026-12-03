@@ -41,6 +41,7 @@
         try { if (window.ItemBlockEditor) window.ItemBlockEditor.close(); } catch { /* 忽略 */ }
         try { if (window.QuestEditor) window.QuestEditor.close(); } catch { /* 忽略 */ }
         try { if (window.TechEditor) window.TechEditor.close(); } catch { /* 忽略 */ }
+        try { if (window.LootTableEditor) window.LootTableEditor.close(); } catch { /* 忽略 */ }
         window.AppState.entity = null;
         window.AppState.healthConfig = { parts: [] };
         window.AppState.model = null;
@@ -57,6 +58,7 @@
         const itemBlockActive = window.ItemBlockEditor && window.ItemBlockEditor.hasActiveTab();
         const questActive = window.QuestEditor && window.QuestEditor.hasActiveTab();
         const techActive = window.TechEditor && window.TechEditor.hasActiveTab();
+        const lootTableActive = window.LootTableEditor && window.LootTableEditor.hasActiveTab();
         const frame = window.AppState && window.AppState.activeFrame;
         let show = null;
         if (frame === 'tape' && tapeActive) show = 'tape';
@@ -64,12 +66,14 @@
         else if (frame === 'itemblock' && itemBlockActive) show = 'itemblock';
         else if (frame === 'quest' && questActive) show = 'quest';
         else if (frame === 'tech' && techActive) show = 'tech';
+        else if (frame === 'loottable' && lootTableActive) show = 'loottable';
         else if (frame === 'structure' && structActive) show = 'structure';
         else if (frame === 'entity' && entityActive) show = 'entity';
         else if (structActive) show = 'structure';
         else if (itemBlockActive) show = 'itemblock';
         else if (questActive) show = 'quest';
         else if (techActive) show = 'tech';
+        else if (lootTableActive) show = 'loottable';
         else if (entityActive) show = 'entity';
         else if (contractActive) show = 'contract';
         else if (tapeActive) show = 'tape';
@@ -82,6 +86,7 @@
         const ib = document.getElementById('itemBlockEditorContent');
         const qs = document.getElementById('questEditorContent');
         const tech = document.getElementById('techEditorContent');
+        const lt = document.getElementById('lootTableEditorContent');
         if (show) empty.classList.add('hidden'); else empty.classList.remove('hidden');
         ent.classList.toggle('hidden', show !== 'entity');
         if (str) str.classList.toggle('hidden', show !== 'structure');
@@ -90,6 +95,7 @@
         if (ib) ib.classList.toggle('hidden', show !== 'itemblock');
         if (qs) qs.classList.toggle('hidden', show !== 'quest');
         if (tech) tech.classList.toggle('hidden', show !== 'tech');
+        if (lt) lt.classList.toggle('hidden', show !== 'loottable');
     };
 
     // ===== 布局交互：可拖拽分隔条 + 左栏收起/展开 =====
@@ -538,6 +544,28 @@
         });
         window.TechEditor.init({ onListChanged: reloadTechList });
 
+        // 初始化中栏（掉落表列表，共用 #entityList 容器）+ 右栏掉落表编辑器
+        const reloadLootTableList = async () => {
+            const pack = window.AppState.pack;
+            if (pack && window.AppState.contentType === 'loottable') {
+                await window.LootTableList.loadLootTables(pack.dir);
+            }
+        };
+        window.LootTableList.init({
+            onSelect: async (packDir, { rel }) => {
+                if (window.AppState.contentType !== 'loottable') return;
+                window.AppState.activeFrame = 'loottable';
+                const readRes = await window.api.readLootTable(packDir, rel);
+                if (!readRes.ok) { window.showError('读取掉落表失败: ' + readRes.error); return; }
+                window.LootTableEditor.open({ pack: window.AppState.pack, rel, json: readRes.data.content });
+            },
+            onNew: async (packDir) => {
+                // 掉落表是包内文件：编辑器不新建（需先在 data/<ns>/loot_table/ 下放一个 .json）
+                window.showStatus('掉落表暂不支持新建：请在包的 data/<ns>/loot_table/ 下添加 .json 后再来编辑', false);
+            },
+        });
+        window.LootTableEditor.init({ onListChanged: reloadLootTableList });
+
         // 一键导入原版 / 一键导出整包原版数据
         const btnImport = document.getElementById('btnStructImport');
         const btnImportDir = document.getElementById('btnStructImportDir');
@@ -614,8 +642,8 @@
             }
             const pack = window.AppState.pack;
             if (!pack) return;
-            // 契约由包声明、编辑器不新建 → 该类型下禁用"+ 新建"
-            document.getElementById('btnNewEntity').disabled = (type === 'contract');
+            // 契约由包声明、编辑器不新建；掉落表是包内文件、编辑器也不新建 → 该类型下禁用"+ 新建"
+            document.getElementById('btnNewEntity').disabled = (type === 'contract' || type === 'loottable');
             if (type === 'structure') {
                 await window.StructureList.loadStructures(pack.dir);
             } else if (type === 'contract') {
@@ -626,6 +654,8 @@
                 await window.QuestList.loadQuests(pack.dir);
             } else if (type === 'tech') {
                 await window.TechList.loadTree(pack.dir);
+            } else if (type === 'loottable') {
+                await window.LootTableList.loadLootTables(pack.dir);
             } else {
                 await window.EntityList.loadEntities(pack.dir);
             }
