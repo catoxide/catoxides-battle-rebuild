@@ -536,11 +536,6 @@
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:runic_tablet",
-     "weight": 1
-    },
-    {
-     "type": "minecraft:item",
      "name": "supplementaries:altimeter",
      "weight": 4
     },
@@ -563,6 +558,22 @@
        }
       }
      ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0075
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:runic_tablet",
+     "weight": 1
     }
    ]
   }

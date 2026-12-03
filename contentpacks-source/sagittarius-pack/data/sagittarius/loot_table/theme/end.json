@@ -265,11 +265,6 @@
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:runic_tablet",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:item",
      "name": "simulated:gyroscopic_mechanism",
      "weight": 3,
      "functions": [
@@ -282,6 +277,22 @@
        }
       }
      ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0075
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:runic_tablet",
+     "weight": 1
     }
    ]
   }
