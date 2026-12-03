@@ -82,7 +82,29 @@ AI 不负责起、也不许杀 —— AI 的 shell 是后台作业，作业结�
 实测 **按 21.1.228 编译的探针在 21.1.268 上正常**（client-smoke 6/6）。
 做兼容矩阵 = 同一场景分别跑 `neoforge-l2`（228）与 `neoforge-ext-268`（268），比 `summary.md`。
 
-## 5. 五条硬边界（都是实测）
+## 5. 排队（实例锁）与一致性
+
+**排队**：devrun 每次跑都拿实例锁 `instances\locks\<实例>.lock.json`，同一实例同一时刻只允许一个测试。
+
+```powershell
+# 想排队而不是撞墙
+..\MCDevBridge-1.21.1\scripts\devrun.ps1 -Instance neoforge-ext-268-attach `
+  -Scenario scenarios\client-smoke.json -Attach -LockWaitSec 120
+
+# 看谁在占 / 手动释放（-KeepRunning 会故意留锁）
+..\MCDevBridge-1.21.1\scripts\instance-lock.ps1
+..\MCDevBridge-1.21.1\scripts\instance-lock.ps1 -Instance neoforge-l2 -Release
+```
+
+- 锁被活人占着 → 立刻报 owner/purpose/已持有秒数；
+- 上一轮崩了（同机 pid 不在）→ 自动接管；确认死了可 `-ForceLock`；
+- `-KeepRunning` 保留锁；`-NoLock` 只给只读探测。
+
+**一致性**：探针 `/status.startedAt` 是 JVM 启动时间。外部客户端如果 `mods\` 里有比它更新的 jar，
+`-Attach` 会警告「这一轮跑的是旧代码；先重启客户端再测」。
+所以外部实例的顺序永远是：**装 jar → 重启客户端 → 断言**。
+
+## 6. 五条硬边界（都是实测）
 
 1. **调试世界写不进方块**：`neoforge-cbr` 的 `server.properties` 是
    `level-type=minecraft:debug_all_block_states`，vanilla 的 `Level#setBlock` 直接返回 false
@@ -99,7 +121,7 @@ AI 不负责起、也不许杀 —— AI 的 shell 是后台作业，作业结�
 5. **断言日志时 `/log/tail` 的 n 要够大**：默认 `n=100`，重 modpack 上一轮命令的输出会被别的日志挤掉，
    表现为假红。`cbr-regression.json` 已改成 `n=500`。
 
-## 6. 加断言 = 在框架加场景，不改本仓库代码
+## 7. 加断言 = 在框架加场景，不改本仓库代码
 
 - 新断言写在框架 `scenarios\*.json`（`expect` 支持 `status` / `json` / `contains` / `notContains` / `text`，
   以及 `retry`、`waitMs`、`{{player}}`）。
@@ -107,7 +129,7 @@ AI 不负责起、也不许杀 —— AI 的 shell 是后台作业，作业结�
 - 只要「注册了、没崩、基本生效」的批量验证：用框架的 `gen-registry-scenario.ps1` 从一次
   `registry.json` 的取证生成场景（方块 place→回读→复原、实体 summon→find→kill）。
 
-## 7. 与 `validate-game.ps1` 的分工
+## 8. 与 `validate-game.ps1` 的分工
 
 | | `validate-game.ps1` | `mcdev-test.ps1` |
 |---|---|---|
