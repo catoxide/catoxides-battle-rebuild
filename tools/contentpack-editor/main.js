@@ -1373,6 +1373,75 @@ ipcMain.handle('tape:saveFile', (event, p) => {
     }
 });
 
+// ---------- 掉落表（loot_table/**/*.json）：图形化层状编辑，保存直写正式包 ----------
+// 读/写路径校验：须在包目录内、须以 .json 结尾、须包含 loot_table/ 段
+function lootTableResolve(packDir, rel) {
+    if (!packDir || typeof packDir !== 'string' || !rel || typeof rel !== 'string') return { error: '参数无效' };
+    packDir = safePackDir(packDir);
+    if (!packDir) return { error: '非法的包目录（须位于包库或新建包目录内）' };
+    if (!rel.toLowerCase().endsWith('.json')) return { error: '仅允许 .json 文件' };
+    if (!rel.split('/').includes('loot_table')) return { error: '仅允许 loot_table/ 下的文件' };
+    const abs = path.resolve(packDir, rel);
+    if (abs !== packDir && !abs.startsWith(packDir + path.sep)) return { error: '路径超出包目录: ' + abs };
+    return { packDir, abs };
+}
+
+ipcMain.handle('lootTable:list', (event, packDir) => {
+    try {
+        packDir = safePackDir(packDir);
+        if (!packDir) return { ok: false, error: '非法的包目录（须位于包库或新建包目录内）' };
+        const dataDir = path.join(packDir, 'data');
+        const out = [];
+        const walk = (dir) => {
+            if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return;
+            let entries;
+            try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+            for (const e of entries) {
+                const p = path.join(dir, e.name);
+                if (e.isDirectory()) walk(p);
+                else if (e.name.endsWith('.json')) {
+                    const rel = path.relative(packDir, p).split(path.sep).join('/');
+                    if (rel.split('/').includes('loot_table')) out.push({ rel, name: e.name });
+                }
+            }
+        };
+        walk(dataDir);
+        out.sort((a, b) => a.rel.localeCompare(b.rel));
+        return { ok: true, data: out };
+    } catch (e) {
+        Logger.error('loot-table', 'list 失败: ' + String(e.message || e));
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('lootTable:read', (event, packDir, rel) => {
+    try {
+        const r = lootTableResolve(packDir, rel);
+        if (r.error) return { ok: false, error: r.error };
+        if (!fs.existsSync(r.abs)) return { ok: false, error: '文件不存在: ' + rel };
+        return { ok: true, data: { content: fs.readFileSync(r.abs, 'utf8'), rel } };
+    } catch (e) {
+        Logger.error('loot-table', 'read 失败: ' + String(e.message || e));
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('lootTable:save', (event, packDir, rel, content) => {
+    try {
+        if (typeof content !== 'string') return { ok: false, error: '参数无效' };
+        const r = lootTableResolve(packDir, rel);
+        if (r.error) return { ok: false, error: r.error };
+        try { JSON.parse(content); } catch (e) { return { ok: false, error: 'JSON 无效: ' + e.message }; }
+        fs.mkdirSync(path.dirname(r.abs), { recursive: true });
+        fs.writeFileSync(r.abs, content, 'utf8');
+        Logger.info('loot-table', '保存: ' + r.abs + '（' + content.length + ' 字节）');
+        return { ok: true, data: { path: r.abs } };
+    } catch (e) {
+        Logger.error('loot-table', 'save 失败: ' + String(e.message || e));
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
 // 画布布局 sidecar：存编辑器状态目录（<root>/.contentpack-editor/tape-layouts/），不进包、不打进 jar
 function tapeLayoutPath(pack) {
     const safe = String(pack).replace(/[^A-Za-z0-9_.-]/g, '_');

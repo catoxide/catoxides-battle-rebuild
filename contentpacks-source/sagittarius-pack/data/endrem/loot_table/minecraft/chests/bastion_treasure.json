@@ -1,0 +1,14 @@
+{
+ "pools": [
+  {
+   "name": "eye_pool",
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:empty",
+     "weight": 1
+    }
+   ]
+  }
+ ]
+}

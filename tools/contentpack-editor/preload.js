@@ -32,6 +32,11 @@ const api = {
     tapeReadLayout: (p) => ipcRenderer.invoke('tape:readLayout', p),
     tapeSaveLayout: (p) => ipcRenderer.invoke('tape:saveLayout', p),
 
+    // 掉落表（loot_table/**/*.json）：图形化层状编辑，保存直写正式包（不经暂存区）
+    listLootTables: (packDir) => ipcRenderer.invoke('lootTable:list', packDir),
+    readLootTable: (packDir, rel) => ipcRenderer.invoke('lootTable:read', packDir, rel),
+    saveLootTable: (packDir, rel, content) => ipcRenderer.invoke('lootTable:save', packDir, rel, content),
+
     // 实体
     listEntities: (packDir) => ipcRenderer.invoke('entity:list', packDir),
     readEntity: (packDir, id) => ipcRenderer.invoke('entity:read', packDir, id),
