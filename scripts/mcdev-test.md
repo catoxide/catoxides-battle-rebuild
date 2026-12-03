@@ -47,11 +47,42 @@ gradlew jar --offline            # 构建当前 worktree 的 jar
 | `neoforge-l2`（CBR 默认） | 普通（方块可写） | 25568 | 39014 |
 | `neoforge-cbr`（快，但只读） | 调试世界 | 25565 | 39011 |
 | `neoforge-l1` | 普通（纯原版） | 25567 | 39013 |
+| `neoforge-ext-268`（外部 PCL 客户端，21.1.268） | 玩家真实 modpack | — | **39022** |
+| `neoforge-ext-268-attach`（同上，只接不起） | 同上 | — | **39022** |
 
-- 客户端探针固定 39002 是**框架矩阵共用**的，别抢；将来接 `runClient` 的调试探针另开一段（建议 39021），不要复用 39002。
+- 客户端探针 39002 是**框架矩阵共用**的，别抢；外部客户端固定 **39022**。
 - 换端口 = 改框架的 `instances\<名>.json`，不要写死进本仓库脚本。
 
-## 4. 四条硬边界（都是实测）
+## 4. 外部实例（非开发环境）与多 AI 共用
+
+外部客户端（PCL / 官方启动器）比 `gradlew runClient` 快得多（实测 **55 s vs 3.5 min**），
+而且跑的就是**生产环境**（真实 modpack、真实加载器版本）——版本兼容性问题只有在这里才复现。
+
+```powershell
+# 一次性：把探针装进外部实例（写 mods + config + 安装台账）
+cd D:\Software\MC develop pack\MCDevBridge-1.21.1
+.\scripts\install-probe.ps1 -Loader neoforge -Side client `
+  -Target 'D:\喵喵\PCL\.minecraft\versions\1.21.1-NeoForge_21.1.268' -Port 39022
+```
+
+然后**由人用启动器起它**（探针端口从 `config\mcdev-probe.properties` 读，不需要 JVM 参数）。
+AI 不负责起、也不许杀 —— AI 的 shell 是后台作业，作业结束会连带杀掉它拉起的客户端。
+
+```powershell
+# 任意 AI 接入（只读；-Attach 跳过端口接管、收尾不 /quit）
+..\MCDevBridge-1.21.1\scripts\probe.ps1 -Instance neoforge-ext-268-attach -Path /status
+..\MCDevBridge-1.21.1\scripts\devrun.ps1 -Instance neoforge-ext-268-attach `
+  -Scenario scenarios\client-smoke.json -Attach
+```
+
+**多 AI 规则**：39022 同一时刻只对应一个客户端 → 接入串行；所有人一律 `-Attach`，
+谁都不许独占或关闭别人的客户端。
+
+版本兼容：探针对 `neoforge` 的版本范围是 `[0,)`、对 `minecraft` 锁 `[1.21.1]`，
+实测 **按 21.1.228 编译的探针在 21.1.268 上正常**（client-smoke 6/6）。
+做兼容矩阵 = 同一场景分别跑 `neoforge-l2`（228）与 `neoforge-ext-268`（268），比 `summary.md`。
+
+## 5. 五条硬边界（都是实测）
 
 1. **调试世界写不进方块**：`neoforge-cbr` 的 `server.properties` 是
    `level-type=minecraft:debug_all_block_states`，vanilla 的 `Level#setBlock` 直接返回 false
@@ -68,7 +99,7 @@ gradlew jar --offline            # 构建当前 worktree 的 jar
 5. **断言日志时 `/log/tail` 的 n 要够大**：默认 `n=100`，重 modpack 上一轮命令的输出会被别的日志挤掉，
    表现为假红。`cbr-regression.json` 已改成 `n=500`。
 
-## 5. 加断言 = 在框架加场景，不改本仓库代码
+## 6. 加断言 = 在框架加场景，不改本仓库代码
 
 - 新断言写在框架 `scenarios\*.json`（`expect` 支持 `status` / `json` / `contains` / `notContains` / `text`，
   以及 `retry`、`waitMs`、`{{player}}`）。
@@ -76,7 +107,7 @@ gradlew jar --offline            # 构建当前 worktree 的 jar
 - 只要「注册了、没崩、基本生效」的批量验证：用框架的 `gen-registry-scenario.ps1` 从一次
   `registry.json` 的取证生成场景（方块 place→回读→复原、实体 summon→find→kill）。
 
-## 6. 与 `validate-game.ps1` 的分工
+## 7. 与 `validate-game.ps1` 的分工
 
 | | `validate-game.ps1` | `mcdev-test.ps1` |
 |---|---|---|
