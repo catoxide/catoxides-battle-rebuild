@@ -2,10 +2,13 @@ package example.contentpack.containeroverhaul.client;
 
 import com.catoxide.catoxidesbattlerebuild.core.ui.IRecipeBookGeometry;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiRect;
+import example.contentpack.containeroverhaul.integration.InventoryProfilesNextCompat;
 import example.contentpack.containeroverhaul.ui.CraftingBlockLayout;
 import example.contentpack.containeroverhaul.ui.RecipeBookLayout;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -34,11 +37,16 @@ import net.minecraft.world.inventory.Slot;
 public abstract class AbstractSurvivalScreen<T extends RecipeBookMenu<?, ?>>
         extends EffectRenderingInventoryScreen<T> implements RecipeUpdateListener {
 
+    /** 整理按钮宽度（比配方书按钮宽一点，放得下「整理 / Sort」）。 */
+    private static final int SORT_BUTTON_WIDTH = 30;
+
     private final RecipeBookComponent recipeBookComponent = new RecipeBookComponent();
     private float xMouse;
     private float yMouse;
     private boolean widthTooNarrow;
     private ImageButton bookButton;
+    /** IPN 在场时的「整理」按钮；缺席为 null（R3：不装 = 无副作用）。 */
+    private Button sortButton;
     /** 上一 tick 的版式：解锁状态可动态切换，变了要重筛配方书（配方按网格尺寸判可合成）。 */
     private boolean lastCrafting3x3;
     /** 上一次下发的配方书组件几何：变了要重排书内控件（原版只在 initVisuals 摆一次）。 */
@@ -80,6 +88,7 @@ public abstract class AbstractSurvivalScreen<T extends RecipeBookMenu<?, ?>>
         this.lastCrafting3x3 = crafting3x3();
         applyRecipeBookGeometry();
         this.bookButton = addBookButton();
+        this.sortButton = addSortButton();
         this.addWidget(this.recipeBookComponent);
     }
 
@@ -112,6 +121,41 @@ public abstract class AbstractSurvivalScreen<T extends RecipeBookMenu<?, ?>>
     }
 
     /**
+     * 「整理」回退按钮：只有 IPN 没给这个屏建它自己的按钮时才加（IPN 在场时优先用它的
+     * 整理 / 一键导入两个原生按钮）。
+     *
+     * <p>IPN 的按钮建在它自己的渲染管线上、由它自己摆在屏里；我们只负责别把它的绘制盖掉
+     * （{@code ContainerUiRenderer} 在 Background 事件里用 HIGHEST 先画）。
+     */
+    private Button addSortButton() {
+        if (!InventoryProfilesNextCompat.available() || InventoryProfilesNextCompat.hasNativeButtons()) {
+            return null;
+        }
+        UiRect bounds = sortButtonBounds();
+        return this.addRenderableWidget(Button.builder(
+                        Component.translatable("container_overhaul.button.sort"),
+                        button -> InventoryProfilesNextCompat.sort(this.menu))
+                .bounds(bounds.x(), bounds.y(), bounds.width(), bounds.height())
+                .tooltip(Tooltip.create(Component.translatable("container_overhaul.button.sort.tip")))
+                .build());
+    }
+
+    private UiRect sortButtonBounds() {
+        UiRect block = CraftingBlockPanel.INSTANCE.currentBounds(this);
+        UiRect book = CraftingBlockLayout.bookButtonBounds(block.x(), block.y(), crafting3x3());
+        return new UiRect(book.x() + CraftingBlockLayout.BOOK_BUTTON_WIDTH + 2, book.y(),
+                SORT_BUTTON_WIDTH, CraftingBlockLayout.BOOK_BUTTON_HEIGHT);
+    }
+
+    private void positionSortButton() {
+        if (this.sortButton == null) {
+            return;
+        }
+        UiRect bounds = sortButtonBounds();
+        this.sortButton.setPosition(bounds.x(), bounds.y());
+    }
+
+    /**
      * 把 {@link RecipeBookPanel} 的当前矩形反解成原版组件认的「屏幕尺寸」。
      *
      * <p>组件内部把位置写死成 {@code (width - 147) / 2 - xOffset}、{@code (height - 166) / 2}，
@@ -139,6 +183,7 @@ public abstract class AbstractSurvivalScreen<T extends RecipeBookMenu<?, ?>>
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         applyRecipeBookGeometry();
         positionBookButton();
+        positionSortButton();
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
             this.renderBackground(graphics, mouseX, mouseY, partialTick);
             this.recipeBookComponent.render(graphics, mouseX, mouseY, partialTick);
@@ -213,6 +258,10 @@ public abstract class AbstractSurvivalScreen<T extends RecipeBookMenu<?, ?>>
         // 原版只认「书贴在面板左边」这一种位置；书被挪走后按它自己的矩形判。
         if (this.recipeBookComponent.isVisible()
                 && RecipeBookPanel.INSTANCE.currentBounds(this).contains(mouseX, mouseY)) {
+            return false;
+        }
+        // 整理按钮挂在配方书按钮右边、在合成块命中区之外：不排除的话点它会把手上的物品丢出去。
+        if (this.sortButton != null && this.sortButton.isMouseOver(mouseX, mouseY)) {
             return false;
         }
         return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);

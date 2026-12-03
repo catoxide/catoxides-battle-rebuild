@@ -304,7 +304,7 @@ function verifyBoards() {
   check(maxRows === 5, `board: 板应最多 5 行（快捷栏 + 4 行背包），实际 ${maxRows}`);
 
   // 运行时 skin 与整板必须都走元素库的原版色板：spec 不写 tokens，换色只在库一处。
-  for (const spec of ['panel_skin', 'upgrade', ...[1, 2, 3, 4, 5].map((n) => `board_${n}`)]) {
+  for (const spec of ['panel_skin', ...[1, 2, 3, 4, 5].map((n) => `board_${n}`)]) {
     check(!('tokens' in readJson(path.join(here, `${spec}.json`))),
       `${spec}: spec 还带着 tokens（面板色板应统一继承元素库原版 roles）`);
   }
@@ -317,12 +317,10 @@ function verifyBoards() {
   }
   check(!fs.existsSync(path.join(here, `board_${maxRows + 1}.json`)),
     `board: 多出第 ${maxRows + 1} 行 spec（BACKPACK_ROWS+1=${maxRows}）`);
-
-  checkBoard('upgrade.json', 'upgrade.png', 1, {
-    width: c('UPGRADE_WIDTH'), height: c('UPGRADE_HEIGHT'),
-    cols: c('UPGRADE_COLS'), inset: c('UPGRADE_INSET'), rowPitch: c('UPGRADE_HEIGHT'),
-    slotPitch: pitch, hotbarGap: 0,
-  });
+  // 4 格升级板已迁到 Curios 扩容件（Q9）：贴图与 spec 都不该再留在包里。
+  check(!fs.existsSync(path.join(here, 'upgrade.json'))
+    && !fs.existsSync(path.join(spriteDir, 'upgrade.png')),
+    'board: 4 格升级板的 upgrade.json / upgrade.png 还在（板已删除）');
 
   const lib = readJson(path.join(libRoot, 'elements.json'));
   check(lib.sprites.slot.size[0] === SLOT && lib.sprites.slot.size[1] === SLOT,
@@ -452,28 +450,24 @@ function verifyPanels() {
 
   const component = readJava(path.join('client', 'InventoryPanelsComponent.java'));
   check(component.includes('implements ContainerUiComponent'),
-    'panels: 物品栏板 / 升级板不是独立部件（没实现 ContainerUiComponent）');
+    'panels: 物品栏板不是独立部件（没实现 ContainerUiComponent）');
   check(component.includes('List<Panel> declare('),
     'panels: 部件没按统一声明交出面板（declare 返回 List<Panel>）');
-  check(component.includes('Panel.body(boardRect, Panel.FLOATING')
-    && component.includes('Panel.body(upgradeRect, Panel.FLOATING'),
-    'panels: 两块板不是同层整板声明（Panel.body / Panel.FLOATING）');
+  check(component.includes('Panel.body(boardRect, Panel.FLOATING'),
+    'panels: 物品栏板不是同层整板声明（Panel.body / Panel.FLOATING）');
+  check(!component.includes('upgradeRect') && !component.includes('UPGRADE_'),
+    'panels: 4 格升级板还在（已迁到 Curios 扩容件）');
   check(component.includes('SidePanel.ROW_WIDTH, SidePanel.boardHeight(rows)'),
     'panels: 物品栏板不是按「板宽 × 板高(行数)」现画');
-  check(component.includes('SidePanel.UPGRADE_WIDTH, SidePanel.UPGRADE_HEIGHT'),
-    'panels: 升级板不是按自身尺寸现画');
-  check(component.includes('SidePanel.boardRows(view.upgrades())'),
-    'panels: 板高不是由解锁的升级槽决定');
+  check(component.includes('view.rows()'),
+    'panels: 板高不是由解锁数（Curios 扩容件）决定');
   check(component.includes('SidePanel.boardY(view.hotbarY(), rows)'),
     'panels: 板顶没用 boardY(view.hotbarY(), rows)（快捷栏行要钉在这一屏的原版位置）');
-  check(component.includes('SidePanel.upgradePanelY(view.hotbarY())'),
-    'panels: 升级板 y 没跟这一屏的快捷栏行走');
   check(component.includes('placeSlots(AbstractContainerScreen<?> screen)')
-    && component.includes('board.place(view, screen.getXSize())')
-    && component.includes('upgrades.place(view, screen.getXSize())'),
+    && component.includes('board.place(view, screen.getXSize())'),
     'panels: 没把偏移/坐标落到槽位（placeSlots）');
-  check(component.includes('board.offsetX()') && component.includes('upgrades.offsetY()'),
-    'panels: 底板没用拖动偏移（或升级板没联动物品栏板）');
+  check(component.includes('board.offsetX()') && component.includes('board.offsetY()'),
+    'panels: 底板没用拖动偏移');
   check(!component.includes('board_'),
     'panels: 还在取 board_N.png 整板贴图（应改为运行时现画）');
   check(!component.includes('textures/gui/slot') && !component.includes('PanelPainter.paintSlot'),
@@ -481,7 +475,7 @@ function verifyPanels() {
   check(component.includes('slot.x - 1') && component.includes('slot.y - 1')
     && component.includes('PanelPainter.SLOT_SIZE'),
     'panels: 格底没按槽位坐标左上各 1px 声明');
-  check(component.includes('SidePanel.unlockedCount(view.upgrades())') && component.includes('break;'),
+  check(component.includes('view.unlocked()') && component.includes('break;'),
     'panels: 没跳过锁着的行（会在板上方画出空格底）');
 
   const cut = readJava(path.join('client', 'ContainerCut.java'));
@@ -580,43 +574,49 @@ function verifyUpper() {
     'upper: 还在按宽度取整条底边贴图（外框应任意宽度现画）');
 }
 
-// ---------- 解锁阶梯 / 升级板常量 ----------
+// ---------- 解锁阶梯：Curios 扩容件 → 行数（Q9） ----------
 
 function verifyLadder() {
   const side = readJava(path.join('ui', 'SidePanel.java'));
   const c = javaConstants(side, 'SidePanel.java');
+  const upgrades = readJava(path.join('curios', 'InventoryUpgrades.java'));
 
-  // 4 个升级槽 → 9/18/27/36/45。
-  check(c('UPGRADE_COLS') === 4, `ladder: 升级槽应为 4 个（9→45 需要 4 级），实际 ${c('UPGRADE_COLS')}`);
   check(c('ROW_SLOTS') === 9, `ladder: 一行应为 9 格，实际 ${c('ROW_SLOTS')}`);
   check(c('BASE_UNLOCKED') === c('ROW_SLOTS'),
     `ladder: 基础解锁格数 ${c('BASE_UNLOCKED')} ≠ 一行 ${c('ROW_SLOTS')}`);
-  check(c('UNLOCK_PER_UPGRADE') === c('ROW_SLOTS'),
-    `ladder: 每级解锁 ${c('UNLOCK_PER_UPGRADE')} ≠ 一行 ${c('ROW_SLOTS')}`);
-  check(c('BASE_UNLOCKED') + c('UPGRADE_COLS') * c('UNLOCK_PER_UPGRADE') === c('MAX_ITEM_SLOTS'),
-    `ladder: 9 + 4×9 ≠ 物品格总数 ${c('MAX_ITEM_SLOTS')}`);
   check(c('BACKPACK_ROWS') === 4, `ladder: 背包最多 4 行，实际 ${c('BACKPACK_ROWS')}`);
   check(c('MAX_ITEM_SLOTS') === (c('BACKPACK_ROWS') + 1) * c('ROW_SLOTS'),
     `ladder: 物品格总数 ${c('MAX_ITEM_SLOTS')} ≠ (快捷栏+4 行)×9`);
   check(c('EXTRA_ROW_START') === c('MAX_ITEM_SLOTS') - c('ROW_SLOTS'),
     `ladder: 补挂行起点 ${c('EXTRA_ROW_START')} ≠ 总格数 - 一行`);
-  check(c('UPGRADE_START') === c('MAX_ITEM_SLOTS'),
-    `ladder: UPGRADE_START=${c('UPGRADE_START')} ≠ MAX_ITEM_SLOTS=${c('MAX_ITEM_SLOTS')}`);
-  check(c('COUNT') === c('MAX_ITEM_SLOTS') + c('UPGRADE_COLS'),
-    `ladder: COUNT=${c('COUNT')} ≠ MAX_ITEM_SLOTS+UPGRADE_COLS`);
+  check(c('LEGACY_STORAGE_SLOTS') === c('MAX_ITEM_SLOTS'),
+    `ladder: 旧侧面板储物容量 ${c('LEGACY_STORAGE_SLOTS')} ≠ 物品格总数（迁移来源）`);
 
-  check(c('UPGRADE_WIDTH') === c('UPGRADE_INSET') * 2 + c('UPGRADE_COLS') * c('SLOT_PITCH'),
-    `ladder: UPGRADE_WIDTH=${c('UPGRADE_WIDTH')} ≠ 边距+4 格`);
-  check(c('UPGRADE_HEIGHT') === c('UPGRADE_INSET') * 2 + c('SLOT_PITCH'),
-    `ladder: UPGRADE_HEIGHT=${c('UPGRADE_HEIGHT')} ≠ 边距+1 格`);
+  // 每件扩容件 = 一行；件数上限 = 背包行数。两条都直接引用 SidePanel，避免双份常量。
+  check(upgrades.includes('SLOTS_PER_ITEM = SidePanel.ROW_SLOTS'),
+    'ladder: 每件饰品解锁的格数不等于一行');
+  check(upgrades.includes('MAX_ITEMS = SidePanel.BACKPACK_ROWS'),
+    'ladder: 饰品件数上限不等于背包行数');
+  check(upgrades.includes('Math.min(SidePanel.BASE_UNLOCKED + clamped * SLOTS_PER_ITEM, SidePanel.MAX_ITEM_SLOTS)'),
+    'ladder: 解锁数不再是「基线 + 件数×一行，封顶 45」');
 
-  const normalized = side.replace(/\s+/g, ' ');
-  check(normalized.includes('boardX(guiWidth) + UPGRADE_INSET + 1 + col * SLOT_PITCH'),
-    'ladder: SidePanel.upgradeSlotX 的列坐标不再是「板 x + 格点 + 1」');
-  check(normalized.includes('return upgradePanelY(hotbarY) + UPGRADE_INSET + 1;'),
-    'ladder: SidePanel.upgradeSlotY 不再是「板 y + 格点 + 1」');
-  check(normalized.includes('return hotbarY + ROW_PITCH + ROW_INSET + UPGRADE_GAP;'),
-    'ladder: 升级板不再挂在快捷栏行下方');
+  // 策略层只认 Curios 存档：不再读「菜单挂载的升级容器」（客户端会两套状态）。
+  const policy = readJava(path.join('ui', 'InventoryCapacityPolicy.java'));
+  check(policy.includes('InventoryUpgrades.unlockedSlots(player)'),
+    'ladder: 解锁策略没走饰品件数（InventoryUpgrades）');
+  check(!policy.includes('SidePanelMounts') && !policy.includes('upgrades()'),
+    'ladder: 解锁策略还在读菜单挂载的升级容器（客户端会两套状态）');
+  check(!fs.existsSync(path.join(javaRoot, 'ui', 'Upgrades.java')),
+    'ladder: 旧的 Upgrades 容器还在（升级数据应只在 Curios 存档里）');
+
+  // 卸下闸门：会把还没收走的行锁上时拒绝；死亡销毁走 Curios 掉落规则。
+  const curios = readJava(path.join('curios', 'CuriosPolicy.java'));
+  check(curios.includes('wouldStrandItems(player.getInventory()') &&
+    curios.includes('InventoryUpgrades.equippedItems(player) - 1'),
+    'ladder: 卸下扩容件没有「会锁住内容就拒绝」的闸门');
+  check(curios.includes('stack.is(InventoryUpgrades.ROW_TAG)') &&
+    curios.includes('ICurio.DropRule.DESTROY'),
+    'ladder: 扩容件死亡没走 DESTROY（消失诅咒语义）');
 }
 
 // ---------- 渲染器 / 布局 / 包接线 ----------
@@ -766,8 +766,15 @@ function verifyWiring() {
   // 动态切换：解锁状态有活通道（数据槽），锁回时藏格物品先倒回物品栏。
   check(menu.includes('addDataSlot(') && menu.includes('public void setUnlocked(boolean'),
     'menu: 解锁状态只能开屏时定死（装/卸升级件不会当场切 2×2 ⇄ 3×3）');
-  check(menu.includes('placeItemBackInInventory(stack)'),
+  check(menu.includes('ItemReturns.give('),
     'menu: 锁回 2×2 前没把藏格物品倒回物品栏（那些物品会拿不出来）');
+  // 2×2 的四格必须重绑到容器里连续的 2×2：原版 CraftingInput 按占用格的外接矩形裁剪 +
+  // 形制配方按 width/height 精确匹配，L 形（容器前四格 0–3）只有无序配方能合。
+  check(menu.includes('NARROW_CELLS') && menu.includes('bindCell('),
+    'menu: 2×2 四格没绑到容器连续的 2×2（形制配方会匹配不上，只有无序能合）');
+  // 换绑必须先于槽位包到达客户端，否则客户端按旧绑定解释那批包、写进错误的容器格。
+  check(menu.includes('ClientboundContainerSetDataPacket'),
+    'menu: 换版式没抢在槽位包前通知客户端（客户端会按旧绑定写错容器格）');
   const curiosPolicy = readJava(path.join('curios', 'CuriosPolicy.java'));
   check(curiosPolicy.includes('CurioChangeEvent.class')
     && curiosPolicy.includes('menu.setUnlocked(CraftingUnlock.unlocked(player))'),
@@ -800,17 +807,13 @@ function verifyWiring() {
   check(curiosRenderer.includes('RecipeBookPanel.INSTANCE.currentBounds'),
     'book: Curios 点击没给打开的书让路（会吞掉书的点击）');
 
-  const upgrade = readJava(path.join('client', 'InventoryPanelsComponent.java'));
-  check(upgrade.includes('SidePanelLayout.upgrades()'),
-    'wiring: 升级板没取浮板布局（SidePanelLayout.upgrades()）');
-  check(upgrade.includes('upgrades.place(view, screen.getXSize())'),
-    'wiring: 升级板没把偏移落到槽位（placeSlots）');
-  check(upgrade.includes('board.offsetX()') && upgrade.includes('board.offsetY()'),
-    'wiring: 升级板没跟着物品栏板的偏移联动');
-  check(upgrade.includes('upgrades.offsetX()') && upgrade.includes('upgrades.offsetY()'),
-    'wiring: 升级板底板没用拖动偏移');
-  check(upgrade.includes('Panel.FLOATING'),
-    'wiring: 两块板没有明确层级/画法（合并规则按两者过滤）');
+  const panels = readJava(path.join('client', 'InventoryPanelsComponent.java'));
+  check(!panels.includes('SidePanelLayout.upgrades()'),
+    'wiring: 还在取已删除的升级板布局（SidePanelLayout.upgrades()）');
+  check(panels.includes('SidePanelLayout.storage()'),
+    'wiring: 物品栏板没取浮板布局（SidePanelLayout.storage()）');
+  check(panels.includes('Panel.FLOATING'),
+    'wiring: 物品栏板没有明确层级/画法（合并规则按它过滤）');
 
   // 拖动入口只在 hud-layout-pack 的 F8 里：本包自己再收鼠标事件就会有两份状态。
   const layout = readJava(path.join('client', 'SidePanelLayout.java'));
@@ -818,28 +821,23 @@ function verifyWiring() {
     'wiring: SidePanelLayout 又自己挂了鼠标事件（拖动入口应只在 F8 编辑模式）');
   check(layout.includes('UiEditTargets.register'),
     'wiring: SidePanelLayout 没有登记 F8 编辑目标');
-  check(layout.includes('"storage"') && layout.includes('"upgrades"'),
-    'wiring: 浮板 id 不是 storage / upgrades（ui-layout.json 的键）');
+  check(layout.includes('"storage"'), 'wiring: 浮板 id 不是 storage（ui-layout.json 的键）');
+  check(!layout.includes('"upgrades"') && !layout.includes('UpgradePanel'),
+    'wiring: 升级板还在 SidePanelLayout 里（Q9 已迁到 Curios 扩容件）');
   check(layout.includes('SidePanel.slotX(guiWidth, containerSlot) + offsetX()') &&
     layout.includes('SidePanel.slotY(view.hotbarY(), containerSlot) + offsetY()'),
     'wiring: place 没把浮板偏移加到槽位上（或纵向没跟这一屏的快捷栏行走）');
-  // 两块板串联拖动：升级板挂在快捷栏下方，物品栏板一动它必须跟着走。
-  check(layout.includes('int linkX = STORAGE.offsetX() + offsetX();')
-    && layout.includes('int linkY = STORAGE.offsetY() + offsetY();'),
-    'wiring: 升级板槽位没叠加物品栏板的偏移（拖动不联动）');
-  check(layout.includes('screen.getGuiLeft() + SidePanel.boardX(screen.getXSize()) + STORAGE.offsetX()'),
-    'wiring: 升级板的编辑框基准没跟物品栏板联动（或板 x 没跟面板宽走）');
   // 板 x 由面板宽推出：附魔台 256、信标 230 都得贴在各自面板右边。
   check(layout.includes('SidePanel.boardX(screen.getXSize())'),
     'wiring: 物品栏板 x 没跟面板宽走（多宽度的原版屏会错位）');
-  check(layout.includes('SidePanel.boardRows(view.upgrades())'),
-    'wiring: 物品栏板的编辑框高度没跟解锁行数走');
+  check(layout.includes('view.rows()'),
+    'wiring: 物品栏板的编辑框高度没跟解锁数（Curios 扩容件）走');
   check(layout.includes('SidePanel.boardY(hotbarY, rows)'),
     'wiring: 物品栏板的编辑框顶边没跟板顶 / 这一屏快捷栏行走');
   check(layout.includes('view.itemSlots()'),
     'wiring: place 没遍历全部 0–44 物品格');
-  check(layout.includes('view.upgradeSlots()'),
-    'wiring: place 没遍历升级槽');
+  check(!layout.includes('view.upgradeSlots()'),
+    'wiring: place 还在遍历已删除的升级槽');
   check(!layout.includes('STORAGE_ROWS; row++'),
     'wiring: 物品栏板又被拆回多块（不应再按行建编辑目标）');
 
@@ -863,6 +861,38 @@ function verifyWiring() {
     'wiring: 两种生存屏没登记成 inventory 面板（F8 / 截底 / 效果列锚点会失效）');
   check(!pack.includes('Crafting3x3Network'),
     'wiring: 包还引用已删除的独立 3×3 屏协议');
+
+  // 排序 mod（IPN）软联动三件套：MANIFEST 声明 / ModList gate / 反射桥接（不引它的 jar）。
+  const manifest = fs.readFileSync(path.join(packRoot, 'MANIFEST.MF'), 'utf8');
+  check(manifest.includes('inventoryprofilesnext'),
+    'ipn: MANIFEST 没声明可选 mod inventoryprofilesnext');
+  const ipn = readJava(path.join('integration', 'InventoryProfilesNextCompat.java'));
+  check(ipn.includes('ModList.get()') && ipn.includes('isLoaded(MOD_ID)'),
+    'ipn: 没按 ModList gate（缺席会白加载/炸）');
+  check(ipn.includes('"org.anti_ad.mc.ipnext.inventory.AreaTypes"')
+    && ipn.includes('setPlayerSlotIds'),
+    'ipn: 没喂 AreaTypes.setPlayerSlotIds（排序仍按原版 9..35/40 的模型）');
+  check(!ipn.includes('import org.anti_ad') && !ipn.includes('import top.theillusivec4'),
+    'ipn: 桥接类直接 import 了第三方类型（应保持反射，避免把 AGPL 的 jar 变成编译依赖）');
+  check(ipn.includes('SidePanel.storageRange('),
+    'ipn: 槽位区间没跟解锁行数走（会往锁着的行里排）');
+  check(ipn.includes('doSort') && ipn.includes('GeneralInventoryActions'),
+    'ipn: 没给自建屏留排序入口（doSort）');
+  check(ipn.includes('hasNativeButtons') && ipn.includes('getCurrentWidgets'),
+    'ipn: 没判断 IPN 是否已给当前屏建好原生按钮（会出现两个入口）');
+  check(pack.includes('InventoryProfilesNextCompat.install()'),
+    'ipn: 包没在客户端接线（install 不会跑）');
+  const ipnScreen = readJava(path.join('client', 'AbstractSurvivalScreen.java'));
+  check(ipnScreen.includes('InventoryProfilesNextCompat.available()')
+    && ipnScreen.includes('InventoryProfilesNextCompat.sort(this.menu)'),
+    'ipn: 自建生存屏没有排序回退入口');
+  check(ipnScreen.includes('hasNativeButtons()'),
+    'ipn: 自建屏不判断 IPN 原生按钮，会和它重复');
+  check(ipnScreen.includes('positionSortButton()'),
+    'ipn: 回退按钮没每帧跟配方书按钮重排（面板拖动后会错位）');
+  const uiRenderer = readJava(path.join('client', 'ContainerUiRenderer.java'));
+  check(uiRenderer.includes('EventPriority.HIGHEST'),
+    'ipn: 面板绘制没抢在 IPN 按钮之前（Background 里会盖住它的整理/一键导入）');
 
   const craftingLayout = readJava(path.join('ui', 'CraftingBlockLayout.java'));
   check(craftingLayout.includes('TABLE_SOURCE_X = 29') && craftingLayout.includes('TABLE_SOURCE_Y = 16')
@@ -896,9 +926,10 @@ function verifyWiring() {
   check(!mounts.includes('MerchantMenu') && !mounts.includes('HorseInventoryMenu'),
     'mounts: 商人屏 / 坐骑屏不能挂（商人交易列表与物品栏同一纵向带，无法横切）');
   // 菜单构造时屏还不存在，补挂槽位的初值只能用默认宽度；真实位置由 place() 每帧重摆。
-  check(mounts.includes('SidePanel.slotX(SidePanel.DEFAULT_GUI_WIDTH, containerSlot)')
-    && mounts.includes('SidePanel.upgradeSlotX(SidePanel.DEFAULT_GUI_WIDTH, col)'),
+  check(mounts.includes('SidePanel.slotX(SidePanel.DEFAULT_GUI_WIDTH, containerSlot)'),
     'mounts: 补挂槽位的初值没按默认面板宽算');
+  check(!mounts.includes('UpgradeSlot') && !mounts.includes('upgradeSlots'),
+    'mounts: 升级槽还在挂载里（Q9 已迁到 Curios 扩容件）');
   // 板底钉的是这一屏自己的快捷栏：各屏位置不同（漏斗 109、信标 195、6 行箱子更下），
   // 不能写死标准屏的 142。
   check(mounts.includes('PlayerInventoryLayout.isHotbarSlot(slot.getContainerSlot())')

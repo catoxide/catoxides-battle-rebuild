@@ -1,5 +1,6 @@
 package example.contentpack.containeroverhaul.ui;
 
+import example.contentpack.containeroverhaul.curios.InventoryUpgrades;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -8,11 +9,13 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * 旧侧面板储物 → 玩家物品栏的迁移，以及登录 / 重生时的接线。
+ * 旧侧面板储物 → 玩家物品栏的迁移，以及登录时的接线。
  *
  * <p>旧 {@link PanelStorage} 的 0–44 是独立储物格：0–35 迁到物品栏 9–44（刚好接在快捷栏后面），
  * 36–44 没有对应格，留在旧存档等 {@code /containeroverhaul recover}。迁移只写「已解锁且为空」的
  * 目标格 —— 宁可少迁，绝不覆盖玩家现有物品；迁不动的留在原处，下次登录再试。
+ *
+ * <p>解锁数来自装备中的 Curios 扩容件（{@code InventoryUpgrades}），不再是旧的 4 格升级板。
  */
 public final class InventoryMigration {
 
@@ -20,7 +23,6 @@ public final class InventoryMigration {
 
     public static void install() {
         NeoForge.EVENT_BUS.addListener(InventoryMigration::onLogin);
-        NeoForge.EVENT_BUS.addListener(InventoryMigration::onClone);
     }
 
     /** 旧储物格 → 新物品栏下标；超出物品格范围返回 -1（只能走 {@link #recover}）。 */
@@ -36,7 +38,7 @@ public final class InventoryMigration {
     public static int migrate(ServerPlayer player) {
         SimpleContainer legacy = PanelStorage.containerFor(player);
         Inventory inventory = player.getInventory();
-        int unlocked = SidePanel.unlockedCount(Upgrades.of(player));
+        int unlocked = InventoryUpgrades.unlockedSlots(player);
         int moved = 0;
         for (int slot = 0; slot < SidePanel.MAX_ITEM_SLOTS; slot++) {
             ItemStack stack = legacy.getItem(slot);
@@ -58,7 +60,7 @@ public final class InventoryMigration {
     public static int recover(ServerPlayer player) {
         SimpleContainer legacy = PanelStorage.containerFor(player);
         Inventory inventory = player.getInventory();
-        int unlocked = SidePanel.unlockedCount(Upgrades.of(player));
+        int unlocked = InventoryUpgrades.unlockedSlots(player);
         int moved = 0;
         for (int slot = 0; slot < SidePanel.MAX_ITEM_SLOTS; slot++) {
             ItemStack stack = legacy.getItem(slot);
@@ -89,17 +91,6 @@ public final class InventoryMigration {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        Upgrades.load(player);
         migrate(player);
-    }
-
-    private static void onClone(PlayerEvent.Clone event) {
-        if (!(event.getEntity() instanceof ServerPlayer target)) {
-            return;
-        }
-        if (!(event.getOriginal() instanceof ServerPlayer original)) {
-            return;
-        }
-        Upgrades.copy(original, target);
     }
 }

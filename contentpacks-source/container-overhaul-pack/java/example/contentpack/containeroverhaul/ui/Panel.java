@@ -28,7 +28,7 @@ public record Panel(UiRect rect, int level, Mode mode, List<UiRect> cells) {
 
     /** 原版容器屏上半部分：只换外框，内部仍由原版贴图画。 */
     public static final int DOCKED = 0;
-    /** 悬浮板（物品栏 / 升级板）：整块现画，贴边合并；可与原版外框跨画法合并。 */
+    /** 悬浮板（物品栏板）：整块现画，贴边合并；可与原版外框跨画法合并。 */
     public static final int FLOATING = 1;
 
     public Panel {

@@ -55,6 +55,14 @@ repositories {
         name = 'Modrinth'
         url 'https://api.modrinth.com/maven'
     }
+    // 临时脚本运行时（Rhino，KubeJS 同款引擎）的 Maven。
+    maven {
+        name = 'Latvian'
+        url = 'https://maven.latvian.dev/releases'
+        content {
+            includeGroup 'dev.latvian.mods'
+        }
+    }
     flatDir {
         dirs 'libs'
     }
@@ -207,6 +215,12 @@ dependencies {
     // Curios API（compileOnly：只借 API 编译；运行期由 mods/ 里的 Curios mod 提供）。
     // 只拿 -api.jar，不把实现类带进编译 classpath。9.5.1 的 neoforge 区间是 [21.1.60,)，本树 241 可用。
     compileOnly files("libs/curios-api.jar")
+
+    // 临时脚本运行时（Rhino，KubeJS 同款引擎；2026-12-01 临时决议，运行时未定）。
+    // compileOnly：只借 API 编译；localRuntime：开发环境有类可跑脚本；发布不依赖它。
+    // 版本与 KubeJS 的 rhino 要求对齐（KubeJS 要求 >= 2101.2.7-build.81，两者共用同一个 Rhino mod）。
+    compileOnly("dev.latvian.mods:rhino:2101.2.7-build.81") { transitive = false }
+    localRuntime("dev.latvian.mods:rhino:2101.2.7-build.81") { transitive = false }
 
     // sable 物理库（compileOnly：仅编译期可见，不打进产物。
     // 运行时由 mods/ 里的 sable mod 经 ChildFirstClassLoader 黑名单 parent-only 提供）

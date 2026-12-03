@@ -1,2 +1,5 @@
 {
+  "container_overhaul.button.sort": "Sort",
+  "container_overhaul.button.sort.tip": "Sort inventory (Inventory Profiles Next)",
+  "enchantment.container-overhaul-pack.keep": "Soulbound"
 }

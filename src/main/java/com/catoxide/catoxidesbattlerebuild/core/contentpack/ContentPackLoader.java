@@ -5,6 +5,7 @@ import cn.solarmoon.spark_core.pack.graph.SparkPackMetaInfo;
 import cn.solarmoon.spark_core.pack.graph.SparkPackage;
 import cn.solarmoon.spark_core.pack.modules.SparkPackModule;
 import com.catoxide.catoxidesbattlerebuild.CatoxidesBattleRebuildConstants;
+import com.catoxide.catoxidesbattlerebuild.core.script.ContentPackScripting;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -798,6 +799,10 @@ public final class ContentPackLoader {
             try {
                 LogManager.serverInfo(TAG, "  Registering: '%s'", id);
                 context.beginPack(id);
+                // 临时脚本运行时（Rhino）：先跑包 jar 里的 scripts/**.js，再 register；
+                // 包用 ContentPackScripting.ran(id) 判断要不要走 native 兜底。
+                // 脚本抛错 → 走同一个 catch → 隔离该包（不半初始化）。
+                ContentPackScripting.runFor(loaded);
                 loaded.pack().register(context);
                 ContentPackGraph.activate(id);
             } catch (Throwable t) {

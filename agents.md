@@ -56,7 +56,8 @@
 
 | ID | 正本位置 | 管什么 |
 |---|---|---|
-| R1–R14 | `design/CONTENTPACK_FORMAT.md` 附录 A（可机械检查的规则清单）；附录 B 是证据索引 | 内容包全部纪律 |
+| R1–R15 | `design/CONTENTPACK_FORMAT.md` 附录 A（可机械检查的规则清单）；附录 B 是证据索引 | 内容包全部纪律 |
+| S1–S6（临时脚本） | `design/SCRIPTING_RUNTIME.md`（2026-12-01 临时决议） | 临时包 / 临时功能的 Rhino 脚本：白名单 API、`register()` 前执行、失败隔离、版本锁定、可迁移、可验证；当前脚本清单 §6 |
 | 规则 A / 规则 B | 同上 = R4 / R5 | core 不得引包类 |
 | F1–F4 | `design/CONTENTPACK_FORMAT.md` §5.1 | 从第一行就写成包的最终形状 |
 | S0–S4 | `design/CONTENTPACK_FORMAT.md` §5.2 | 壳子化（core → 包）流程 |
@@ -94,6 +95,7 @@
 
 - **内容增减**（结构 / 物品 / 方块 / 模型 / 动画）→ 走 **CPE**（`tools/contentpack-editor/`）。
 - **机制**（combat / durability / structure / quest 行为）→ 写代码，但**从第一行就按 §3 的形状纪律写成包的最终形状**。别先内联进 mixin 再想着搬：`CONTENTPACK_FORMAT.md:328` 有实证 —— 普通类形态 6 天搬完，mixin 内联那个至今搬不动（搬 = 重写）。
+- **临时脚本（Rhino，2026-12-01 临时决议）**：只有临时包 / 临时功能可以用包 jar 根 `scripts/**.js` 做部分实现；永久机制仍按 F1–F4 写 Java / 包。脚本只能经白名单 API（`recipes.remove` / `recipes.replaceInput` / `log`），在 `register()` 之前执行，失败 = 包隔离；Rhino 缺席时用 `ContentPackScripting.ran(id)` 走 native 兜底。正本 `design/SCRIPTING_RUNTIME.md`（S1–S6），新增脚本先登记到它的 §6 清单。
 
 ---
 
@@ -104,6 +106,7 @@
 | `src/main/` Java、mixin、包源 | `scripts/validate-game.ps1`（无头启服 + 客户端，扫 log 错误标记）；指定包用 `-Pack <名>` |
 | `tools/contentpack-editor/` | `cd tools/contentpack-editor && npm test`（42 个契约测试文件） |
 | 包加载 / 依赖图 / data 预检 | `.scratch/pack-graph-check/`、`.scratch/pack-data-check/`、`.scratch/nesting-check/`（各有 `run-check.ps1`） |
+| 包脚本 `scripts/**.js` | `gradlew runGameTestServer`（脚本在包加载时执行；`ContentPackScripting.ran(...)` + 规则生效断言；Rhino 缺席时走 native 兜底） |
 
 **只读校验可以用脚本；写文件一律用 Edit / Write**（要有可见 diff）。不要用 `sed` / `node -e` 改文件。
 

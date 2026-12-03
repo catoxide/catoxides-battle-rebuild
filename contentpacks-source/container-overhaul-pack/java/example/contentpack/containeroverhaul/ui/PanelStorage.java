@@ -14,12 +14,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 侧面板内容的世界存档（服务端权威，按玩家 UUID 存）。
+ * 旧侧面板内容的世界存档（服务端权威，按玩家 UUID 存）。
  *
- * <p>现在只承担两件事：升级槽的落盘（45–48，由 {@link Upgrades} 的监听器写入），
- * 以及旧 45 格储物（0–44）的迁移来源 —— 悬浮物品栏本身用的是玩家真实的 {@code Inventory}，
- * 不再有独立储物空间。旧存档读进来后由 {@link InventoryMigration} 尽量搬空；搬不动的留在这里，
- * 等 {@code /containeroverhaul sidepanel recover}。
+ * <p>现在只承担一件事：旧 45 格储物（0–44）的迁移来源 —— 悬浮物品栏本身用的是玩家真实的
+ * {@code Inventory}，不再有独立储物空间；升级数据已迁到 Curios（玩家实体存档），这里不再读写。
+ * 旧存档读进来后由 {@link InventoryMigration} 尽量搬空；搬不动的留在这里，
+ * 等 {@code /containeroverhaul sidepanel recover}。旧文件里 45–48 的升级槽直接丢弃。
  */
 public final class PanelStorage extends SavedData {
 
@@ -43,7 +43,7 @@ public final class PanelStorage extends SavedData {
         }
         PanelStorage data = get(server);
         return data.containers.computeIfAbsent(player.getUUID(), id -> {
-            SimpleContainer container = new SimpleContainer(SidePanel.COUNT);
+            SimpleContainer container = new SimpleContainer(SidePanel.LEGACY_STORAGE_SLOTS);
             container.addListener(ignored -> data.setDirty());
             return container;
         });
@@ -70,7 +70,7 @@ public final class PanelStorage extends SavedData {
             } catch (IllegalArgumentException e) {
                 continue;
             }
-            SimpleContainer container = new SimpleContainer(SidePanel.COUNT);
+            SimpleContainer container = new SimpleContainer(SidePanel.LEGACY_STORAGE_SLOTS);
             ContainerHelper.loadAllItems(all.getCompound(key), container.getItems(), registries);
             container.addListener(ignored -> data.setDirty());
             data.containers.put(id, container);

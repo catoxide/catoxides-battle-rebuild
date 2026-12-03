@@ -3,18 +3,19 @@ package example.contentpack.containeroverhaul.ui;
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiRect;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
-import net.minecraft.world.SimpleContainer;
+import example.contentpack.containeroverhaul.curios.InventoryUpgrades;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 悬浮物品栏的启动自检：解锁阶梯、行数、行号映射、快捷栏锚点、槽位是否都在板内、
- * 与 core 常量的一致性、拔升级守卫、旧存档迁移映射。
+ * 与 core 常量的一致性、扩容件卸下闸门、旧存档迁移映射。
  *
  * <p>检查的是「错了一眼看不出来、但会让玩家丢东西」的部分。失败用 ERROR 记，
  * 由 {@code scripts/validate-game.ps1} 当成 FAIL 抓出来。贴图与格点的对应关系另有
@@ -49,7 +50,7 @@ public final class SidePanelSelfTest {
         if (failed == 0) {
             LogManager.serverInfo(TAG, "悬浮物品栏自检通过（%d 项）", passed);
         } else {
-            LogManager.serverError(TAG, "悬浮物品栏自检 %d 项失败 / 共 %d 项", failed, passed + failed);
+            LogManager.serverError(TAG, "悬浮物品栏自检 FAILURES=%d / 共 %d 项", failed, passed + failed);
         }
     }
 
@@ -61,7 +62,8 @@ public final class SidePanelSelfTest {
         tests.put("快捷栏钉底 / 板顶随行数上移", SidePanelSelfTest::hotbarAnchored);
         tests.put("槽位都在板内", SidePanelSelfTest::slotsInsideBoard);
         tests.put("与 core 常量一致", SidePanelSelfTest::coreParity);
-        tests.put("拔升级不锁住内容", SidePanelSelfTest::upgradePickupGuard);
+        tests.put("扩容件卸下不锁住内容", SidePanelSelfTest::upgradeUnequipGuard);
+        tests.put("排序 mod 的存储区间", SidePanelSelfTest::storageRangeForSorters);
         tests.put("旧存档迁移映射", SidePanelSelfTest::migrationMapping);
         tests.put("同画法贴边合并", SidePanelSelfTest::panelMerge);
         tests.put("跨画法贴合合并", SidePanelSelfTest::crossModeDock);
@@ -75,33 +77,35 @@ public final class SidePanelSelfTest {
     }
 
     private static void unlockLadder() {
-        SimpleContainer upgrades = new SimpleContainer(SidePanel.UPGRADE_COLS);
-        check(SidePanel.unlockedCount(upgrades) == SidePanel.BASE_UNLOCKED,
-                "空升级槽时解锁数应为 " + SidePanel.BASE_UNLOCKED);
-        for (int i = 0; i < SidePanel.UPGRADE_COLS; i++) {
-            upgrades.setItem(i, new ItemStack(Items.CHEST));
-            int expected = Math.min(SidePanel.BASE_UNLOCKED + (i + 1) * SidePanel.UNLOCK_PER_UPGRADE,
-                    SidePanel.MAX_ITEM_SLOTS);
-            check(SidePanel.unlockedCount(upgrades) == expected,
-                    "第 " + (i + 1) + " 个升级后应为 " + expected + " 格");
+        check(InventoryUpgrades.unlockedForItems(0) == SidePanel.BASE_UNLOCKED,
+                "没有扩容件时应为 " + SidePanel.BASE_UNLOCKED + " 格");
+        for (int items = 1; items <= InventoryUpgrades.MAX_ITEMS; items++) {
+            int expected = SidePanel.BASE_UNLOCKED + items * InventoryUpgrades.SLOTS_PER_ITEM;
+            check(InventoryUpgrades.unlockedForItems(items) == expected,
+                    items + " 件扩容件后应为 " + expected + " 格");
         }
-        check(SidePanel.unlockedCount(upgrades) == SidePanel.MAX_ITEM_SLOTS,
-                "升级槽放满后应封顶到 " + SidePanel.MAX_ITEM_SLOTS);
+        check(InventoryUpgrades.unlockedForItems(InventoryUpgrades.MAX_ITEMS)
+                        == SidePanel.MAX_ITEM_SLOTS,
+                "放满后应封顶到 " + SidePanel.MAX_ITEM_SLOTS);
+        check(InventoryUpgrades.unlockedForItems(99) == SidePanel.MAX_ITEM_SLOTS,
+                "超出件数应夹到封顶");
+        check(InventoryUpgrades.unlockedForItems(-1) == SidePanel.BASE_UNLOCKED,
+                "负数件数应夹回基线");
     }
 
     private static void rowLadder() {
-        SimpleContainer upgrades = new SimpleContainer(SidePanel.UPGRADE_COLS);
-        check(SidePanel.backpackRows(upgrades) == 0 && SidePanel.boardRows(upgrades) == 1,
-                "空升级槽时应只有快捷栏一行");
-        for (int i = 0; i < SidePanel.UPGRADE_COLS; i++) {
-            upgrades.setItem(i, new ItemStack(Items.CHEST));
-            check(SidePanel.backpackRows(upgrades) == i + 1,
-                    "第 " + (i + 1) + " 个升级后应有 " + (i + 1) + " 行背包");
-            check(SidePanel.boardRows(upgrades) == i + 2,
-                    "第 " + (i + 1) + " 个升级后板高应为 " + (i + 2) + " 行");
+        check(SidePanel.backpackRows(SidePanel.BASE_UNLOCKED) == 0
+                        && SidePanel.boardRows(SidePanel.BASE_UNLOCKED) == 1,
+                "没有扩容件时应只有快捷栏一行");
+        for (int items = 1; items <= InventoryUpgrades.MAX_ITEMS; items++) {
+            int unlocked = InventoryUpgrades.unlockedForItems(items);
+            check(SidePanel.backpackRows(unlocked) == items,
+                    items + " 件后应有 " + items + " 行背包");
+            check(SidePanel.boardRows(unlocked) == items + 1,
+                    items + " 件后板高应为 " + (items + 1) + " 行");
         }
-        check(SidePanel.boardRows(upgrades) == SidePanel.BACKPACK_ROWS + 1,
-                "升级槽放满后板高应封顶到 " + (SidePanel.BACKPACK_ROWS + 1) + " 行");
+        check(SidePanel.boardRows(SidePanel.MAX_ITEM_SLOTS) == SidePanel.BACKPACK_ROWS + 1,
+                "放满后板高应封顶到 " + (SidePanel.BACKPACK_ROWS + 1) + " 行");
     }
 
     private static void rowMapping() {
@@ -151,12 +155,6 @@ public final class SidePanelSelfTest {
                 check(y >= top && y + 16 <= bottom, "槽位 " + slot + " 纵向出板: y=" + y);
             }
         }
-        check(SidePanel.upgradeSlotY(hotbarY) + 16
-                        <= SidePanel.upgradePanelY(hotbarY) + SidePanel.UPGRADE_HEIGHT,
-                "升级槽纵向出升级板");
-        check(SidePanel.upgradeSlotX(SidePanel.DEFAULT_GUI_WIDTH, SidePanel.UPGRADE_COLS - 1) + 16
-                        <= boardX + SidePanel.UPGRADE_WIDTH,
-                "升级槽横向出升级板");
     }
 
     private static void coreParity() {
@@ -166,20 +164,47 @@ public final class SidePanelSelfTest {
                 "补挂的背包行没有接在护甲区前面");
     }
 
-    private static void upgradePickupGuard() {
-        SimpleContainer upgrades = new SimpleContainer(SidePanel.UPGRADE_COLS);
+    /**
+     * 喂给排序 mod（IPN）的「存储行」闭区间：从 9 到「最后一个已解锁格」，未解锁 = 空区间。
+     * 排序 mod 只认这个区间，锁着的行它就不会去动。
+     */
+    private static void storageRangeForSorters() {
+        check(SidePanel.storageRange(SidePanel.BASE_UNLOCKED)[0] == SidePanel.ROW_SLOTS
+                        && SidePanel.storageRange(SidePanel.BASE_UNLOCKED)[1] == SidePanel.ROW_SLOTS - 1,
+                "只有快捷栏时存储区间应为空（9..8）");
+        int[] one = SidePanel.storageRange(InventoryUpgrades.unlockedForItems(1));
+        check(one[0] == 9 && one[1] == 17, "1 件扩容件时存储区间应为 9..17，实际 " + Arrays.toString(one));
+        int[] four = SidePanel.storageRange(InventoryUpgrades.unlockedForItems(4));
+        check(four[0] == 9 && four[1] == SidePanel.MAX_ITEM_SLOTS - 1,
+                "满解锁时存储区间应到 44，实际 " + Arrays.toString(four));
+        int[] clamp = SidePanel.storageRange(99);
+        check(clamp[1] == SidePanel.MAX_ITEM_SLOTS - 1, "超出格数应夹到最后一个物品格");
+        check(SidePanel.storageRange(0)[1] < SidePanel.storageRange(0)[0],
+                "0 格应是空区间（last < first）");
+    }
+
+    /**
+     * 卸下扩容件时的闸门：只保留 {@code items} 件时，后面那些行里若还有物品就必须拒绝卸下
+     * （锁住的格取不出来）。判定是纯函数，自检直接查边界。
+     */
+    private static void upgradeUnequipGuard() {
         Inventory inventory = new Inventory(null);
-        SidePanel.UpgradeSlot upgrade = new SidePanel.UpgradeSlot(upgrades, inventory, 0, 0, 0);
-        check(upgrade.mayPlace(new ItemStack(Items.CHEST)), "升级槽应收箱子");
-        check(!upgrade.mayPlace(new ItemStack(Items.STONE)), "升级槽不该收别的东西");
-        check(upgrade.mayPickup(null), "空物品栏里升级槽应可拔");
+        check(!InventoryUpgrades.wouldStrandItems(inventory, 0), "空物品栏里卸光扩容件应允许");
 
-        upgrades.setItem(0, new ItemStack(Items.CHEST));
+        // 第 2 行（9–17）有东西时，只留 0 件会把它锁上 —— 必须拒绝。
         inventory.setItem(SidePanel.BASE_UNLOCKED, new ItemStack(Items.STONE));
-        check(!upgrade.mayPickup(null), "有物品占着被解锁的格时不能拔升级");
+        check(InventoryUpgrades.wouldStrandItems(inventory, 0), "第 2 行有物品时不该允许卸到 0 件");
+        check(!InventoryUpgrades.wouldStrandItems(inventory, 1), "保留 1 件时第 2 行仍解锁，应允许");
 
-        inventory.setItem(SidePanel.BASE_UNLOCKED, ItemStack.EMPTY);
-        check(upgrade.mayPickup(null), "腾空被解锁的格后应可拔");
+        // 第 3 行（27–35）有东西：只留 2 件会把它锁上（2 件只解锁到 27）。
+        inventory.setItem(InventoryUpgrades.unlockedForItems(2), new ItemStack(Items.STONE));
+        check(InventoryUpgrades.wouldStrandItems(inventory, 2), "第 3 行有物品时不该允许卸到 2 件");
+        check(!InventoryUpgrades.wouldStrandItems(inventory, 3), "保留 3 件时第 3 行仍解锁，应允许");
+        check(InventoryUpgrades.wouldStrandItems(inventory, 1), "只留 1 件时第 3 行也被锁上，应拒绝");
+
+        // 满解锁时任何物品都不会被锁。
+        check(!InventoryUpgrades.wouldStrandItems(inventory, InventoryUpgrades.MAX_ITEMS),
+                "满 4 件时所有行都解锁，不该拦");
     }
 
     private static void migrationMapping() {

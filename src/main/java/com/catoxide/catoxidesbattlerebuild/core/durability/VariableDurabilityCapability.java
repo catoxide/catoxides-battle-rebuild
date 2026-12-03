@@ -1,5 +1,6 @@
 package com.catoxide.catoxidesbattlerebuild.core.durability;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -15,7 +16,10 @@ public class VariableDurabilityCapability implements IVariableDurability {
         if (customMax != null && customMax > 0) {
             return customMax;
         }
-        return stack.getItem().getMaxDamage(stack);
+        // 兜底读 MAX_DAMAGE 组件（与 1.21.1 原版 ItemStack.getMaxDamage 等价）。
+        // 旧写法 stack.getItem().getMaxDamage(stack) 依赖 NeoForge 的 IItemExtension 默认方法，
+        // 在耐久项目 52e21ac 里已确认是历史地雷；这里跟它保持一致直接读组件。
+        return stack.getOrDefault(DataComponents.MAX_DAMAGE, 0);
     }
 
     @Override

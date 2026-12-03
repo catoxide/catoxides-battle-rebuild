@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "configs": [
+    {
+      "id": "degradation",
+      "scope": "COMMON",
+      "file": "durability-pack-common",
+      "defaultTier": "HOT",
+      "sections": [
+        {
+          "key": "degradation",
+          "values": [
+            {
+              "key": "mendingChance",
+              "type": "double",
+              "default": 0.2,
+              "min": 0.0,
+              "max": 1.0,
+              "tier": "HOT",
+              "comment": [
+                "经验修补降耐久：每修复 1 点耐久，按此概率把最大耐久 -1。0=不降，1=必降。",
+                "Mending degradation: per repaired point, chance to reduce max durability by 1."
+              ]
+            },
+            {
+              "key": "anvilRatio",
+              "type": "double",
+              "default": 0.2,
+              "min": 0.0,
+              "max": 1.0,
+              "tier": "HOT",
+              "comment": [
+                "铁砧修复降耐久：最大耐久减少量 = 本次修复量 × 此比例（至少 1）。",
+                "Anvil degradation: max durability reduction = restored amount × this ratio (min 1)."
+              ]
+            },
+            {
+              "key": "mergeLossRatio",
+              "type": "double",
+              "default": 0.05,
+              "min": 0.0,
+              "max": 1.0,
+              "tier": "HOT",
+              "comment": [
+                "相同物品合并：每合并一次，最大耐久减少 当前上限 × 此比例（至少 1）。",
+                "Same-item merge: each merge reduces max durability by current max × this ratio (min 1)."
+              ]
+            },
+            {
+              "key": "mergeFloorRatio",
+              "type": "double",
+              "default": 0.1,
+              "min": 0.0,
+              "max": 1.0,
+              "tier": "HOT",
+              "comment": [
+                "相同物品合并：最大耐久不会被压到 原始上限 × 此比例 以下。",
+                "Same-item merge: max durability never drops below original max × this ratio."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "overrides",
+          "values": [
+            {
+              "key": "mendingOverrides",
+              "type": "string_list",
+              "default": [],
+              "tier": "HOT",
+              "comment": [
+                "按物品覆盖经验修补概率。格式 \"modid:item=0.5\"，未列出的物品用 mendingChance。",
+                "Per-item Mending chance overrides, format \"modid:item=0.5\"."
+              ]
+            },
+            {
+              "key": "anvilOverrides",
+              "type": "string_list",
+              "default": [],
+              "tier": "HOT",
+              "comment": [
+                "按物品覆盖铁砧比例。格式 \"modid:item=0.1\"，未列出的物品用 anvilRatio。",
+                "Per-item anvil ratio overrides, format \"modid:item=0.1\"."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "exempt",
+          "values": [
+            {
+              "key": "exemptItems",
+              "type": "string_list",
+              "default": [],
+              "tier": "HOT",
+              "comment": [
+                "豁免物品：这些物品修复时永不降最大耐久（纪念武器、特殊装备等）。格式 \"modid:item\"。",
+                "Exempt items: these never degrade from repairs. Format \"modid:item\"."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

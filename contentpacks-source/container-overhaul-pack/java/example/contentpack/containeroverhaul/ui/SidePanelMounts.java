@@ -1,12 +1,12 @@
 package example.contentpack.containeroverhaul.ui;
 
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
+import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryPolicies;
 import com.catoxide.catoxidesbattlerebuild.core.ui.AuxPanels;
 import com.catoxide.catoxidesbattlerebuild.core.ui.SlotBookings;
 import example.contentpack.containeroverhaul.ContainerOverhaulPack;
+import example.contentpack.containeroverhaul.chest.UpgradableChestMenu;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -30,7 +30,6 @@ import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.inventory.StonecutterMenu;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -40,7 +39,7 @@ import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 /**
- * 把悬浮物品栏 / 升级板挂到原版容器菜单上。
+ * 把悬浮物品栏挂到原版容器菜单上。
  *
  * <p>挂载范围 = 一支明确的菜单类白名单（{@link #SUPPORTED}）：所有「玩家物品栏在容器内容
  * 下方」的原版容器屏。原版各屏的玩家主栏位置不同（箱子随行数、漏斗在 51、信标在 137），
@@ -51,9 +50,9 @@ import java.util.function.Predicate;
  * {@code inventoryMenu}，由客户端闸门 {@link #setClientGate} 关掉。
  *
  * <p>物品格不另开存储：原版菜单已经挂上 0–35，这里只补第 4 行的 36–44（同一份
- * {@code Inventory}）。槽位不写菜单序号：背包格与升级格都经 {@link SlotBookings#book} 登记，
- * key = 面板/槽位路径，type = 背包/升级。挂载必须两侧对称：服务端用玩家常驻的升级容器，
- * 客户端放同尺寸空容器（内容随后由菜单同步灌入）。
+ * {@code Inventory}）。槽位不写菜单序号：背包格经 {@link SlotBookings#book} 登记，
+ * key = 面板/槽位路径，type = 背包。解锁数不再挂容器：来源是装备中的 Curios 扩容件
+ * （{@code InventoryUpgrades}），{@link View} 只按当前玩家现算。
  */
 public final class SidePanelMounts {
 
@@ -73,21 +72,34 @@ public final class SidePanelMounts {
             DispenserMenu.class, CraftingMenu.class, AbstractFurnaceMenu.class, BrewingStandMenu.class,
             EnchantmentMenu.class, AnvilMenu.class, GrindstoneMenu.class, LoomMenu.class,
             StonecutterMenu.class, CartographyTableMenu.class, SmithingMenu.class, CrafterMenu.class,
-            BeaconMenu.class);
+            BeaconMenu.class, UpgradableChestMenu.class);
 
     /**
-     * 客户端渲染/拖动用：升级容器（解锁数唯一来源）+ 菜单里全部 0–44 物品格 + 4 个升级格。
+     * 客户端渲染/拖动用：菜单里全部 0–44 物品格 + 当前解锁数。
      *
      * <p>槽位坐标是纯客户端字段（不进同步包），所以拖动的实现就是「改这些 {@code x/y}」，
      * 原版 {@code findSlot} 与 {@code renderSlot} 会自动跟着走。服务端不记录本对象。
+     *
+     * <p>解锁数每帧现算（{@link PlayerInventoryPolicies} → Curios 扩容件）：装备/卸下后
+     * 板子行数立刻跟着变，不用重建菜单。
      *
      * @param hotbarY   这一屏原版快捷栏槽位的顶边（相对 guiTop）：悬浮板的快捷栏行钉在这里，
      *                  所以漏斗 / 1 行箱子 / 6 行箱子 / 信标各自和自己的面板对齐，不用按屏配表
      * @param cutHeight 截底线（相对 guiTop，=-1 表示不截）：也必须在 {@code place()} 改槽位坐标
      *                  <b>之前</b>从原版主栏位置算出来，否则第二帧以后读到的是浮板坐标
      */
-    public record View(Container upgrades, List<Slot> itemSlots, List<Slot> upgradeSlots,
-                       int hotbarY, int cutHeight) {}
+    public record View(Player player, List<Slot> itemSlots, int hotbarY, int cutHeight) {
+
+        /** 当前可用的物品格数（0–45）。 */
+        public int unlocked() {
+            return PlayerInventoryPolicies.unlockedItemSlots(player);
+        }
+
+        /** 当前底板行数（快捷栏 1 行 + 已解锁背包行）。 */
+        public int rows() {
+            return SidePanel.boardRows(unlocked());
+        }
+    }
 
     private static final Map<AbstractContainerMenu, View> VIEWS =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -124,7 +136,6 @@ public final class SidePanelMounts {
         }
         Player player = playerInventory.player;
         boolean client = player.level().isClientSide;
-        Container upgrades = client ? new SimpleContainer(SidePanel.UPGRADE_COLS) : Upgrades.of(player);
         int hotbarY = hotbarY(menu, playerInventory);
         int cutHeight = cutHeight(menu, playerInventory);
 
@@ -136,17 +147,8 @@ public final class SidePanelMounts {
                             SidePanel.slotY(hotbarY, containerSlot)));
         }
 
-        List<Slot> upgradeSlots = new ArrayList<>(SidePanel.UPGRADE_COLS);
-        for (int col = 0; col < SidePanel.UPGRADE_COLS; col++) {
-            upgradeSlots.add(SlotBookings.book(menu, SidePanel.upgradeKey(col), SidePanel.UPGRADE_TYPE,
-                    new SidePanel.UpgradeSlot(upgrades, playerInventory, col,
-                            SidePanel.upgradeSlotX(SidePanel.DEFAULT_GUI_WIDTH, col),
-                            SidePanel.upgradeSlotY(hotbarY))));
-        }
-
         if (client) {
-            VIEWS.put(menu, new View(upgrades, itemSlots(menu, playerInventory),
-                    List.copyOf(upgradeSlots), hotbarY, cutHeight));
+            VIEWS.put(menu, new View(player, itemSlots(menu, playerInventory), hotbarY, cutHeight));
         }
     }
 

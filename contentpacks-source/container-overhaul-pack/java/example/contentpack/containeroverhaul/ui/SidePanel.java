@@ -2,37 +2,31 @@ package example.contentpack.containeroverhaul.ui;
 
 import com.catoxide.catoxidesbattlerebuild.core.inventory.PlayerInventoryLayout;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /**
- * 悬浮物品栏与升级板的几何 / 容量规则。
+ * 悬浮物品栏的几何 / 容量规则。
  *
  * <p>物品栏本身仍然是玩家真实的 {@code Inventory}（0–8 快捷栏、9–44 背包四行）；这里只决定
  * 「这一格画在哪一行」和「现在解锁了哪些行」。快捷栏钉在板底，背包行按解锁数量往上长：
  * 9 格 = 只有快捷栏，18 = 快捷栏 + 第 1 行，……，45 = 快捷栏 + 4 行。
  *
+ * <p><b>解锁数不在这里算</b>：来源是装备中的 Curios 扩容件（每件 +1 行），见
+ * {@code curios/InventoryUpgrades}；本类只提供「解锁数 → 行数 / 板高 / 是否可用」的纯几何换算。
+ *
  * <p>底板不读整板贴图：运行时按 {@code panel_skin.png} 九宫格现拼、用原版 slot 精灵补格底
  * （见 {@code PanelPainter}），宽度固定 170；{@code board_1..board_5.png} 只作为校验
  * 「现拼结果 = 烘出来的样子」的参照物。行数 = 1（快捷栏）+ 已解锁背包行；背包行之间紧贴，
  * 快捷栏单独往下让开 {@link #HOTBAR_GAP} —— 原版快捷栏（y=142）与主栏底行（y=120）之间正是 22px。
- * 升级板仍是一块 4 格浮板，挂在快捷栏下方。
  *
- * <p>槽位不写菜单序号：背包第 4 行与升级槽都经 {@code SlotBookings} 登记，序号由登记处分配。
- * 旧侧面板的 45 格储物已取消；{@link PanelStorage} 只作为迁移来源保留旧布局
- * （0–44 储物、45–48 升级），所以 {@link #UPGRADE_START} / {@link #COUNT} 仍指向旧容器。
+ * <p>槽位不写菜单序号：背包第 4 行经 {@code SlotBookings} 登记，序号由登记处分配。
+ * 旧侧面板的 45 格储物已取消；{@link PanelStorage} 只作为迁移来源保留旧布局（0–44 储物），
+ * 所以 {@link #LEGACY_STORAGE_SLOTS} 仍指向旧容器。
  */
 public final class SidePanel {
 
     public static final String NAMESPACE = "container-overhaul-pack";
     public static final ResourceLocation BACKPACK_TYPE =
             ResourceLocation.fromNamespaceAndPath(NAMESPACE, "side_panel/backpack");
-    public static final ResourceLocation UPGRADE_TYPE =
-            ResourceLocation.fromNamespaceAndPath(NAMESPACE, "side_panel/upgrade");
 
     public static final int SLOT_PITCH = 18;
     public static final int ROW_SLOTS = 9;
@@ -69,15 +63,8 @@ public final class SidePanel {
      */
     public static final int DEFAULT_HOTBAR_Y = 142;
 
-    /** 升级板：4 格一行，独立浮板，挂在快捷栏下方，位置不随背包行数变。 */
-    public static final int UPGRADE_COLS = 4;
-    public static final int UPGRADE_INSET = 4;
-    public static final int UPGRADE_WIDTH = UPGRADE_INSET * 2 + UPGRADE_COLS * SLOT_PITCH;
-    public static final int UPGRADE_HEIGHT = UPGRADE_INSET * 2 + SLOT_PITCH;
-    public static final int UPGRADE_GAP = 2;
-
-    public static final int BASE_UNLOCKED = 9;
-    public static final int UNLOCK_PER_UPGRADE = 9;
+    /** 只有快捷栏时的可用格数（没有扩容件）。 */
+    public static final int BASE_UNLOCKED = ROW_SLOTS;
 
     /**
      * 截底线（相对 guiTop）由各屏自己的玩家主栏位置推：见 {@code ContainerCut}。
@@ -93,53 +80,41 @@ public final class SidePanel {
                 && containerSlot < PlayerInventoryLayout.HOTBAR_SLOTS + ROW_SLOTS * VANILLA_MAIN_ROWS;
     }
 
-    /** 旧 {@link PanelStorage} 容器的布局（仅迁移用）：0–44 储物、45–48 升级。 */
-    public static final int UPGRADE_START = MAX_ITEM_SLOTS;
-    public static final int COUNT = MAX_ITEM_SLOTS + UPGRADE_COLS;
+    /** 旧 {@link PanelStorage} 容器的布局（仅迁移用）：0–44 储物；45–48 的旧升级槽直接丢弃。 */
+    public static final int LEGACY_STORAGE_SLOTS = MAX_ITEM_SLOTS;
 
-    private SidePanel() {}
-
-    /** 4 格升级容器的下标 0–3。 */
-    public static int unlockedCount(Container upgrades) {
-        int unlocked = BASE_UNLOCKED;
-        for (int i = 0; i < UPGRADE_COLS; i++) {
-            if (!upgrades.getItem(i).isEmpty()) {
-                unlocked += UNLOCK_PER_UPGRADE;
-            }
-        }
-        return Math.min(unlocked, MAX_ITEM_SLOTS);
+    private SidePanel() {
     }
 
-    public static int unlockedCountWithout(Container upgrades, int excludedUpgrade) {
-        int unlocked = BASE_UNLOCKED;
-        for (int i = 0; i < UPGRADE_COLS; i++) {
-            if (i != excludedUpgrade && !upgrades.getItem(i).isEmpty()) {
-                unlocked += UNLOCK_PER_UPGRADE;
-            }
-        }
-        return Math.min(unlocked, MAX_ITEM_SLOTS);
+    /** 已解锁的格数里能不能放东西（{@code containerSlot} 从 0 起）。 */
+    public static boolean canHold(int containerSlot, int unlocked) {
+        return containerSlot >= 0 && containerSlot < unlocked;
     }
 
     /** 已解锁的背包行数（0–4）。 */
-    public static int backpackRows(Container upgrades) {
-        return unlockedCount(upgrades) / ROW_SLOTS - 1;
+    public static int backpackRows(int unlocked) {
+        return Math.max(0, Math.min(unlocked, MAX_ITEM_SLOTS) / ROW_SLOTS - 1);
+    }
+
+    /**
+     * 「存储行」在容器下标里的闭区间 {@code [first, last]}：从第 1 个背包格（9）到最后一个已解锁格。
+     *
+     * <p>给第三方排序 mod（IPN）喂槽位模型用。{@code last < first} 表示空区间（只有快捷栏时）。
+     * 第 4 行（36–44）属同一连续区间，不需要单独分支。
+     */
+    public static int[] storageRange(int unlocked) {
+        int first = ROW_SLOTS;
+        int clamped = Math.max(0, Math.min(unlocked, MAX_ITEM_SLOTS));
+        return new int[]{first, Math.max(first - 1, clamped - 1)};
     }
 
     /** 底板行数 = 快捷栏 1 行 + 已解锁背包行（1–5）。 */
-    public static int boardRows(Container upgrades) {
-        return backpackRows(upgrades) + 1;
-    }
-
-    public static boolean canHold(int containerSlot, Container upgrades) {
-        return containerSlot >= 0 && containerSlot < unlockedCount(upgrades);
+    public static int boardRows(int unlocked) {
+        return backpackRows(unlocked) + 1;
     }
 
     public static ResourceLocation backpackKey(int containerSlot) {
         return ResourceLocation.fromNamespaceAndPath(NAMESPACE, "side_panel/backpack/" + containerSlot);
-    }
-
-    public static ResourceLocation upgradeKey(int col) {
-        return ResourceLocation.fromNamespaceAndPath(NAMESPACE, "side_panel/upgrade/" + col);
     }
 
     /** 整块板的左边缘（相对 guiLeft）：贴在容器面板右边外面。 */
@@ -174,50 +149,5 @@ public final class SidePanel {
     public static int slotY(int hotbarY, int containerSlot) {
         int row = slotRow(containerSlot);
         return hotbarY - row * ROW_PITCH - (row > 0 ? HOTBAR_GAP : 0) + 1;
-    }
-
-    public static int upgradePanelY(int hotbarY) {
-        return hotbarY + ROW_PITCH + ROW_INSET + UPGRADE_GAP;
-    }
-
-    public static int upgradeSlotX(int guiWidth, int col) {
-        return boardX(guiWidth) + UPGRADE_INSET + 1 + col * SLOT_PITCH;
-    }
-
-    public static int upgradeSlotY(int hotbarY) {
-        return upgradePanelY(hotbarY) + UPGRADE_INSET + 1;
-    }
-
-    /**
-     * 升级槽：容器是 4 格升级容器（不是物品栏）。
-     *
-     * <p>拔掉升级会把后面的背包行重新锁上；那些格里还有东西时不许拔 —— 锁住的格取不出来，
-     * 等于把物品藏进一个玩家打不开的地方。所以这里直接看玩家物品栏的占用情况，
-     * 而不是看旧侧面板的储物格。
-     */
-    public static final class UpgradeSlot extends Slot {
-
-        private final Inventory playerInventory;
-
-        public UpgradeSlot(Container upgrades, Inventory playerInventory, int index, int x, int y) {
-            super(upgrades, index, x, y);
-            this.playerInventory = playerInventory;
-        }
-
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-            return stack.is(Items.CHEST);
-        }
-
-        @Override
-        public boolean mayPickup(Player player) {
-            int remaining = unlockedCountWithout(this.container, this.getContainerSlot());
-            for (int i = remaining; i < MAX_ITEM_SLOTS; i++) {
-                if (!this.playerInventory.getItem(i).isEmpty()) {
-                    return false;
-                }
-            }
-            return super.mayPickup(player);
-        }
     }
 }
