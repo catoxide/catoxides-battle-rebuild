@@ -1,0 +1,231 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "min": 1,
+    "max": 3,
+    "type": "minecraft:uniform"
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:lapis_lazuli",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 32,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:emerald",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 24,
+        "max": 48,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 4,
+        "max": 8,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:brass_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 24,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:rose_quartz",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 24,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "createbigcannons:bronze_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 16,
+        "max": 32,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "createbigcannons:hardened_nitro",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 5,
+        "max": 10,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "createbigcannons:steel_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 8,
+        "max": 16,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:golden_carrot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 8,
+        "max": 24,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:golden_apple",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 2,
+        "max": 5,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:enchanted_golden_apple"
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:netherite_scrap",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 2,
+        "max": 4,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:totem_of_undying",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 1,
+        "max": 1,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:experience_bottle",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 24,
+        "max": 36,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:empty",
+     "weight": 200
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "weight": 50,
+     "functions": [
+      {
+       "function": "minecraft:enchant_with_levels",
+       "options": "#minecraft:on_random_loot",
+       "levels": 40
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "quark:ancient_tome",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "quark:tome_enchant"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

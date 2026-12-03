@@ -1,0 +1,36 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:pistol_bolt_precise_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:auto_9mm_precise_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:auto_58x42_precise_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:sa_12g_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:auto_45_precise_blueprint",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:blueprint/bolt/t2"
+}

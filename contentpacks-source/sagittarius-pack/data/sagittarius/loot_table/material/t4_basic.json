@@ -1,0 +1,182 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "min": 1,
+    "max": 2,
+    "type": "minecraft:uniform"
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:gold_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 14,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:lapis_lazuli",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 32,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:zinc_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 18,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:emerald",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 32,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 4,
+        "max": 8,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:brass_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 24,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:rose_quartz",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 10,
+        "max": 20,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "createbigcannons:bronze_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 10,
+        "max": 20,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "createbigcannons:hardened_nitro",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 3,
+        "max": 8,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "createbigcannons:steel_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 4,
+        "max": 12,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:golden_carrot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 4,
+        "max": 16,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:experience_bottle",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 24,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:sa_308_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:auto_556x45_precise_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:auto_762x39_precise_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:auto_9mm_adv_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:auto_545x39_precise_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:auto_308_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:pin_40mm_blueprint",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:blueprint/bolt/t3"
+}

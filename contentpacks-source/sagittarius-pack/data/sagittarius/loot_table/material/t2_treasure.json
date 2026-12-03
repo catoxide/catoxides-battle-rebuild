@@ -1,0 +1,993 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "min": 3,
+    "max": 5
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 16
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:andesite_alloy",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 18
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:gold_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 16
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:lapis_lazuli",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 6,
+        "max": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:redstone",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 16,
+        "max": 24
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:zinc_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 12,
+        "max": 16
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:emerald",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 6,
+        "max": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 2,
+        "max": 8
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:brass_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 8,
+        "max": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:rose_quartz",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 6,
+        "max": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "createbigcannons:bronze_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 8,
+        "max": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "create:experience_nugget",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 24,
+        "max": 32
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.75
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:iron_helmet",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:iron_chestplate",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:iron_leggings",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:iron_boots",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:golden_helmet",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:golden_chestplate",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:golden_leggings",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:golden_boots",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:iron_pickaxe",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:iron_axe",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:iron_sword",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_longsword",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_twinblade",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_rapier",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_katana",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_sai",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_spear",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_glaive",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_warglaive",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_cutlass",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_claymore",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_greathammer",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_greataxe",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_chakram",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_scythe",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:iron_halberd",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:golden_pickaxe",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:golden_axe",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "minecraft:golden_sword",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_longsword",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_twinblade",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_rapier",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_katana",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_sai",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_spear",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_glaive",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_warglaive",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_cutlass",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_claymore",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_greathammer",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_greataxe",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_chakram",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_scythe",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "minecraft:group",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "simplyswords:gold_halberd",
+       "functions": [
+        {
+         "function": "minecraft:enchant_with_levels",
+         "levels": {
+          "min": 20,
+          "max": 30
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 2,
+   "entries": [
+    {
+     "type": "minecraft:empty",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:enchant_with_levels",
+       "options": "#minecraft:on_random_loot",
+       "levels": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

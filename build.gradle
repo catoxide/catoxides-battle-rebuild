@@ -198,6 +198,12 @@ dependencies {
     // Spark-Core for bedrock model loading and server-side bone calculation
     implementation files("libs/spark-core.jar")
 
+    // Quark (硬依赖) — 提供古卷 loot function `quark:tome_enchant`。
+    // biolith 已打包在 Quark jar 内 (META-INF/jarjar/biolith-neoforge-3.0.10.jar)，无需单独加。
+    // zeta 为 Quark 的 required 依赖，需一起加载。
+    implementation files("libs/quark-4.1-479.jar")
+    implementation files("libs/zeta-1.1-40.jar")
+
     // Curios API（compileOnly：只借 API 编译；运行期由 mods/ 里的 Curios mod 提供）。
     // 只拿 -api.jar，不把实现类带进编译 classpath。9.5.1 的 neoforge 区间是 [21.1.60,)，本树 241 可用。
     compileOnly files("libs/curios-api.jar")
