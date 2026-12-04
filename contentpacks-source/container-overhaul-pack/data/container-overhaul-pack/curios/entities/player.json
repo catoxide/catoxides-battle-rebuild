@@ -12,6 +12,7 @@
     "ring",
     "belt",
     "charm",
-    "curio"
+    "curio",
+    "test_slot"
   ]
 }

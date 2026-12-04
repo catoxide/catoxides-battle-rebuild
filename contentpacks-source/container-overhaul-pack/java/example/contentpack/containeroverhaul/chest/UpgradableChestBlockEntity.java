@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -77,6 +78,18 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
         super(UpgradableChests.CHEST_ENTITY.get(), pos, state);
     }
 
+    /**
+     * 区块加载完成后补一次外观同步：老存档的 blockstate 没有 tier/display 属性，
+     * 读档后按 BE 里的档位/展示槽补上（onLoad 时 level 已挂好，避免在 loadAdditional 里 setBlock）。
+     */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (this.level != null && !this.level.isClientSide) {
+            syncAppearance();
+        }
+    }
+
     // ============================================================
     // 容量 / 升级
     // ============================================================
@@ -103,6 +116,7 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
                     this.worldPosition.getZ() + 0.5,
                     display.copy());
             display = ItemStack.EMPTY;
+            syncAppearance();
             setChanged();
         }
     }
@@ -123,6 +137,7 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
             return false;
         }
         tierOrdinal = tier().next().ordinal();
+        syncAppearance();
         setChanged();
         syncToClient();
         return true;
@@ -266,6 +281,23 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
         }
     }
 
+    /**
+     * 把档位 / 展示槽状态写回 blockstate（{@code tier} / {@code display}），静态模型据此选贴图。
+     * 用 UPDATE_CLIENTS：只同步客户端，不触发邻居更新，避免每次换贴图连锁更新。
+     */
+    private void syncAppearance() {
+        if (this.level == null) {
+            return;
+        }
+        BlockState current = this.getBlockState();
+        BlockState next = current
+                .setValue(UpgradableChestBlock.TIER, tier().ordinal())
+                .setValue(UpgradableChestBlock.DISPLAY, !display.isEmpty());
+        if (!next.equals(current)) {
+            this.level.setBlock(this.worldPosition, next, Block.UPDATE_CLIENTS);
+        }
+    }
+
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return saveWithoutMetadata(registries);
@@ -304,6 +336,7 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
                 return ItemStack.EMPTY;
             }
             ItemStack result = display.split(amount);
+            syncAppearance();
             setChanged();
             syncToClient();
             return result;
@@ -313,6 +346,7 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
         public ItemStack removeItemNoUpdate(int slot) {
             ItemStack result = display;
             display = ItemStack.EMPTY;
+            syncAppearance();
             setChanged();
             syncToClient();
             return result;
@@ -324,6 +358,7 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
             if (stack.getCount() > getMaxStackSize()) {
                 stack.setCount(getMaxStackSize());
             }
+            syncAppearance();
             setChanged();
             syncToClient();
         }
@@ -336,6 +371,7 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
         @Override
         public void clearContent() {
             display = ItemStack.EMPTY;
+            syncAppearance();
             setChanged();
             syncToClient();
         }
