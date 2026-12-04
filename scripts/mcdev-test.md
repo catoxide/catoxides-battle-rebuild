@@ -38,6 +38,7 @@ gradlew jar --offline            # 构建当前 worktree 的 jar
 | `gen-l2.json` | 生成的方块/实体断言：`create:` 方块 写入→回读→复原、`catoxidesbattlerebuild:` 生物 summon→find→kill（20 条） |
 | `drop-smoke.json` | **实际掉落**：钻石矿破坏掉钻石；带 `LootTable` 的容器破坏时掉出内容（容器本体 + 随机内容，用 `min` 断数量） |
 | `container-smoke.json` | 容器内容读取（`/block/container`）：槽位/数量/总量，非容器 400 |
+| `vault-smoke.json` | 原版宝库：插 trial_key → 钥匙被吃 → ejecting → 地上刷战利品（需服务端+客户端同时在场） |
 | `regression.json` | 框架自身回归（8 条），与本 mod 无关 |
 
 ## 3. 端口（这就是「调试端口」的落点）
