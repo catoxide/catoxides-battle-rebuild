@@ -341,11 +341,6 @@
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:runic_tablet",
-     "weight": 1
-    },
-    {
-     "type": "minecraft:item",
      "name": "supplementaries:antique_ink",
      "weight": 3,
      "functions": [

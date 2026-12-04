@@ -537,11 +537,6 @@
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:runic_tablet",
-     "weight": 1
-    },
-    {
-     "type": "minecraft:item",
      "name": "supplementaries:ash",
      "weight": 15,
      "functions": [
