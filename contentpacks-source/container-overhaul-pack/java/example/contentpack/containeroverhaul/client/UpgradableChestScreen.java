@@ -2,10 +2,14 @@ package example.contentpack.containeroverhaul.client;
 
 import example.contentpack.containeroverhaul.chest.UpgradableChestMenu;
 import example.contentpack.containeroverhaul.ui.SidePanelMounts;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 
 /**
@@ -53,19 +57,31 @@ public class UpgradableChestScreen extends AbstractContainerScreen<UpgradableChe
             }
             PanelPainter.paintSlot(graphics, this.leftPos + slot.x - 1, this.topPos + slot.y - 1);
         }
+
+        // 空槽的"虚影"提示（和原版装备/副手槽一样）：贴图来自 texture-forge 的 GUI 流水线，
+        // 槽 ↔ 贴图的对应关系走菜单里的 slotHints() 接入口，屏幕不再写死画什么。
+        for (UpgradableChestMenu.SlotHint hint : this.menu.slotHints()) {
+            Slot slot = hint.slot();
+            if (slot.getItem().isEmpty()) {
+                paintGhost(graphics, this.leftPos + slot.x, this.topPos + slot.y, hint.ghost());
+            }
+        }
+    }
+
+    /** 按 Curios 同款方式画槽位图标：图标是方块图集里的 sprite，用 sprite 重载 blit（不是按路径 blit）。 */
+    private void paintGhost(GuiGraphics graphics, int x, int y, ResourceLocation spriteId) {
+        TextureAtlasSprite sprite = Minecraft.getInstance()
+                .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(spriteId);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 0.35F);
+        graphics.blit(x, y, 0, 16, 16, sprite);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
-        label(graphics, this.menu.displaySlot(), "container.sagittarius.chest.display");
-        label(graphics, this.menu.upgradeSlot(), "container.sagittarius.chest.upgrade");
-    }
-
-    /** 展示 / 升级两个特殊槽的上方小标；坐标是面板局部坐标（Pose 已平移到面板原点）。 */
-    private void label(GuiGraphics graphics, Slot slot, String key) {
-        Component text = Component.translatable(key);
-        int width = this.font.width(text);
-        graphics.drawString(this.font, text, slot.x + 9 - width / 2, slot.y - 10, 0x404040, false);
+        // 展示 / 升级的提示改成槽内虚影（见 renderBg 的 paintDisplayGhost / paintUpgradeGhost），
+        // 不再画文字标签 —— 英文 Display/Upgrade 会互相压住、也会压到标题。
     }
 }

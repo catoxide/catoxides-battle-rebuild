@@ -638,6 +638,26 @@ window.ItemBlockEditor = (function () {
         typeSel.dataset.k = 'model.type';
         const texIn = inText(m.texture || '', isBlock ? 'block/<id>' : 'item/<id>', '贴图相对路径（assets/<ns>/textures/ 下），支持完整 RL');
         texIn.dataset.k = 'model.texture';
+
+        // 像素贴图（texture-forge）：画完「贴到物品」会回填上面的纹理输入框；变体 = 同 id 的多版 PNG
+        const drawBtn = el('button', 'btn ghost', '🎨 画贴图');
+        drawBtn.type = 'button';
+        drawBtn.title = '打开像素贴图编辑器（画完点「贴到物品」，引用自动回填这里）';
+        drawBtn.style.flex = 'none';
+        drawBtn.addEventListener('click', () => { openForge(d.id, texIn.value.trim()); });
+        const varSel = el('select', 'f-input');
+        varSel.style.flex = '1';
+        varSel.title = '同一 id 的多版贴图：assets/<ns>/textures/<类型>/<id>*.png';
+        varSel.addEventListener('change', () => {
+            if (!varSel.value) return;
+            texIn.value = varSel.value;
+            onDefMutated();
+        });
+        const texTools = el('div', 'row');
+        texTools.style.marginTop = '4px';
+        texTools.appendChild(drawBtn);
+        texTools.appendChild(varSel);
+
         const fileIn = inText(m.file || '', '缺省 = id', '模型文件名（models/block/<file>.json）');
         fileIn.dataset.k = 'model.file';
         fileIn.style.display = isBlock ? '' : 'none';
@@ -676,6 +696,7 @@ window.ItemBlockEditor = (function () {
         wrap.appendChild(section('模型（→ assets/<ns>/models/' + (isBlock ? 'block' : 'item') + '/）',
             field('类型', typeSel),
             field('纹理', texIn),
+            texTools,
             isBlock ? field('模型文件名', fileIn) : null,
             isBlock ? field('物品模型指向（可选）', itemFileIn) : null,
             cubeRow,
@@ -689,6 +710,7 @@ window.ItemBlockEditor = (function () {
                 ? window.ItemBlockSchema.buildBlockModelJson(d)
                 : window.ItemBlockSchema.buildItemModelJson(d, 'item')),
         ));
+        refreshVariants(varSel, texIn);
         return wrap;
     }
 
@@ -846,6 +868,69 @@ window.ItemBlockEditor = (function () {
         }
     }
 
+    // ---------- 像素贴图（texture-forge）----------
+    /** 错误 → 人话（DSH 宿主把失败包成 {code,message}，直接拼会变成 [object Object]） */
+    function forgeErrText(e) {
+        return window.errText ? window.errText(e) : (e && e.message ? String(e.message) : String(e));
+    }
+
+    /** 打开像素贴图编辑器，带上当前条目的上下文（包/命名空间/类型/id/现有贴图） */
+    async function openForge(id, texture) {
+        try {
+            const ns = (S.def && S.def.namespace) || (S.pack && S.pack.name ? String(S.pack.name).replace(/-/g, '_') : '');
+            const r = await window.api.openTextureForge({
+                pack: S.pack && S.pack.name,
+                namespace: ns,
+                kind: S.kind,
+                id: id || 'texture',
+                texture: texture || '',
+            });
+            if (r && !r.ok) {
+                const hint = window.errHint ? window.errHint(r.error) : '';
+                window.showError('打开像素贴图编辑器失败: ' + forgeErrText(r.error) + hint);
+            }
+        } catch (e) {
+            window.showError('打开像素贴图编辑器失败: ' + forgeErrText(e));
+        }
+    }
+
+    /** 变体下拉：扫描 assets/<ns>/textures/<kind>/<id>*.png（同一条目的多版贴图） */
+    async function refreshVariants(varSel, texIn) {
+        if (!S.pack || !S.pack.name || !S.def) return;
+        const d = S.def;
+        const ns = d.namespace || String(S.pack.name).replace(/-/g, '_');
+        try {
+            const r = await window.api.listItemTextures({ pack: S.pack.name, kind: S.kind, ns, id: d.id || '' });
+            if (!r || !r.ok) return;
+            const cur = (texIn.value || '').trim();
+            varSel.innerHTML = '';
+            const head = el('option', '', '变体（' + r.data.length + '）');
+            head.value = '';
+            varSel.appendChild(head);
+            for (const it of r.data) {
+                const o = el('option', '', it.name);
+                o.value = it.ref;
+                varSel.appendChild(o);
+            }
+            if (cur && r.data.some((x) => x.ref === cur)) varSel.value = cur;
+        } catch { /* 扫描失败不影响编辑 */ }
+    }
+
+    /** 「贴到物品」回调：像素贴图编辑器写完 PNG 后把引用塞回当前条目（不直接改盘上的 JSON） */
+    function applyTextureFromForge(p) {
+        if (!S.def || !S.pack) return;
+        if (!p || p.pack !== S.pack.name) return;
+        if ((p.kind || 'item') !== S.kind) return;
+        if (p.id && S.def.id && p.id !== S.def.id) return;
+        S.def.model = S.def.model || {};
+        S.def.model.texture = p.ref;
+        const inp = document.querySelector('[data-k="model.texture"]');
+        if (inp) inp.value = p.ref;
+        onDefMutated();
+        statusMsg('已套用贴图 ' + p.ref + '（点「保存」暂存 / 「导出原版」写包）', true);
+        renderTitle();
+    }
+
     // ---------- 初始化 ----------
     function init(handlers) {
         S.handlers = handlers || {};
@@ -857,5 +942,5 @@ window.ItemBlockEditor = (function () {
         if (delBtn) delBtn.addEventListener('click', remove);
     }
 
-    return { open, close, hasActiveTab, init };
+    return { open, close, hasActiveTab, init, applyTextureFromForge };
 })();

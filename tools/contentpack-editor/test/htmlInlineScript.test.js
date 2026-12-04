@@ -22,6 +22,7 @@ const HTML_FILES = [
     'src/piece-editor.html',
     'model-editor/index.html',
     'texture-editor/index.html',
+    'texture-forge/ui/index.html',
 ];
 
 for (const rel of HTML_FILES) {

@@ -72,6 +72,38 @@
      "value": "sagittarius:eye/sea"
     }
    ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "sagittarius:special/runic_tablet"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "sagittarius:special/heart_fragment"
+    }
+   ]
   }
  ]
 }

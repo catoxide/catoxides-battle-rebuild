@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<!-- 与其他编辑器窗口同款 CSP：脚本只能走外部文件（内联会被静默屏蔽） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+<title>像素贴图编辑器</title>
+<link rel="stylesheet" href="../../src/styles.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: #14161c; color: #e2e8f0; font: 12px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .tf-root { display: flex; flex-direction: column; height: 100vh; }
+  .tf-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.1); flex: none; flex-wrap: wrap; row-gap: 6px; }
+  .tf-top label { display: flex; align-items: center; gap: 4px; color: #94a3b8; white-space: nowrap; flex: none; }
+  .tf-top .btn { flex: none; }
+  .tf-top select#tfSpecList { min-width: 110px; }
+  .tf-top input, .tf-top select { background: #0f1117; color: #e2e8f0; border: 1px solid rgba(255,255,255,.14); border-radius: 4px; padding: 3px 6px; font-size: 12px; }
+  .tf-top input { width: 150px; }
+  .tf-main { display: flex; flex: 1; min-height: 0; }
+  .tf-tools { width: 132px; flex: none; padding: 8px; border-right: 1px solid rgba(255,255,255,.1); overflow: auto; }
+  .tf-side { width: 240px; flex: none; padding: 8px; border-left: 1px solid rgba(255,255,255,.1); overflow: auto; }
+  .tf-canvaswrap { flex: 1; min-width: 0; overflow: auto; display: flex; align-items: center; justify-content: center; background: #0d0f14; }
+  #tfCanvas { image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+  .tf-btn { display: block; width: 100%; box-sizing: border-box; margin: 0 0 5px; padding: 5px 7px; background: #23262f; color: #cbd5e1; border: 1px solid rgba(255,255,255,.12); border-radius: 4px; cursor: pointer; font-size: 12px; text-align: left; }
+  .tf-btn:hover { background: #2c3040; }
+  .tf-btn.active { background: rgba(56,189,248,.2); border-color: #38bdf8; color: #e0f2fe; }
+  .tf-btn.primary { background: #2563eb; border-color: #3b82f6; color: #fff; text-align: center; font-weight: 600; }
+  .tf-btn.primary:hover { background: #1d4ed8; }
+  .tf-row { display: flex; gap: 5px; align-items: center; margin-bottom: 6px; }
+  .tf-row .tf-btn { margin: 0; flex: 1; text-align: center; }
+  .tf-h { margin: 10px 0 5px; color: #7dd3fc; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+  .tf-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .tf-swatch { aspect-ratio: 1; border-radius: 3px; border: 1px solid rgba(255,255,255,.18); cursor: pointer; position: relative; }
+  .tf-swatch.active { outline: 2px solid #facc15; outline-offset: 1px; }
+  .tf-swatch.transparent { background: repeating-conic-gradient(#3a3a41 0 25%, #2a2a30 0 50%) 0 0 / 8px 8px; }
+  .tf-chip { flex: none; width: 30px; height: 22px; border-radius: 4px; border: 1px solid rgba(255,255,255,.25); }
+  .tf-status { flex: none; display: flex; gap: 14px; align-items: center; padding: 5px 10px; border-top: 1px solid rgba(255,255,255,.1); color: #94a3b8; font-size: 11px; }
+  .tf-status .err { color: #f87171; font-weight: 600; }
+  .tf-status .ok { color: #4ade80; }
+  .tf-status .warn { color: #facc15; }
+  .tf-refprev img { max-width: 100%; image-rendering: pixelated; border: 1px solid rgba(255,255,255,.15); border-radius: 3px; margin-top: 6px; }
+  .tf-note { color: #6b7280; font-size: 11px; }
+  .tf-sep { width: 1px; height: 18px; background: rgba(255,255,255,.12); }
+</style>
+</head>
+<body>
+<div class="tf-root">
+  <div class="tf-top">
+    <label>包 <select id="tfPack"></select></label>
+    <label>类型 <select id="tfKind"><option value="item">物品</option><option value="block">方块</option><option value="gui">GUI</option></select></label>
+    <label>名称 <input id="tfName" value="texture" title="贴图名；版本可用 <id>_v2 这类后缀"></label>
+    <span class="tf-sep"></span>
+    <label>尺寸 <select id="tfSize"><option>16</option><option>32</option><option>64</option><option>128</option></select></label>
+    <button id="tfNew" class="btn">新建</button>
+    <label>打开 <select id="tfSpecList"></select></label>
+    <button id="tfSaveSpec" class="btn">保存 spec</button>
+    <button id="tfApply" class="btn">贴到物品</button>
+  </div>
+  <div class="tf-main">
+    <div class="tf-tools">
+      <div class="tf-h">工具</div>
+      <button class="tf-btn active" data-tool="brush">画笔 (B)</button>
+      <button class="tf-btn" data-tool="eraser">橡皮 (E)</button>
+      <button class="tf-btn" data-tool="fill">填充 (G)</button>
+      <button class="tf-btn" data-tool="pick">吸管 (I)</button>
+      <div class="tf-h">笔刷</div>
+      <select id="tfBrushSize" style="width:100%;background:#0f1117;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:3px">
+        <option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option>
+      </select>
+      <div class="tf-h">历史</div>
+      <div class="tf-row"><button id="tfUndo" class="tf-btn">撤销</button><button id="tfRedo" class="tf-btn">重做</button></div>
+      <div class="tf-h">缩放</div>
+      <div class="tf-row"><button id="tfZoomOut" class="tf-btn">−</button><button id="tfFit" class="tf-btn">适应</button><button id="tfZoomIn" class="tf-btn">+</button></div>
+      <div class="tf-h">主/副色</div>
+      <div class="tf-row"><div id="tfFg" class="tf-chip" title="左键颜色"></div><div id="tfBg" class="tf-chip" title="右键颜色"></div><button id="tfSwap" class="tf-btn" style="flex:none">X</button></div>
+    </div>
+    <div class="tf-canvaswrap" id="tfCanvasWrap"><canvas id="tfCanvas"></canvas></div>
+    <div class="tf-side">
+      <div class="tf-h" style="color:#e2e8f0;letter-spacing:.06em">暂存与贴图</div>
+
+      <div class="tf-h">目标条目</div>
+      <div class="tf-row"><select id="tfTarget" style="flex:1;min-width:0;background:#0f1117;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:3px 6px"></select></div>
+      <div class="tf-row"><button id="tfTargetLoad" class="tf-btn">切换到这个条目</button></div>
+
+      <div class="tf-h">作品（暂存）<span id="tfStageCount" class="tf-note"></span></div>
+      <div class="tf-row"><select id="tfStage" style="flex:1;min-width:0;background:#0f1117;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:3px 6px"></select></div>
+      <div class="tf-row"><button id="tfStageSave" class="tf-btn">暂存当前</button><button id="tfStageOpen" class="tf-btn">打开</button></div>
+      <div class="tf-row"><button id="tfStageExport" class="tf-btn">导出到包</button><button id="tfStageDel" class="tf-btn">删除</button></div>
+
+      <div class="tf-h">贴图库 <span id="tfLibCount" class="tf-note"></span></div>
+      <div class="tf-row"><select id="tfLib" style="flex:1;min-width:0;background:#0f1117;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:3px 6px"></select></div>
+      <div class="tf-row"><button id="tfLibOpen" class="tf-btn">打开选中贴图</button></div>
+
+      <div class="tf-h">色板 <span id="tfColorCount" class="tf-note"></span></div>
+      <div id="tfPalette" class="tf-swatches"></div>
+      <button id="tfAddColor" class="tf-btn" style="margin-top:6px">+ 加入当前色</button>
+
+      <div class="tf-h">参考贴图取色</div>
+      <div class="tf-row"><input id="tfRefInput" placeholder="minecraft:item/iron_ingot" style="flex:1;min-width:0;background:#0f1117;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:3px 6px"></div>
+      <div class="tf-row"><button id="tfRefBtn" class="tf-btn">取色</button><button id="tfRefFile" class="tf-btn">选择 PNG…</button></div>
+      <div id="tfRefPreview" class="tf-refprev"></div>
+      <div id="tfRefInfo" class="tf-note"></div>
+
+      <div class="tf-h">说明</div>
+      <div class="tf-note">左键主色 / 右键副色；spec 存到包内 textures/&lt;名称&gt;.json。<br>
+        「贴到物品」写入 assets/&lt;ns&gt;/textures/&lt;类型&gt;/&lt;名称&gt;.png 并把引用填回物品编辑器。</div>
+    </div>
+  </div>
+  <div class="tf-status">
+    <span id="tfStatusSize">—</span>
+    <span id="tfStatusCursor"></span>
+    <span id="tfStatusColors"></span>
+    <span id="tfStatusIssues"></span>
+    <span id="tfStatusMsg"></span>
+  </div>
+</div>
+<script src="../../src/lib/errorCapture.js"></script>
+<script src="../../src/lib/errText.js"></script>
+<script src="../../texture-editor/core/bytes.js"></script>
+<script src="../../model-editor/ui/pixelEditor.js"></script>
+<script src="../core/color.js"></script>
+<script src="../core/spec.js"></script>
+<script src="../core/render.js"></script>
+<script src="../core/report.js"></script>
+<script src="../core/palette.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
