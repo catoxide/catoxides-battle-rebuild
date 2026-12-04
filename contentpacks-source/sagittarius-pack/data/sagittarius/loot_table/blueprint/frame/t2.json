@@ -1,0 +1,71 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_m249_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_mp5_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_rpk_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_aug_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_type81_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_qbz95_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_m870_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_spr15_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_g36_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_m1014_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_ak74m_blueprint",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:frame_ak103_blueprint",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:blueprint/frame/t2"
+}

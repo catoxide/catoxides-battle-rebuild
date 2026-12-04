@@ -293,6 +293,75 @@ function listStaged(packName) {
     return items;
 }
 
+// ---------- 作品暂存：画好的贴图（spec 可选；有 spec 时 PNG 由 spec 渲染） ----------
+// 与其它草稿不同，作品不会随「导出」被消费：它是一份可以反复打开/改/贴给任意条目的资产，
+// 只有显式「删除」或「导出到包」才离开暂存区。
+
+function textureStagingDir(packName) {
+    return path.join(packStagingDir(packName), 'textures');
+}
+
+/**
+ * 存一张作品。
+ * @param {string} packName
+ * @param {{name:string, spec?:object, pngBuf?:Buffer}} entry
+ */
+function stageTexture(packName, entry) {
+    const name = sanitize(entry && entry.name);
+    const dir = textureStagingDir(packName);
+    fs.mkdirSync(dir, { recursive: true });
+    if (entry.spec) fs.writeFileSync(path.join(dir, name + '.json'), JSON.stringify(stripInternal(entry.spec), null, 2), 'utf-8');
+    if (entry.pngBuf) fs.writeFileSync(path.join(dir, name + '.png'), entry.pngBuf);
+    const meta = { name, target: (entry.spec && entry.spec.target) || null, stagedAt: new Date().toISOString() };
+    fs.writeFileSync(path.join(dir, name + '.meta.json'), JSON.stringify(meta, null, 2), 'utf-8');
+    return { name, file: path.relative(getStagingRoot(), dir) };
+}
+
+/** 作品列表 */
+function listStagedTextures(packName) {
+    const dir = textureStagingDir(packName);
+    if (!fs.existsSync(dir)) return [];
+    const out = [];
+    for (const f of fs.readdirSync(dir)) {
+        if (!f.endsWith('.meta.json')) continue;
+        const name = f.slice(0, -'.meta.json'.length);
+        let meta = {};
+        try { meta = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')); } catch { /* 损坏草稿按名字列出 */ }
+        out.push({
+            kind: 'texture', name, target: meta.target || null,
+            hasSpec: fs.existsSync(path.join(dir, name + '.json')),
+            hasPng: fs.existsSync(path.join(dir, name + '.png')),
+            mtime: fs.statSync(path.join(dir, f)).mtime.toISOString(),
+        });
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** 读一张作品（spec 与 PNG 都可能没有） */
+function readStagedTexture(packName, name) {
+    const dir = textureStagingDir(packName);
+    const safe = sanitize(name);
+    const specPath = path.join(dir, safe + '.json');
+    const pngPath = path.join(dir, safe + '.png');
+    return {
+        name: safe,
+        spec: fs.existsSync(specPath) ? JSON.parse(fs.readFileSync(specPath, 'utf-8')) : null,
+        png: fs.existsSync(pngPath) ? fs.readFileSync(pngPath) : null,
+    };
+}
+
+/** 删一张作品 */
+function removeStagedTexture(packName, name) {
+    const dir = textureStagingDir(packName);
+    const safe = sanitize(name);
+    let removed = false;
+    for (const ext of ['.json', '.png', '.meta.json']) {
+        const p = path.join(dir, safe + ext);
+        if (fs.existsSync(p)) { fs.unlinkSync(p); removed = true; }
+    }
+    return { removed };
+}
+
 function walkHealth(dir, cb) {
     for (const ns of fs.readdirSync(dir, { withFileTypes: true })) {
         if (!ns.isDirectory()) continue;
@@ -370,8 +439,19 @@ function exportStaged(packName, packSourceDir) {
             exported.push(path.relative(packSourceDir, dest));
         }
     }
-    // 回收：删除该包暂存目录
+    // 回收：删除该包暂存目录（但「作品」贴图不随导出消费，先挪出去再放回）
+    const keepDir = path.join(base, 'textures');
+    let kept = null;
+    if (fs.existsSync(keepDir)) {
+        kept = base + '.textures-keep';
+        try { fs.rmSync(kept, { recursive: true, force: true }); } catch { /* 忽略 */ }
+        fs.renameSync(keepDir, kept);
+    }
     fs.rmSync(base, { recursive: true, force: true });
+    if (kept) {
+        fs.mkdirSync(base, { recursive: true });
+        fs.renameSync(kept, keepDir);
+    }
     return { exported: items.length, files: exported };
 }
 
@@ -481,4 +561,8 @@ module.exports = {
     removeStagedHealthConfig,
     removeStagedStructure,
     removeStagedItemBlock,
+    stageTexture,
+    listStagedTextures,
+    readStagedTexture,
+    removeStagedTexture,
 };

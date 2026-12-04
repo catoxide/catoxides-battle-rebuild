@@ -237,6 +237,11 @@ const commands = {
     },
 };
 
+// ---------- texture-forge：AI 逐像素贴图（spec → PNG） ----------
+// 实现在 texture-forge/api.js（与 UI/CLI 共用同一套命令）；这里只做挂载。
+// 契约：spec 是唯一源（包内 textures/<name>.json），PNG 是派生物。
+Object.assign(commands, require('../../texture-forge/api').commands);
+
 // ==================== 调度入口 ====================
 
 /**

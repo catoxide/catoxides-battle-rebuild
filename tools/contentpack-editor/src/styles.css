@@ -437,6 +437,26 @@ code { background: #45475a; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .mini-table input:focus, .mini-table select:focus { border-color: var(--acc); outline: none; }
 .mini-table .fr-del { padding: 0 6px; line-height: 18px; }
 .jg-table td { padding: 2px 3px; }
+.loot-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+.loot-table th { text-align: left; color: var(--acc); font-size: 11px; padding: 5px 6px; border-bottom: 1px solid var(--border); cursor: col-resize; user-select: none; }
+.loot-table td { padding: 3px 6px; border-bottom: 1px solid var(--card2); vertical-align: middle; overflow: hidden; }
+/* 单元格放不下内容时，鼠标悬停可滚动查看 */
+.loot-table td:hover { overflow: auto; }
+/* 整个表头可拖拽调列宽（cursor: col-resize 已在 .loot-table th 上声明） */
+/* 列被拖太宽时，整个表格横向滚动 */
+.loot-table-card { overflow-x: auto; }
+.loot-table .f-input { width: 100%; max-width: 160px; padding: 3px 5px; font-size: 12px; }
+.loot-table .f-input[type="number"] { max-width: 70px; }
+.loot-table .f-input[type="text"] { font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+.loot-table td:first-child { color: var(--fg-dim); font-family: ui-monospace, Consolas, monospace; }
+/* rolls/bonus_rolls 对象形态 {min,max,type}：紧凑的三字段组 */
+.loot-table .rolls-range { display: flex; gap: 4px; align-items: center; }
+.loot-table .rolls-range .f-input { max-width: 60px; padding: 2px 4px; font-size: 11px; }
+.loot-table .rolls-range .f-input[type="number"] { max-width: 52px; }
+.loot-table .rolls-range select.f-input { max-width: 140px; font-size: 11px; }
+/* 子池单元格：value 输入 + 跳转按钮 并排 */
+.loot-table .subpool-cell { display: flex; gap: 4px; align-items: center; }
+.loot-table .subpool-cell .f-input { max-width: 150px; }
 
 /* 3D 预览工具条 + 布局 */
 .struct-toolbar { padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 10px; }

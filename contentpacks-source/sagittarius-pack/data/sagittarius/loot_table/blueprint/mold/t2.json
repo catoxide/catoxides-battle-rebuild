@@ -1,0 +1,91 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_12g",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_308",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_338",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_40mm",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_45_70",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_45acp",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_50ae",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_50bmg",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_545x39",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_556x45",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_57x28",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_58x42",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_68x51fury",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_762x39",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_9mm",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:press_mold_rpg_rocket",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:blueprint/mold/t2"
+}

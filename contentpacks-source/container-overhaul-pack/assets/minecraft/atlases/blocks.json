@@ -1,0 +1,7 @@
+{
+  "sources": [
+    { "type": "single", "resource": "sagittarius:gui/slot/display_ghost" },
+    { "type": "single", "resource": "sagittarius:gui/slot/upgrade_ghost" },
+    { "type": "single", "resource": "sagittarius:gui/slot/test_slot" }
+  ]
+}

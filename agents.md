@@ -104,6 +104,7 @@
 | 改了什么 | 跑什么 |
 |---|---|
 | `src/main/` Java、mixin、包源 | `scripts/validate-game.ps1`（无头启服 + 客户端，扫 log 错误标记）；指定包用 `-Pack <名>` |
+| `src/main/` Java、内容包注册 / `/quest` 等**服务端行为** | `scripts/mcdev-test.ps1`（用 MCDevBridge 起真服跑场景断言；结论看取证目录的 `summary.md`）。用法与边界见 `scripts/mcdev-test.md` |
 | `tools/contentpack-editor/` | `cd tools/contentpack-editor && npm test`（42 个契约测试文件） |
 | 包加载 / 依赖图 / data 预检 | `.scratch/pack-graph-check/`、`.scratch/pack-data-check/`、`.scratch/nesting-check/`（各有 `run-check.ps1`） |
 | 包脚本 `scripts/**.js` | `gradlew runGameTestServer`（脚本在包加载时执行；`ContentPackScripting.ran(...)` + 规则生效断言；Rhino 缺席时走 native 兜底） |

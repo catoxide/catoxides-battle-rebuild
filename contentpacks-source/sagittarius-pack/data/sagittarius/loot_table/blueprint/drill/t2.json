@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:barrel_9mm_long_drill",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:barrel_58mm_drill",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:barrel_45_long_drill",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:blueprint/drill/t2"
+}
