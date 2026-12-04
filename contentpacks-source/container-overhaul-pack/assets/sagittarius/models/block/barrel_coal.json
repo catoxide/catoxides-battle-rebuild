@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "minecraft:block/barrel_bottom",
+    "side": "sagittarius:block/barrel_side_coal",
+    "top": "sagittarius:block/barrel_top_coal"
+  }
+}

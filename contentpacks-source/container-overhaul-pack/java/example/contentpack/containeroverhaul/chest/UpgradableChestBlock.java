@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -38,12 +39,18 @@ public class UpgradableChestBlock extends BaseEntityBlock {
     public static final MapCodec<UpgradableChestBlock> CODEC = simpleCodec(UpgradableChestBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+    /** 材质档位（0=未升级/煤 … 5=下界合金），与 {@link ChestTier#ordinal()} 一致；只用于选贴图。 */
+    public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, ChestTier.values().length - 1);
+    /** 展示槽是否有物品：决定桶盖用「空槽」还是「带 12×12 展示框」的贴图。 */
+    public static final BooleanProperty DISPLAY = BooleanProperty.create("display");
 
     public UpgradableChestBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(OPEN, Boolean.FALSE));
+                .setValue(OPEN, Boolean.FALSE)
+                .setValue(TIER, 0)
+                .setValue(DISPLAY, Boolean.FALSE));
     }
 
     @Override
@@ -103,7 +110,7 @@ public class UpgradableChestBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN);
+        builder.add(FACING, OPEN, TIER, DISPLAY);
     }
 
     @Override

@@ -9,6 +9,13 @@ const { spawn, execSync } = require('child_process');
 const os = require('os');
 const Logger = require('./logger');
 const ProjectRoot = require('./src/core/projectRoot');
+// 像素贴图（texture-forge）：主进程只做 I/O；画布/渲染在校验端复用同一套 core
+const TFSource = require('./texture-forge/source.js');
+const TFIO = require('./texture-forge/io.js');
+const TFSpec = require('./texture-forge/core/spec.js');
+const TFPalette = require('./texture-forge/core/palette.js');
+const TFImport = require('./texture-forge/core/import.js');
+const TFPNG = require('./texture-editor/core/png.js');
 
 // 显式设置应用名：打包后 portable exe 的默认 userData 名可能退化为 "Electron"
 app.setName('ContentPack Editor');
@@ -475,6 +482,7 @@ const MENU_STRINGS = {
         reload: '重新加载窗口', devtools: '开发者工具', zoomIn: '放大', zoomOut: '缩小', zoomReset: '实际大小',
         deploy: '部署状态', history: '提交回溯', modelEditor: '3D 模型编辑器', build: '打包当前包',
         textureEditor: 'UI 贴图编辑器',
+        textureForge: '像素贴图编辑器（物品/方块）',
         about: '关于 ContentPack Editor',
     },
     en: {
@@ -483,6 +491,7 @@ const MENU_STRINGS = {
         reload: 'Reload Window', devtools: 'DevTools', zoomIn: 'Zoom In', zoomOut: 'Zoom Out', zoomReset: 'Actual Size',
         deploy: 'Deploy Status', history: 'Commit History', modelEditor: '3D Model Editor', build: 'Build Current Pack',
         textureEditor: 'UI Texture Editor',
+        textureForge: 'Pixel Texture Editor (item/block)',
         about: 'About ContentPack Editor',
     },
 };
@@ -520,6 +529,7 @@ function buildAppMenu() {
                 act('history', { label: s.history, accelerator: 'CmdOrCtrl+H' }),
                 act('modelEditor', { label: s.modelEditor, accelerator: 'CmdOrCtrl+M' }),
                 act('textureEditor', { label: s.textureEditor, accelerator: 'CmdOrCtrl+U' }),
+                act('textureForge', { label: s.textureForge, accelerator: 'CmdOrCtrl+Shift+U' }),
                 { type: 'separator' },
                 act('build', { label: s.build, accelerator: 'CmdOrCtrl+Shift+B' }),
             ],
@@ -1204,6 +1214,293 @@ ipcMain.handle('textureEditor:saveSpec', async (event, p) => {
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         fs.writeFileSync(abs, p.content, 'utf8');
         return { ok: true, data: { path: abs } };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+// ---------- 像素贴图编辑器（texture-forge 子窗口；物品/方块贴图） ----------
+// 画布/画笔复用 model-editor/ui/pixelEditor.js（同一套像素交互）；主进程只做 I/O：
+// 读 spec / 参考贴图（vanilla·包·mod jar）、写包 PNG、把「贴到物品」结果通知主窗口。
+// 契约：spec 是唯一源（包内 textures/<名称>.json），PNG 是派生物。
+let textureForgeWin = null;
+let textureForgeCtx = null; // 从物品/方块编辑器带入：{pack, namespace, kind, id, texture}
+
+function packDirByName(pack) {
+    if (!PACKS_SOURCE_DIR) throw new Error('未设置项目根目录');
+    if (typeof pack !== 'string' || !pack || pack.includes('/') || pack.includes('\\') || pack === '.' || pack === '..') {
+        throw new Error('包名非法: ' + pack);
+    }
+    const dir = path.resolve(PACKS_SOURCE_DIR, pack);
+    if (!dir.startsWith(PACKS_SOURCE_DIR + path.sep) || !fs.existsSync(dir)) throw new Error('包不存在: ' + pack);
+    return dir;
+}
+
+function createTextureForgeWindow() {
+    textureForgeWin = new BrowserWindow({
+        width: 1180,
+        height: 820,
+        minWidth: 860,
+        minHeight: 560,
+        title: '像素贴图编辑器',
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: false,
+        },
+    });
+    textureForgeWin.loadFile(path.join(__dirname, 'texture-forge', 'ui', 'index.html'));
+    guardRendererReload(textureForgeWin, '像素贴图编辑器窗口');
+    maybeOpenDevTools(textureForgeWin);
+    textureForgeWin.on('closed', () => { textureForgeWin = null; });
+}
+
+ipcMain.handle('textureForge:open', (event, ctx) => {
+    try {
+        textureForgeCtx = (ctx && typeof ctx === 'object') ? ctx : null;
+        if (textureForgeWin && !textureForgeWin.isDestroyed()) {
+            textureForgeWin.show();
+            textureForgeWin.focus();
+            // 已开着时换上下文：推给窗口（它按新条目重新载入 spec/贴图）
+            if (textureForgeCtx) textureForgeWin.webContents.send('textureForge:ctx', textureForgeCtx);
+        } else {
+            createTextureForgeWindow();
+            Logger.info('texture-forge', '打开像素贴图编辑器窗口');
+        }
+        return { ok: true };
+    } catch (e) {
+        Logger.error('texture-forge', '打开像素贴图编辑器失败: ' + String(e.message || e));
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('textureForge:getContext', () => ({ ok: true, data: textureForgeCtx }));
+
+ipcMain.handle('textureForge:listPacks', () => {
+    try {
+        return { ok: true, data: packDirs().map((n) => ({ name: n, namespace: n.replace(/-/g, '_') })) };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('textureForge:listSpecs', (event, pack) => {
+    try {
+        const packDir = packDirByName(pack);
+        const data = TFIO.listSpecs(packDir).map((f) => {
+            const rel = path.relative(packDir, f).split(path.sep).join('/');
+            try {
+                const spec = TFIO.readSpecFile(f);
+                return { file: rel, ok: true, canvas: spec.canvas, target: spec.target || null };
+            } catch (e) {
+                return { file: rel, ok: false, error: String(e.message || e) };
+            }
+        });
+        return { ok: true, data };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('textureForge:readSpec', (event, p) => {
+    try {
+        if (!p || typeof p.file !== 'string' || !/^[A-Za-z0-9_.-]+\.json$/.test(p.file)) return { ok: false, error: '非法 spec 文件名' };
+        const packDir = packDirByName(p.pack);
+        const abs = path.join(packDir, 'textures', p.file);
+        if (!fs.existsSync(abs)) return { ok: false, error: 'spec 不存在: ' + p.file };
+        return { ok: true, data: { file: p.file, spec: TFIO.readSpecFile(abs) } };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('textureForge:saveSpec', (event, p) => {
+    try {
+        if (!p || typeof p.file !== 'string' || !/^[A-Za-z0-9_.-]+\.json$/.test(p.file)) return { ok: false, error: '非法 spec 文件名' };
+        const packDir = packDirByName(p.pack);
+        const spec = TFSpec.validateSpec(p.spec);
+        const abs = path.join(packDir, 'textures', p.file);
+        TFIO.writeJsonFile(abs, spec);
+        return { ok: true, data: { rel: 'textures/' + p.file, abs } };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+// 「贴到物品」：写 PNG → 通知主窗口把它填进物品/方块编辑器（编辑器没开对条目 = 只写文件）
+ipcMain.handle('textureForge:applyTexture', (event, p) => {
+    try {
+        if (!p || !p.pack || !p.spec) return { ok: false, error: '参数无效' };
+        const packDir = packDirByName(p.pack);
+        const spec = TFSpec.validateSpec(p.spec);
+        const r = TFIO.writePackTexture(packDir, spec, {});
+        const target = r.target;
+        const ref = target.namespace + ':' + target.kind + '/' + target.name;
+        let applied = false;
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('textureForge:applied', {
+                pack: p.pack,
+                kind: target.kind,
+                id: p.id || target.name,
+                name: target.name,
+                ref,
+                rel: r.rel,
+            });
+            applied = true;
+        }
+        return { ok: true, data: { rel: r.rel, bytes: r.bytes, ref, applied } };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('textureForge:loadTexture', (event, p) => {
+    try {
+        if (!p || typeof p.ref !== 'string') return { ok: false, error: '缺少贴图引用' };
+        const packDir = p.pack ? packDirByName(p.pack) : undefined;
+        const img = TFSource.resolveTexture(ROOT, p.ref, { packDir });
+        const pal = TFPalette.extractPalette(img, { top: 16, ramp: false, transparent: false });
+        const buf = TFPNG.encode(img.width, img.height, img.data);
+        return {
+            ok: true,
+            data: {
+                dataUrl: 'data:image/png;base64,' + buf.toString('base64'),
+                width: img.width, height: img.height,
+                sha1: img.sha1, source: img.source,
+                distinct: pal.distinct,
+                palette: pal.entries.map((e) => ({ hex: e.hex, count: e.count, L: e.L })),
+            },
+        };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('textureForge:importTexture', (event, p) => {
+    try {
+        if (!p || typeof p.ref !== 'string') return { ok: false, error: '缺少贴图引用' };
+        const packDir = p.pack ? packDirByName(p.pack) : undefined;
+        const img = TFSource.resolveTexture(ROOT, p.ref, { packDir });
+        const r = TFImport.toSpec(img, { source: { texture: p.ref, sha1: img.sha1 } });
+        return { ok: true, data: { spec: r.spec, colors: r.colors, lossless: r.lossless } };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+ipcMain.handle('textureForge:pickTextureFile', async (event) => {
+    try {
+        const win = BrowserWindow.fromWebContents(event.sender);
+        const r = await dialog.showOpenDialog(win, {
+            title: '选择参考贴图（PNG）',
+            filters: [{ name: 'PNG 贴图', extensions: ['png'] }],
+            properties: ['openFile'],
+        });
+        if (r.canceled || !r.filePaths.length) return { ok: true, data: null };
+        return { ok: true, data: r.filePaths[0] };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+// 变体扫描：assets/<ns>/textures/<kind>/<id>*.png（同一条目的多版贴图）
+ipcMain.handle('textureForge:listItemTextures', (event, p) => {
+    try {
+        if (!p || !p.pack) return { ok: false, error: '参数无效' };
+        const packDir = packDirByName(p.pack);
+        const kind = p.kind === 'block' ? 'block' : 'item';
+        const ns = (p.ns && /^[a-z0-9_.-]+$/.test(p.ns)) ? p.ns : String(p.pack).replace(/-/g, '_');
+        const id = String(p.id || '');
+        const dir = path.join(packDir, 'assets', ns, 'textures', kind);
+        const out = [];
+        try {
+            for (const f of fs.readdirSync(dir)) {
+                if (!f.toLowerCase().endsWith('.png')) continue;
+                const name = f.slice(0, -4);
+                if (id && !name.startsWith(id)) continue;
+                out.push({ name, ref: ns + ':' + kind + '/' + name, rel: 'assets/' + ns + '/textures/' + kind + '/' + f });
+            }
+        } catch { /* 目录不存在 = 没有变体 */ }
+        out.sort((a, b) => a.name.localeCompare(b.name));
+        return { ok: true, data: out };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+// 贴图库：包内 assets/<ns>/textures/**/*.png（像素贴图窗口的「贴图库」下拉；可直接 import 成 spec）
+ipcMain.handle('textureForge:listPackTextures', (event, pack) => {
+    try {
+        const packDir = packDirByName(pack);
+        return { ok: true, data: TFIO.listPackTextures(packDir) };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+// ---------- 作品暂存（画好的贴图：跨会话保留、可反复打开/改/贴给任意条目） ----------
+ipcMain.handle('textureForge:stageTexture', (event, p) => {
+    try {
+        if (!p || !p.pack || !p.name || !p.spec) return { ok: false, error: '参数无效' };
+        const spec = TFSpec.validateSpec(p.spec);
+        const { buf } = TFIO.specToPng(spec);
+        return { ok: true, data: Staging.stageTexture(p.pack, { name: p.name, spec, pngBuf: buf }) };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+ipcMain.handle('textureForge:listStaged', (event, pack) => {
+    try { return { ok: true, data: Staging.listStagedTextures(pack) }; } catch (e) { return { ok: false, error: String(e.message || e) }; }
+});
+ipcMain.handle('textureForge:openStaged', (event, p) => {
+    try {
+        if (!p || !p.pack || !p.name) return { ok: false, error: '参数无效' };
+        const st = Staging.readStagedTexture(p.pack, p.name);
+        return { ok: true, data: { name: st.name, spec: st.spec, png: st.png ? 'data:image/png;base64,' + st.png.toString('base64') : null } };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+ipcMain.handle('textureForge:deleteStaged', (event, p) => {
+    try { return { ok: true, data: Staging.removeStagedTexture(p.pack, p.name) }; } catch (e) { return { ok: false, error: String(e.message || e) }; }
+});
+ipcMain.handle('textureForge:exportStaged', (event, p) => {
+    try {
+        if (!p || !p.pack || !p.name) return { ok: false, error: '参数无效' };
+        const st = Staging.readStagedTexture(p.pack, p.name);
+        if (!st.spec) return { ok: false, error: '该作品没有 spec（只有 PNG），无法导出（请先打开后另存）' };
+        const spec = TFSpec.validateSpec(st.spec);
+        const packDir = packDirByName(p.pack);
+        const r = TFIO.writePackTexture(packDir, spec, {});
+        const specRel = 'textures/' + p.name + '.json';
+        TFIO.writeJsonFile(path.join(packDir, 'textures', p.name + '.json'), spec);
+        Staging.removeStagedTexture(p.pack, p.name);
+        const target = r.target;
+        const ref = target.namespace + ':' + target.kind + '/' + target.name;
+        return { ok: true, data: { rel: r.rel, spec: specRel, ref, bytes: r.bytes } };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+// 目标条目：包内 items/*.json + blocks/*.json（切换贴图用）
+ipcMain.handle('textureForge:listTargets', (event, pack) => {
+    try {
+        const packDir = packDirByName(pack);
+        const out = [];
+        for (const kind of ['item', 'block']) {
+            const dir = path.join(packDir, kind === 'item' ? 'items' : 'blocks');
+            let files = [];
+            try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { continue; }
+            for (const f of files) {
+                try {
+                    const def = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
+                    out.push({ kind, id: def.id || path.basename(f, '.json'), namespace: def.namespace || null, texture: (def.model && def.model.texture) || null });
+                } catch { /* 坏 JSON 跳过 */ }
+            }
+        }
+        return { ok: true, data: out.sort((a, b) => (a.kind + a.id).localeCompare(b.kind + b.id)) };
     } catch (e) {
         return { ok: false, error: String(e.message || e) };
     }

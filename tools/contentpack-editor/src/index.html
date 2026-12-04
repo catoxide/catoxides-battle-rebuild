@@ -28,6 +28,7 @@
       <button class="btn ghost small" id="btnDeployStatus" data-i18n="app.deploy" data-i18n-title="app.deployTip" title="四态核对：源码 / 产物 jar / run 安装副本 / spark 缓存 + 内容包开关">🚀 部署状态</button>
       <button class="btn ghost small" id="btnOpenHistory" data-i18n="app.history" data-i18n-title="app.historyTip" title="按内容包查提交历史，并可回滚到某次提交（先预览、再归档 + 检查点、可撤销）">🕘 提交回溯</button>
       <button class="btn ghost small" id="btnOpenModelEditor" data-i18n="app.modelEditor" data-i18n-title="app.modelEditorTip" title="打开 3D 模型编辑器（W2）">🧊 模型编辑器</button>
+      <button class="btn ghost small" id="btnOpenTextureForge" data-i18n="app.textureForge" data-i18n-title="app.textureForgeTip" title="打开像素贴图编辑器：物品/方块贴图逐像素绘制，画完可贴回物品">🧱 像素贴图</button>
     </span>
     <span class="hdr-sep"></span>
     <!-- 调试工具：出问题才点。这两个开关的文案/提示由 app.js 按当前状态写（app.debugOn/Off、app.gpuHard/Soft），
@@ -537,6 +538,8 @@
 <script src="lib/errorCapture.js"></script>
 <!-- W3.6.1 页面内模态框（替代 prompt；Electron 不支持 prompt()） -->
 <script src="lib/askModal.js"></script>
+<!-- 统一错误文本（DSH 宿主把失败包成 {code,message}，直接拼字符串会变成 [object Object]） -->
+<script src="lib/errText.js"></script>
 <script src="i18n.js"></script>
 <script src="views/packList.js"></script>
 <script src="views/entityList.js"></script>

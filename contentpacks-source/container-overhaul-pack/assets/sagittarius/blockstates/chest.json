@@ -1,54 +1,626 @@
 {
   "variants": {
-    "facing=down,open=false": {
-      "model": "minecraft:block/barrel",
+    "facing=up,open=false,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_coal"
+    },
+    "facing=up,open=false,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_coal_display"
+    },
+    "facing=up,open=false,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_copper"
+    },
+    "facing=up,open=false,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_copper_display"
+    },
+    "facing=up,open=false,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_iron"
+    },
+    "facing=up,open=false,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_iron_display"
+    },
+    "facing=up,open=false,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_gold"
+    },
+    "facing=up,open=false,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_gold_display"
+    },
+    "facing=up,open=false,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_diamond"
+    },
+    "facing=up,open=false,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_diamond_display"
+    },
+    "facing=up,open=false,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_netherite"
+    },
+    "facing=up,open=false,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_netherite_display"
+    },
+    "facing=up,open=true,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_open_coal"
+    },
+    "facing=up,open=true,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_open_coal_display"
+    },
+    "facing=up,open=true,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_open_copper"
+    },
+    "facing=up,open=true,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_open_copper_display"
+    },
+    "facing=up,open=true,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_open_iron"
+    },
+    "facing=up,open=true,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_open_iron_display"
+    },
+    "facing=up,open=true,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_open_gold"
+    },
+    "facing=up,open=true,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_open_gold_display"
+    },
+    "facing=up,open=true,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_open_diamond"
+    },
+    "facing=up,open=true,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_open_diamond_display"
+    },
+    "facing=up,open=true,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_open_netherite"
+    },
+    "facing=up,open=true,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_open_netherite_display"
+    },
+    "facing=down,open=false,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_coal",
       "x": 180
     },
-    "facing=down,open=true": {
-      "model": "minecraft:block/barrel_open",
+    "facing=down,open=false,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_coal_display",
       "x": 180
     },
-    "facing=east,open=false": {
-      "model": "minecraft:block/barrel",
-      "x": 90,
-      "y": 90
+    "facing=down,open=false,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_copper",
+      "x": 180
     },
-    "facing=east,open=true": {
-      "model": "minecraft:block/barrel_open",
-      "x": 90,
-      "y": 90
+    "facing=down,open=false,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_copper_display",
+      "x": 180
     },
-    "facing=north,open=false": {
-      "model": "minecraft:block/barrel",
+    "facing=down,open=false,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_iron",
+      "x": 180
+    },
+    "facing=down,open=false,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_iron_display",
+      "x": 180
+    },
+    "facing=down,open=false,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_gold",
+      "x": 180
+    },
+    "facing=down,open=false,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_gold_display",
+      "x": 180
+    },
+    "facing=down,open=false,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_diamond",
+      "x": 180
+    },
+    "facing=down,open=false,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_diamond_display",
+      "x": 180
+    },
+    "facing=down,open=false,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_netherite",
+      "x": 180
+    },
+    "facing=down,open=false,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_netherite_display",
+      "x": 180
+    },
+    "facing=down,open=true,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_open_coal",
+      "x": 180
+    },
+    "facing=down,open=true,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_open_coal_display",
+      "x": 180
+    },
+    "facing=down,open=true,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_open_copper",
+      "x": 180
+    },
+    "facing=down,open=true,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_open_copper_display",
+      "x": 180
+    },
+    "facing=down,open=true,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_open_iron",
+      "x": 180
+    },
+    "facing=down,open=true,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_open_iron_display",
+      "x": 180
+    },
+    "facing=down,open=true,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_open_gold",
+      "x": 180
+    },
+    "facing=down,open=true,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_open_gold_display",
+      "x": 180
+    },
+    "facing=down,open=true,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_open_diamond",
+      "x": 180
+    },
+    "facing=down,open=true,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_open_diamond_display",
+      "x": 180
+    },
+    "facing=down,open=true,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_open_netherite",
+      "x": 180
+    },
+    "facing=down,open=true,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_open_netherite_display",
+      "x": 180
+    },
+    "facing=north,open=false,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_coal",
       "x": 90
     },
-    "facing=north,open=true": {
-      "model": "minecraft:block/barrel_open",
+    "facing=north,open=false,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_coal_display",
       "x": 90
     },
-    "facing=south,open=false": {
-      "model": "minecraft:block/barrel",
+    "facing=north,open=false,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_copper",
+      "x": 90
+    },
+    "facing=north,open=false,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_copper_display",
+      "x": 90
+    },
+    "facing=north,open=false,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_iron",
+      "x": 90
+    },
+    "facing=north,open=false,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_iron_display",
+      "x": 90
+    },
+    "facing=north,open=false,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_gold",
+      "x": 90
+    },
+    "facing=north,open=false,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_gold_display",
+      "x": 90
+    },
+    "facing=north,open=false,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_diamond",
+      "x": 90
+    },
+    "facing=north,open=false,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_diamond_display",
+      "x": 90
+    },
+    "facing=north,open=false,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_netherite",
+      "x": 90
+    },
+    "facing=north,open=false,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_netherite_display",
+      "x": 90
+    },
+    "facing=north,open=true,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_open_coal",
+      "x": 90
+    },
+    "facing=north,open=true,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_open_coal_display",
+      "x": 90
+    },
+    "facing=north,open=true,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_open_copper",
+      "x": 90
+    },
+    "facing=north,open=true,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_open_copper_display",
+      "x": 90
+    },
+    "facing=north,open=true,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_open_iron",
+      "x": 90
+    },
+    "facing=north,open=true,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_open_iron_display",
+      "x": 90
+    },
+    "facing=north,open=true,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_open_gold",
+      "x": 90
+    },
+    "facing=north,open=true,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_open_gold_display",
+      "x": 90
+    },
+    "facing=north,open=true,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_open_diamond",
+      "x": 90
+    },
+    "facing=north,open=true,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_open_diamond_display",
+      "x": 90
+    },
+    "facing=north,open=true,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_open_netherite",
+      "x": 90
+    },
+    "facing=north,open=true,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_open_netherite_display",
+      "x": 90
+    },
+    "facing=south,open=false,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_coal",
       "x": 90,
       "y": 180
     },
-    "facing=south,open=true": {
-      "model": "minecraft:block/barrel_open",
+    "facing=south,open=false,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_coal_display",
       "x": 90,
       "y": 180
     },
-    "facing=up,open=false": {
-      "model": "minecraft:block/barrel"
+    "facing=south,open=false,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_copper",
+      "x": 90,
+      "y": 180
     },
-    "facing=up,open=true": {
-      "model": "minecraft:block/barrel_open"
+    "facing=south,open=false,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_copper_display",
+      "x": 90,
+      "y": 180
     },
-    "facing=west,open=false": {
-      "model": "minecraft:block/barrel",
+    "facing=south,open=false,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_iron",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=false,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_iron_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=false,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_gold",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=false,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_gold_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=false,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_diamond",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=false,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_diamond_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=false,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_netherite",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=false,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_netherite_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_open_coal",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_open_coal_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_open_copper",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_open_copper_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_open_iron",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_open_iron_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_open_gold",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_open_gold_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_open_diamond",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_open_diamond_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_open_netherite",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,open=true,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_open_netherite_display",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,open=false,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_coal",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_coal_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_copper",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_copper_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_iron",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_iron_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_gold",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_gold_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_diamond",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_diamond_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_netherite",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=false,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_netherite_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_open_coal",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_open_coal_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_open_copper",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_open_copper_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_open_iron",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_open_iron_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_open_gold",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_open_gold_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_open_diamond",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_open_diamond_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_open_netherite",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,open=true,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_open_netherite_display",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,open=false,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_coal",
       "x": 90,
       "y": 270
     },
-    "facing=west,open=true": {
-      "model": "minecraft:block/barrel_open",
+    "facing=west,open=false,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_coal_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_copper",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_copper_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_iron",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_iron_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_gold",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_gold_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_diamond",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_diamond_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_netherite",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=false,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_netherite_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=0,display=false": {
+      "model": "sagittarius:block/barrel_open_coal",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=0,display=true": {
+      "model": "sagittarius:block/barrel_open_coal_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=1,display=false": {
+      "model": "sagittarius:block/barrel_open_copper",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=1,display=true": {
+      "model": "sagittarius:block/barrel_open_copper_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=2,display=false": {
+      "model": "sagittarius:block/barrel_open_iron",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=2,display=true": {
+      "model": "sagittarius:block/barrel_open_iron_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=3,display=false": {
+      "model": "sagittarius:block/barrel_open_gold",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=3,display=true": {
+      "model": "sagittarius:block/barrel_open_gold_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=4,display=false": {
+      "model": "sagittarius:block/barrel_open_diamond",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=4,display=true": {
+      "model": "sagittarius:block/barrel_open_diamond_display",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=5,display=false": {
+      "model": "sagittarius:block/barrel_open_netherite",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,open=true,tier=5,display=true": {
+      "model": "sagittarius:block/barrel_open_netherite_display",
       "x": 90,
       "y": 270
     }
