@@ -229,6 +229,20 @@
             });
         }
 
+        // 像素贴图编辑器（texture-forge 子窗口；紧挨模型编辑器）
+        const btnTextureForge = document.getElementById('btnOpenTextureForge');
+        if (btnTextureForge) {
+            btnTextureForge.addEventListener('click', () => {
+                window.api.openTextureForge().then((r) => {
+                    if (r && !r.ok) {
+                        const text = window.errText ? window.errText(r.error) : String(r.error);
+                        const hint = window.errHint ? window.errHint(r.error) : '';
+                        window.showError ? window.showError('打开像素贴图编辑器失败: ' + text + hint) : console.error('打开像素贴图编辑器失败:', r.error);
+                    }
+                });
+            });
+        }
+
         // W5.3: 渲染模式开关 + 崩溃自愈横幅
         const btnGpu = document.getElementById('btnGpuToggle');
         const tt = (k) => (window.I18n ? window.I18n.t(k) : k);
@@ -354,12 +368,23 @@
                 else if (id === 'textureEditor') {
                     window.api.openTextureEditor().then((r) => { if (r && !r.ok) console.error('打开 UI 贴图编辑器失败:', r.error); });
                 }
+                else if (id === 'textureForge') clickBtn('btnOpenTextureForge');
                 else if (id === 'build') clickBtn('btnPackBuild');
                 else if (id === 'collapsePack') {
                     if (document.body.classList.contains('pack-collapsed')) clickBtn('btnExpandPack');
                     else clickBtn('btnCollapsePack');
                 } else if (id === 'refresh') {
                     refreshAfterPackPaths().catch(() => { /* 刷新失败走既有 showError 通路 */ });
+                }
+            });
+        }
+
+        // 像素贴图编辑器「贴到物品」回填：把生成的贴图引用塞回物品/方块编辑器的 model.texture
+        // （不直接改盘上的 JSON——编辑器有未保存状态，写盘会和「保存」互相覆盖）
+        if (window.api && window.api.onTextureForged) {
+            window.api.onTextureForged((p) => {
+                if (window.ItemBlockEditor && window.ItemBlockEditor.applyTextureFromForge) {
+                    window.ItemBlockEditor.applyTextureFromForge(p);
                 }
             });
         }
