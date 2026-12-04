@@ -1,6 +1,7 @@
 package example.contentpack.containeroverhaul.chest;
 
 import com.catoxide.catoxidesbattlerebuild.core.ui.AuxPanels;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -9,6 +10,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
 
 /**
  * 可升级箱子的菜单：当前档位的存储格 + 1 个“只吃下一档升级材料”的槽。
@@ -126,6 +129,25 @@ public class UpgradableChestMenu extends AbstractContainerMenu {
 
     public Slot upgradeSlot() {
         return this.slots.get(upgradeSlotIndex);
+    }
+
+    /**
+     * 空槽虚影提示的接入口：槽 + 要画的 16×16 贴图（纯白像素，屏幕按 alpha 调淡）。
+     * 以后加新槽（例如 Curios 区块的自定义槽）只要往 {@link #slotHints()} 里加一条。
+     */
+    public record SlotHint(Slot slot, ResourceLocation ghost) {
+    }
+
+    private static final ResourceLocation DISPLAY_GHOST =
+            ResourceLocation.fromNamespaceAndPath("sagittarius", "gui/slot/display_ghost");
+    private static final ResourceLocation UPGRADE_GHOST =
+            ResourceLocation.fromNamespaceAndPath("sagittarius", "gui/slot/upgrade_ghost");
+
+    /** 所有需要空槽虚影的槽（贴图由 texture-forge 的 GUI 流水线产出）。 */
+    public List<SlotHint> slotHints() {
+        return List.of(
+                new SlotHint(displaySlot(), DISPLAY_GHOST),
+                new SlotHint(upgradeSlot(), UPGRADE_GHOST));
     }
 
     @Override

@@ -409,11 +409,35 @@ function tryReadJson(p) {
 }
 
 /**
+ * 候选 mods 目录（按优先级）：
+ *   run/mods            —— 旧布局 / 手工放 mod 的位置
+ *   run/<side>/mods     —— 本项目 Gradle runs 的实际工作目录（client/server/gameTestServer…）
+ * 顺序固定（run/mods 在前，其余按名字排序），保证同输入解析结果确定。
+ * @param {string} projectRoot
+ * @returns {string[]}
+ */
+function modsDirs(projectRoot) {
+    if (!projectRoot) return [];
+    const out = [path.join(projectRoot, 'run', 'mods')];
+    const runRoot = path.join(projectRoot, 'run');
+    let sides = [];
+    try {
+        sides = fs.readdirSync(runRoot, { withFileTypes: true })
+            .filter((e) => e.isDirectory())
+            .map((e) => e.name)
+            .sort();
+    } catch { /* 没有 run 目录 */ }
+    for (const s of sides) out.push(path.join(runRoot, s, 'mods'));
+    return out;
+}
+
+/**
  * 资源文件通用查找（P13/P14 链路）——按优先级：
  *   1. vanilla 数据集（resolveRoot）
  *   2. 正在编辑的内容包 opts.packDir
  *   3. run/resourcepacks/ 各包、run/saves/<world>/datapacks/ 各包、run/data（隐式数据包）
- *   4. run/mods/*.jar 内（zip 条目读取）
+ *   4. mods 目录下的 jar 内（zip 条目读取）：run/mods（旧布局）与 run/<side>/mods
+ *      （本项目 Gradle runs 的实际布局，见 build.gradle 的 workingDirectory）
  * @param {string} rel 资源相对路径（'assets/ns/.../x.json'，正斜杠）
  * @returns {{abs:string, source:string}|{buf:Buffer, source:string}|null}
  *   磁盘文件 → {abs}；jar 内 → {buf}；source ∈ vanilla|pack|datapack|mod:<jar名>
@@ -452,14 +476,15 @@ function findAsset(projectRoot, rel, opts = {}) {
         const p = path.join(dir, ...parts);
         if (fs.existsSync(p)) return { abs: p, source: 'datapack' };
     }
-    // 4) mod jar
-    const mods = path.join(projectRoot, 'run', 'mods');
-    let files;
-    try { files = fs.readdirSync(mods); } catch { files = []; }
-    for (const f of files) {
-        if (!f.toLowerCase().endsWith('.jar')) continue;
-        const buf = readZipEntry(path.join(mods, f), rel);
-        if (buf) return { buf, source: 'mod:' + f };
+    // 4) mod jar（run/mods + run/<side>/mods；见 modsDirs）
+    for (const dir of modsDirs(projectRoot)) {
+        let files;
+        try { files = fs.readdirSync(dir); } catch { continue; }
+        for (const f of files) {
+            if (!f.toLowerCase().endsWith('.jar')) continue;
+            const buf = readZipEntry(path.join(dir, f), rel);
+            if (buf) return { buf, source: 'mod:' + f };
+        }
     }
     return null;
 }
@@ -892,6 +917,7 @@ module.exports = {
     blockAppearance,
     stripProps,
     texturePath,
+    modsDirs, // mods 目录候选（run/mods + run/<side>/mods）
     findAsset, // 资源存在性查找（预检用：vanilla → 包 → 数据包 → mods）
     modelRel,  // 模型 ID → assets/<ns>/models/<path>.json
     // P14 测试用

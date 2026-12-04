@@ -265,6 +265,26 @@ npm start
 
 ---
 
+## 3g. 像素贴图工作流（texture-forge，AI 逐像素）
+
+物品图标 / 方块贴图走**另一条链**（面板贴图仍走 §3f）：AI 决定每个像素的颜色与透明度，
+但产物是**文档**——`textures/<name>.json` 里的字符画 + 色板，`render` 是纯函数，PNG 只是派生物。
+一张 16×16 的 spec ≈ 400~550 字节，可 diff、可评审、可回退。
+
+- **抽参考色板**：`texture palette minecraft:item/iron_ingot --ramp --top 8`（原版 / 包 / mod jar 只读）
+- **体检**：`texture report` 给出色数 / 透明 / 包围盒 / 对称 / 孤立像素 / 平铺接缝，**每条带坐标**
+- **改现有贴图**：`texture import <x.png>` → spec（逐像素无损），改完 `render` / `write`
+- **落点**：`texture write <pack> <spec>` → `assets/<ns>/textures/<kind>/<name>.png`
+- **可视化**：顶栏 **🧱 像素贴图**（紧挨模型编辑器）或 工具 → 像素贴图编辑器（`Ctrl+Shift+U`），画布复用模型编辑器的像素编辑；
+  物品/方块编辑器模型页签 → **🎨 画贴图** 直接带上下文打开，「贴到物品」把引用回填到该条目（多版贴图走 `<id>_v2` + 变体下拉）
+
+> spec 契约、CLI 全表、1.21.1 的 solid/cutout/translucent 真实行为（半透明什么时候会被压平）、
+> 图集路径约束 → [`texture-forge/README.md`](texture-forge/README.md)。
+> 命令实现在 `texture-forge/api.js`，经 `editorApi` 同时暴露给 CLI 与内嵌 HTTP。
+
+
+---
+
 ## 4. 文件产出对照（编辑器 → 游戏侧）
 
 | 编辑器产出 | 路径 | 游戏侧解析 |
@@ -340,6 +360,7 @@ tools/contentpack-editor/
 │   └── views/             # 视图组件（packList/entityList/entityEditor/structureList/structureEditor）
 ├── model-editor/          # 3D 模型/动画编辑器（独立子窗口）
 ├── texture-editor/        # UI 贴图生产链（独立子窗口；core 纯逻辑 + 元素库 + 无头 CLI，见其 README）
+├── texture-forge/         # 物品/方块像素贴图（spec=字符画+色板 → 纯函数渲染；AI 逐像素，见其 README）
 ├── .scratch/              # 临时脚本（gitignore，不进版本库）
 └── test/                  # 测试（npm test = 11 个文件 / 301 个断言，0 失败）
                            #   其中 packScaffold.test.js(30) + packPreflight.test.js(20) 覆盖包骨架与预检

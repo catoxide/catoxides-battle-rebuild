@@ -181,6 +181,31 @@ const api = {
     texOpenSpec: () => ipcRenderer.invoke('textureEditor:openSpec'),
     texSaveSpec: (p) => ipcRenderer.invoke('textureEditor:saveSpec', p),
 
+    // 像素贴图编辑器（texture-forge 子窗口；物品/方块贴图）
+    // 打开时带 ctx = {pack, namespace, kind, id, texture}（从物品/方块编辑器「画贴图」进来）
+    openTextureForge: (ctx) => ipcRenderer.invoke('textureForge:open', ctx),
+    tfGetContext: () => ipcRenderer.invoke('textureForge:getContext'),
+    tfListPacks: () => ipcRenderer.invoke('textureForge:listPacks'),
+    tfListSpecs: (pack) => ipcRenderer.invoke('textureForge:listSpecs', pack),
+    tfReadSpec: (p) => ipcRenderer.invoke('textureForge:readSpec', p),
+    tfSaveSpec: (p) => ipcRenderer.invoke('textureForge:saveSpec', p),
+    tfApplyTexture: (p) => ipcRenderer.invoke('textureForge:applyTexture', p),
+    tfLoadTexture: (p) => ipcRenderer.invoke('textureForge:loadTexture', p),
+    tfImportTexture: (p) => ipcRenderer.invoke('textureForge:importTexture', p),
+    tfPickTextureFile: () => ipcRenderer.invoke('textureForge:pickTextureFile'),
+    listItemTextures: (p) => ipcRenderer.invoke('textureForge:listItemTextures', p),
+    tfListPackTextures: (pack) => ipcRenderer.invoke('textureForge:listPackTextures', pack),
+    // 作品暂存：画好的贴图（跨会话保留，可反复打开/改/贴给任意条目）
+    tfStageTexture: (p) => ipcRenderer.invoke('textureForge:stageTexture', p),
+    tfListStaged: (pack) => ipcRenderer.invoke('textureForge:listStaged', pack),
+    tfOpenStaged: (p) => ipcRenderer.invoke('textureForge:openStaged', p),
+    tfDeleteStaged: (p) => ipcRenderer.invoke('textureForge:deleteStaged', p),
+    tfExportStaged: (p) => ipcRenderer.invoke('textureForge:exportStaged', p),
+    tfListTargets: (pack) => ipcRenderer.invoke('textureForge:listTargets', pack),
+    // 「贴到物品」结果 → 主窗口（再转给物品编辑器填 model.texture）；换上下文时 → 贴图编辑器
+    onTextureForged: (cb) => ipcRenderer.on('textureForge:applied', (e, p) => cb(p)),
+    onTextureForgeContext: (cb) => ipcRenderer.on('textureForge:ctx', (e, p) => cb(p)),
+
     // W7 动画文档：p = {pack, rel}（rel = 包内模型相对路径 spark_models/**.json）
     loadAnimDoc: (p) => ipcRenderer.invoke('modelEditor:loadAnimDoc', p),
     writeAnimFile: (p) => ipcRenderer.invoke('modelEditor:writeAnimFile', p), // + {file, content}

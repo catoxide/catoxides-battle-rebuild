@@ -63,6 +63,25 @@ const HELP = `ContentPack Editor CLI（AI API 命令行客户端）
   states                           8 状态机定义 + 模板
   build <pack>                     gradlew :packs:<pack>:contentpackJar（产物 contentpacks/<name>.jar）
 
+像素贴图（texture-forge：spec 是唯一源，PNG 是派生物）:
+  texture palette [<ns:path|file.png>] [--from a,b] [--ramp [N]] [--levels N] [--top N]
+                  [--min-count N] [--gaps] [--transparent] [--pack <pack>]
+                                   抽色板；--from 多来源合并，--ramp N 出 N 级明度 ramp，
+                                   --gaps 报覆盖缺口（缺暗部/亮部/中间调、色阶断层）
+  texture recolor <spec.json|ns:path> --from a,b [--levels N] [--min-count N] [--map rank|nearest] [--bias X] [--out spec.json]
+                                   派生：形状不变，颜色投到目标色板（默认保序 rank；bias>1 压暗）
+  texture preview <spec.json> [--scale N] [--bg checker|dark|none] [--out x.png] [--mode image|ascii|both]
+                                   放大预览（多模态看这里）；--mode ascii 给纯文本模型
+  texture validate <spec.json>     校验（不产生 PNG）
+  texture report <spec.json> [--ascii]
+                                   体检：色数/透明/包围盒/对称/孤立像素/接缝；--ascii 附字符矩阵
+  texture render <spec.json> [--out x.png]
+  texture import <x.png> [--out spec.json] [--pack <pack>]
+                                   现有贴图 → 字符画 spec（逐像素无损）
+  texture write <pack> <spec.json> [--ns N] [--kind item|block] [--name N]
+                                   渲染并写进包 assets/<ns>/textures/<kind>/<name>.png
+  texture list <pack>              包内 textures/*.json 清单
+
 选项:
   --root <dir>   项目根（默认: --root > 环境变量 CBR_PROJECT_ROOT > 从 cwd 向上探测）
   --port <n>     强制使用该 HTTP 端口（跳过应用状态探测）
@@ -233,6 +252,54 @@ async function parseCommand(root) {
             break;
         case 'states':
             return { cmd: 'states', args: {} };
+        case 'texture': {
+            const opts = {};
+            const pos = [];
+            for (let i = 0; i < r.length; i++) {
+                const a = r[i];
+                if (a === '--top') { const n = parseInt(r[++i], 10); if (Number.isFinite(n)) opts.top = n; }
+                else if (a === '--ramp') {
+                    // --ramp 可带级数：--ramp 8（否则按布尔"按明度排序"）
+                    const n = parseInt(r[i + 1], 10);
+                    if (Number.isFinite(n) && n > 0) { opts.levels = n; i++; } else opts.ramp = true;
+                }
+                else if (a === '--levels') { const n = parseInt(r[++i], 10); if (Number.isFinite(n)) opts.levels = n; }
+                else if (a === '--min-count') { const n = parseInt(r[++i], 10); if (Number.isFinite(n)) opts.minCount = n; }
+                else if (a === '--map') opts.map = r[++i];
+                else if (a === '--bias') { const n = parseFloat(r[++i]); if (Number.isFinite(n)) opts.bias = n; }
+                else if (a === '--gaps') opts.gaps = true;
+                else if (a === '--from') opts.from = String(r[++i] || '').split(',').map((s) => s.trim()).filter(Boolean);
+                else if (a === '--scale') { const n = parseInt(r[++i], 10); if (Number.isFinite(n)) opts.scale = n; }
+                else if (a === '--bg') opts.bg = r[++i];
+                else if (a === '--mode') opts.mode = r[++i];
+                else if (a === '--ascii') opts.ascii = true;
+                else if (a === '--transparent') opts.transparent = true;
+                else if (a === '--out') opts.out = r[++i];
+                else if (a === '--ns') opts.namespace = r[++i];
+                else if (a === '--kind') opts.kind = r[++i];
+                else if (a === '--name') opts.name = r[++i];
+                else if (a === '--pack') opts.pack = r[++i];
+                else pos.push(a);
+            }
+            switch (action) {
+                case 'palette': if (pos[0] || opts.from) return { cmd: 'texture.palette', args: Object.assign(pos[0] ? { ref: pos[0] } : {}, opts) }; break;
+                case 'validate': if (pos[0]) return { cmd: 'texture.validate', args: Object.assign({ file: pos[0] }, opts) }; break;
+                case 'report': if (pos[0]) return { cmd: 'texture.report', args: Object.assign({ file: pos[0] }, opts) }; break;
+                case 'preview': if (pos[0]) return { cmd: 'texture.preview', args: Object.assign({ file: pos[0] }, opts) }; break;
+                case 'recolor': {
+                    if (!pos[0]) break;
+                    // .json / 已存在的路径 = spec 文件；其它按贴图引用（ns:path）
+                    const isSpec = /\.json$/i.test(pos[0]) || require('fs').existsSync(pos[0]);
+                    const src = isSpec ? { file: pos[0] } : { ref: pos[0] };
+                    return { cmd: 'texture.recolor', args: Object.assign(src, opts) };
+                }
+                case 'render': if (pos[0]) return { cmd: 'texture.render', args: Object.assign({ file: pos[0] }, opts) }; break;
+                case 'import': if (pos[0]) return { cmd: 'texture.import', args: Object.assign({ file: pos[0] }, opts) }; break;
+                case 'write': if (pos[0] && pos[1]) return { cmd: 'texture.write', args: Object.assign({ pack: pos[0], file: pos[1] }, opts) }; break;
+                case 'list': if (pos[0]) return { cmd: 'texture.list', args: { pack: pos[0] } }; break;
+            }
+            break;
+        }
         case 'build':
             if (r[0]) return { cmd: 'build', args: { pack: r[0] } };
             break;
