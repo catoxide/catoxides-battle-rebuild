@@ -36,6 +36,7 @@ gradlew jar --offline            # 构建当前 worktree 的 jar
 | `cbr-regression.json` | mod + 内容包加载、`/quest list` 与任务内容（5 条） |
 | `cbr-registry.json` | 已注册内容：core 命名空间的物品、内容包命名空间的方块、`/quest` `/techtree` `/catoxides` 命令（6 条） |
 | `gen-l2.json` | 生成的方块/实体断言：`create:` 方块 写入→回读→复原、`catoxidesbattlerebuild:` 生物 summon→find→kill（20 条） |
+| `drop-smoke.json` | **实际掉落**：钻石矿破坏掉钻石；带 `LootTable` 的容器破坏时掉出内容（容器本体 + 随机内容，用 `min` 断数量） |
 | `regression.json` | 框架自身回归（8 条），与本 mod 无关 |
 
 ## 3. 端口（这就是「调试端口」的落点）
