@@ -18,7 +18,7 @@
   "attach": [
     { "type": "coh:upgradable_chest" }
   ],
-  "tags": [],
+  "tags": ["minecraft:mineable/axe"],
   "creative": true,
   "blockItem": true
 }

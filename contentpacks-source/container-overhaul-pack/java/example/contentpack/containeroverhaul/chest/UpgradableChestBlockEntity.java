@@ -117,7 +117,8 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
                     this.worldPosition.getZ() + 0.5,
                     display.copy());
             display = ItemStack.EMPTY;
-            syncAppearance();
+            // 注意：这里不能 syncAppearance() —— 正在被拆除的方块 setBlock 会重建方块实体，
+            // 让随后的 dropContentsOnDestroy 拿到一个空箱子（内容物全丢）。
             setChanged();
         }
     }
