@@ -12,6 +12,7 @@ import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.containeroverhaul.chest.UpgradableChests;
 import com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments;
 import example.contentpack.containeroverhaul.probe.AttachProbeBlock;
+import example.contentpack.containeroverhaul.chest.UpgradableChestBlock;
 import example.contentpack.containeroverhaul.client.ContainerCut;
 import example.contentpack.containeroverhaul.client.ContainerScreenGate;
 import example.contentpack.containeroverhaul.client.ContainerUiRenderer;
@@ -87,6 +88,9 @@ public final class ContainerOverhaulPack implements ContentPack {
     public void register(ContentPackContext context) {
         // attach 类型必须先注册：registerItemsAndBlocksFromJar() 会立刻解析 blocks/*.json 的 attach
         ContentAttachments.register("coh:probe", (props, ctx) -> new AttachProbeBlock(props));
+        // 可升级箱子：数据定义在 blocks/chest.json，行为（Block/BE/菜单/渲染）由这个 attach 提供
+        ContentAttachments.register("coh:upgradable_chest",
+                (props, ctx) -> new UpgradableChestBlock(props, ctx.blockEntityType()));
         // 数据驱动内容（本包 jar 里的 items/*.json + blocks/*.json）：
         // attach 探针 blocks/probe.json 走这里；之后可升级箱子迁移也复用同一条链路。
         context.registerItemsAndBlocksFromJar();

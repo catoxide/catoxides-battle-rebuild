@@ -4,14 +4,9 @@ import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -40,27 +35,14 @@ public final class UpgradableChests {
     public static final ResourceLocation CHEST_ID =
             ResourceLocation.fromNamespaceAndPath(NAMESPACE, PATH);
 
-    public static final DeferredRegister<Block> BLOCKS =
-            DeferredRegister.create(Registries.BLOCK, NAMESPACE);
+    /** 数据驱动方块实体的 id（{@code <blockId>_be}，由 BatchContentRegistrar 命名）。 */
+    public static final ResourceLocation CHEST_BE_ID =
+            ResourceLocation.fromNamespaceAndPath(NAMESPACE, PATH + "_be");
+
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(Registries.ITEM, NAMESPACE);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, NAMESPACE);
     public static final DeferredRegister<MenuType<?>> MENU_TYPES =
             DeferredRegister.create(Registries.MENU, NAMESPACE);
-
-    public static final DeferredHolder<Block, UpgradableChestBlock> CHEST =
-            BLOCKS.register(PATH, () -> new UpgradableChestBlock(BlockBehaviour.Properties.of()
-                    .strength(2.5F)
-                    .sound(SoundType.WOOD)));
-
-    public static final DeferredHolder<Item, BlockItem> CHEST_ITEM =
-            ITEMS.register(PATH, () -> new BlockItem(CHEST.get(), new Item.Properties()));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<UpgradableChestBlockEntity>> CHEST_ENTITY =
-            BLOCK_ENTITIES.register(PATH, () -> BlockEntityType.Builder
-                    .of(UpgradableChestBlockEntity::new, CHEST.get())
-                    .build(null));
 
     /**
      * 升级物品：每个非空档位一件，占位贴图（先用原版铁锭，之后换）。
@@ -121,14 +103,9 @@ public final class UpgradableChests {
     }
 
     public static void register(IEventBus modBus) {
-        BLOCKS.register(modBus);
         ITEMS.register(modBus);
-        BLOCK_ENTITIES.register(modBus);
         MENU_TYPES.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-                event.accept(new ItemStack(CHEST_ITEM.get()));
-            }
             if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
                 for (DeferredHolder<Item, Item> item : UPGRADE_ITEMS.values()) {
                     event.accept(new ItemStack(item.get()));
