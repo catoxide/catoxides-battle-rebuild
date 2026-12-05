@@ -10,6 +10,8 @@ import com.catoxide.catoxidesbattlerebuild.core.ui.ScreenPanels;
 import com.catoxide.catoxidesbattlerebuild.core.ui.UiEditTargets;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.containeroverhaul.chest.UpgradableChests;
+import com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments;
+import example.contentpack.containeroverhaul.probe.AttachProbeBlock;
 import example.contentpack.containeroverhaul.client.ContainerCut;
 import example.contentpack.containeroverhaul.client.ContainerScreenGate;
 import example.contentpack.containeroverhaul.client.ContainerUiRenderer;
@@ -83,6 +85,10 @@ public final class ContainerOverhaulPack implements ContentPack {
 
     @Override
     public void register(ContentPackContext context) {
+        // 数据驱动内容（本包 jar 里的 items/*.json + blocks/*.json）：
+        // attach 探针 blocks/probe.json 走这里；之后可升级箱子迁移也复用同一条链路。
+        context.registerItemsAndBlocksFromJar();
+        ContentAttachments.register("coh:probe", (props, ctx) -> new AttachProbeBlock(props));
         LootChests.registerAttachmentType(context.getModEventBus());
         Soulbound.register(context.getModEventBus());
         // 可升级箱子（命名空间 sagittarius）：方块 / 物品 / 方块实体 / 自定义菜单（0 格起 + 升级槽）
