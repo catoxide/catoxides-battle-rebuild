@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sagittarius:item/inventory_upgrade_9x1"
+  }
+}

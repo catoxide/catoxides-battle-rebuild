@@ -82,6 +82,14 @@ public final class UpgradableChests {
                 () -> new Item(new Item.Properties().stacksTo(1))));
     }
 
+    /** 工作台升级：装备后解锁 3×3 合成（判据见 {@code CraftingUnlock}，标签 {@code #crafting_3x3}）。 */
+    public static final DeferredHolder<Item, Item> CRAFTING_UPGRADE_3X3 =
+            ITEMS.register("crafting_upgrade_3x3", () -> new Item(new Item.Properties().stacksTo(1)));
+
+    /** 背包升级：装备后物品栏 +1 行（判据见 {@code InventoryUpgrades}，标签 {@code #inventory_upgrade}）。 */
+    public static final DeferredHolder<Item, Item> INVENTORY_UPGRADE_9X1 =
+            ITEMS.register("inventory_upgrade_9x1", () -> new Item(new Item.Properties().stacksTo(1)));
+
     /**
      * 单菜单类型 + 服务端写入档位序号（{@code player.openMenu(..., buf -> buf.writeVarInt(tier))}）。
      * 客户端按同一序号造同尺寸的空容器，槽位内容由原版菜单同步。
@@ -125,6 +133,8 @@ public final class UpgradableChests {
                 for (DeferredHolder<Item, Item> item : UPGRADE_ITEMS.values()) {
                     event.accept(new ItemStack(item.get()));
                 }
+                event.accept(new ItemStack(CRAFTING_UPGRADE_3X3.get()));
+                event.accept(new ItemStack(INVENTORY_UPGRADE_9X1.get()));
             }
         });
         LogManager.serverInfo("UpgradableChest",
