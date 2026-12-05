@@ -18,6 +18,10 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import com.catoxide.catoxidesbattlerebuild.core.registry.attach.AttachmentContext;
+import com.catoxide.catoxidesbattlerebuild.core.registry.attach.BlockAttachment;
+import com.catoxide.catoxidesbattlerebuild.core.registry.attach.BlockEntityRef;
+import com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -236,6 +240,29 @@ public final class BatchContentRegistrar {
 
             DeferredHolder<Block, Block> blockHolder;
             BlockDefinition.BlockEntitySpec be = def.blockEntity();
+
+            // attach：数据里声明了行为挂载类型时，由包注册的工厂产出 Block 实例。
+            // 工厂可同时拿到 BE 类型的延迟引用（blockEntity 分支里填），从而自己管 BE/菜单/渲染。
+            BlockAttachment attachment = null;
+            Map<String, String> attachArgs = Map.of();
+            List<BlockDefinition.AttachSpec> attachSpecs = def.attachOrEmpty();
+            if (!attachSpecs.isEmpty()) {
+                BlockDefinition.AttachSpec spec = attachSpecs.get(0);
+                ResourceLocation attachType = spec.type() == null ? null : ResourceLocation.tryParse(spec.type());
+                BlockAttachment factory = ContentAttachments.find(attachType).orElse(null);
+                if (factory == null) {
+                    problems.add("方块 " + def.location() + ": 未知 attach 类型 '" + spec.type()
+                            + "'（按默认方块注册；包需在 register() 里 ContentAttachments.register）");
+                } else {
+                    if (attachSpecs.size() > 1) {
+                        problems.add("方块 " + def.location() + ": v1 只支持一个 attach（忽略其余 "
+                                + (attachSpecs.size() - 1) + " 个）");
+                    }
+                    attachment = factory;
+                    attachArgs = spec.args();
+                }
+            }
+
             if (be != null) {
                 // ===== 方块实体（两段式：BE 类型先注册，validBlocks 由事件补）=====
                 ResourceLocation beId = beTypeLocation(def.location());
@@ -243,7 +270,18 @@ public final class BatchContentRegistrar {
 
                 BlockEntityType.BlockEntitySupplier<? extends BlockEntity> supplier;
                 DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> beHolder;
-                if (BlockDefinition.BlockEntitySpec.TYPE_CUSTOM.equals(be.type())) {
+                // attach 场景优先用「类型感知」构造器 (BlockEntityType, BlockPos, BlockState)：
+                // BE 需要自己的类型（由 core 注册），类型 holder 在注册后才可解析，用数组延迟填。
+                DeferredHolder<BlockEntityType<?>, BlockEntityType<?>>[] typedRef = new DeferredHolder[1];
+                Optional<BlockEntityType.BlockEntitySupplier<? extends BlockEntity>> typed =
+                        BlockDefinition.BlockEntitySpec.TYPE_CUSTOM.equals(be.type())
+                                ? resolveTypedBeSupplier(packId, be.className(), typedRef, problems, def.location())
+                                : Optional.empty();
+                if (typed.isPresent()) {
+                    supplier = typed.get();
+                    beHolder = registerBeType(beReg, beId.getPath(), supplier);
+                    typedRef[0] = beHolder;
+                } else if (BlockDefinition.BlockEntitySpec.TYPE_CUSTOM.equals(be.type())) {
                     Optional<BlockEntityType.BlockEntitySupplier<? extends BlockEntity>> custom =
                             resolveCustomBeSupplier(packId, be.className(), problems, def.location());
                     if (custom.isEmpty()) {
@@ -266,8 +304,16 @@ public final class BatchContentRegistrar {
                             (DeferredHolder<?, ?>) beHolder;
                 }
 
-                blockHolder = blockReg(ns, bus).register(def.id(),
-                        () -> DataDrivenEntityBlock.of(props, stateProps, supplier, declaredDefaults));
+                final AttachmentContext beCtx = attachment == null ? null
+                        : new AttachmentContext(def.location(), def, packId, attachArgs, stateProps,
+                                declaredDefaults, new BlockEntityRef(() -> beHolder.get()));
+                if (beCtx != null) {
+                    final BlockAttachment fa = attachment;
+                    blockHolder = blockReg(ns, bus).register(def.id(), () -> fa.create(props, beCtx));
+                } else {
+                    blockHolder = blockReg(ns, bus).register(def.id(),
+                            () -> DataDrivenEntityBlock.of(props, stateProps, supplier, declaredDefaults));
+                }
                 ContentHolders.putBlockEntityType(beId, beHolder);
                 bePairs.add(Map.entry(beHolder, blockHolder));
                 besOk++;
@@ -292,7 +338,12 @@ public final class BatchContentRegistrar {
                     }
                 }
                 final BooleanProperty finalLampProp = lampProp;
-                if (finalLampProp != null) {
+                if (attachment != null) {
+                    final BlockAttachment fa = attachment;
+                    final AttachmentContext fctx = new AttachmentContext(def.location(), def, packId, attachArgs,
+                            stateProps, declaredDefaults, null);
+                    blockHolder = blockReg(ns, bus).register(def.id(), () -> fa.create(props, fctx));
+                } else if (finalLampProp != null) {
                     // 动态亮度覆盖材质静态亮度（lightLevel 第二次调用生效；缺省 15/1 = 原版红石灯）
                     BlockBehaviour.Properties lampProps = props.lightLevel(state ->
                             Boolean.TRUE.equals(state.getValue(finalLampProp))
@@ -400,6 +451,46 @@ public final class BatchContentRegistrar {
      * 要求继承 {@code BlockEntity} 且有 {@code (BlockPos, BlockState)} 公共构造器
      * （1.21.1 BE 标准构造签名，客户端同用此供应器）。
      */
+    /**
+     * 类型感知的自定义 BE 解析：构造器签名 {@code (BlockEntityType, BlockPos, BlockState)}。
+     *
+     * <p>给 attach 方块用——BE 的实例必须持有 core 注册出来的那个类型，而类型 holder 在注册完成后
+     * 才可解析，所以构造器拿的是 {@code holderRef[0].get()}（运行时才取值）。
+     * 找不到该构造器时返回 empty，调用方退回旧路径 {@code (BlockPos, BlockState)}。
+     */
+    private static Optional<BlockEntityType.BlockEntitySupplier<? extends BlockEntity>> resolveTypedBeSupplier(
+            String packId, String className,
+            DeferredHolder<BlockEntityType<?>, BlockEntityType<?>>[] holderRef,
+            List<String> problems, ResourceLocation blockId) {
+        if (className == null || !FQCN_PATTERN.matcher(className).matches()) {
+            return Optional.empty();
+        }
+        ContentPackRegistry.LoadedPack lp = ContentPackRegistry.getPack(packId).orElse(null);
+        if (lp == null) {
+            return Optional.empty();
+        }
+        try {
+            ClassLoader packLoader = lp.pack().getClass().getClassLoader();
+            Class<?> beClass = Class.forName(className, false, packLoader);
+            if (!BlockEntity.class.isAssignableFrom(beClass)) {
+                return Optional.empty();
+            }
+            Constructor<?> ctor = beClass.getConstructor(BlockEntityType.class, BlockPos.class, BlockState.class);
+            return Optional.of((pos, state) -> {
+                try {
+                    return (BlockEntity) ctor.newInstance(holderRef[0].get(), pos, state);
+                } catch (ReflectiveOperationException e) {
+                    throw new RuntimeException("Failed to instantiate block entity " + className, e);
+                }
+            });
+        } catch (NoSuchMethodException e) {
+            return Optional.empty();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            problems.add("custom 方块实体类加载失败 " + className + ": " + e);
+            return Optional.empty();
+        }
+    }
+
     private static Optional<BlockEntityType.BlockEntitySupplier<? extends BlockEntity>> resolveCustomBeSupplier(
             String packId, String className, List<String> problems, ResourceLocation blockId) {
         if (className == null || !FQCN_PATTERN.matcher(className).matches()) {
