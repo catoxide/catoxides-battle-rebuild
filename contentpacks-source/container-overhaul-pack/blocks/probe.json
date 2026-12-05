@@ -8,7 +8,7 @@
   "material": {
     "hardness": 1.0,
     "resistance": 1.0,
-    "sound": "minecraft:block.stone"
+    "sound": "stone"
   },
   "attach": [
     { "type": "coh:probe" }

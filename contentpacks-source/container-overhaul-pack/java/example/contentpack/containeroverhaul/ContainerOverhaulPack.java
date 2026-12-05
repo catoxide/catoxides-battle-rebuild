@@ -85,10 +85,11 @@ public final class ContainerOverhaulPack implements ContentPack {
 
     @Override
     public void register(ContentPackContext context) {
+        // attach 类型必须先注册：registerItemsAndBlocksFromJar() 会立刻解析 blocks/*.json 的 attach
+        ContentAttachments.register("coh:probe", (props, ctx) -> new AttachProbeBlock(props));
         // 数据驱动内容（本包 jar 里的 items/*.json + blocks/*.json）：
         // attach 探针 blocks/probe.json 走这里；之后可升级箱子迁移也复用同一条链路。
         context.registerItemsAndBlocksFromJar();
-        ContentAttachments.register("coh:probe", (props, ctx) -> new AttachProbeBlock(props));
         LootChests.registerAttachmentType(context.getModEventBus());
         Soulbound.register(context.getModEventBus());
         // 可升级箱子（命名空间 sagittarius）：方块 / 物品 / 方块实体 / 自定义菜单（0 格起 + 升级槽）
