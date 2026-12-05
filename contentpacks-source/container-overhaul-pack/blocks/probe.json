@@ -8,7 +8,8 @@
   "material": {
     "hardness": 1.0,
     "resistance": 1.0,
-    "sound": "stone"
+    "sound": "stone",
+    "tool": "pickaxe"
   },
   "attach": [
     { "type": "coh:probe" }

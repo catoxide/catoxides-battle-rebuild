@@ -100,6 +100,70 @@ if (libRequires) {
     }
 }
 
+// ------------------------------------------------------------
+// 方块标签生成：blocks/*.json 里声明 material.tool / material.harvestLevel / tags，
+// 构建期生成 data/<ns>/tags/block/...（挖掘工具、挖掘等级），不再手写标签文件。
+// 这样 Java 注册的方块也能"参数由数据驱动"。
+// ------------------------------------------------------------
+def generatedBlockTags = layout.buildDirectory.dir('generated/blocktags')
+def generateBlockTags = tasks.register('generateBlockTags') {
+    group = 'contentpack'
+    description = '从 blocks/*.json 生成原版方块标签（mineable/*、needs_*_tool）'
+    def blocksDir = file('blocks')
+    def outDir = generatedBlockTags
+    inputs.files(blocksDir.isDirectory() ? fileTree(blocksDir) { include '**/*.json' } : files())
+    outputs.dir(outDir)
+    doLast {
+        def outRoot = outDir.get().asFile
+        outRoot.deleteDir()
+        def byTag = [:]
+        def add = { String tagId, String blockId ->
+            def set = byTag[tagId]
+            if (set == null) {
+                set = new LinkedHashSet<String>()
+                byTag[tagId] = set
+            }
+            set.add(blockId)
+        }
+        if (blocksDir.isDirectory()) {
+            blocksDir.eachFileRecurse { File f ->
+                if (!f.name.endsWith('.json')) {
+                    return
+                }
+                def blockDef
+                try {
+                    blockDef = new groovy.json.JsonSlurper().parse(f)
+                } catch (Exception ignored) {
+                    return
+                }
+                if (!(blockDef instanceof Map) || !blockDef.id) {
+                    return
+                }
+                def ns = blockDef.namespace ?: 'minecraft'
+                def blockId = "${ns}:${blockDef.id}".toString()
+                def mat = (blockDef.material instanceof Map) ? blockDef.material : [:]
+                if (mat.tool) {
+                    add("minecraft:mineable/${mat.tool}".toString(), blockId)
+                }
+                if (mat.harvestLevel) {
+                    add("minecraft:needs_${mat.harvestLevel}_tool".toString(), blockId)
+                }
+                (blockDef.tags ?: []).each { t ->
+                    if (t instanceof String && t.contains(':')) {
+                        add(t, blockId)
+                    }
+                }
+            }
+        }
+        byTag.each { tagId, ids ->
+            def parts = tagId.toString().split(':', 2)
+            def outFile = new File(outRoot, "data/${parts[0]}/tags/block/${parts[1]}.json")
+            outFile.parentFile.mkdirs()
+            outFile.text = groovy.json.JsonOutput.prettyPrint(
+                    groovy.json.JsonOutput.toJson([replace: false, values: ids.sort()])) + '\n'
+        }
+    }
+}
 tasks.register('contentpackJar', Jar) {
     group = 'contentpack'
     description = '构建内容包 jar（MANIFEST 属性取自包内 MANIFEST.MF）'
@@ -129,4 +193,10 @@ tasks.register('contentpackJar', Jar) {
         exclude 'bin/**'
         exclude 'out/**'
     }
+}
+
+// 方块标签生成结果打进 jar（生成器在文件上半部分定义）
+tasks.named('contentpackJar') {
+    from(generatedBlockTags)
+    dependsOn(generateBlockTags)
 }

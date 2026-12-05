@@ -8,7 +8,8 @@
   "material": {
     "hardness": 2.5,
     "resistance": 2.5,
-    "sound": "wood"
+    "sound": "wood",
+    "tool": "axe"
   },
   "properties": [],
   "blockEntity": {
