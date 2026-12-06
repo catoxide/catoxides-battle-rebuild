@@ -5,6 +5,7 @@ import cn.solarmoon.spark_core.pack.graph.SparkPackMetaInfo;
 import cn.solarmoon.spark_core.pack.graph.SparkPackage;
 import cn.solarmoon.spark_core.pack.modules.SparkPackModule;
 import com.catoxide.catoxidesbattlerebuild.CatoxidesBattleRebuildConstants;
+import com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments;
 import com.catoxide.catoxidesbattlerebuild.core.script.ContentPackScripting;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import net.minecraft.network.chat.Component;
@@ -820,6 +821,12 @@ public final class ContentPackLoader {
         }
 
         // 阶段 2：锁定（此后不可再注册包 / 不可再提供能力）
+        // 阶段 1a：attach 声明 ↔ 工厂双向校验（构造期自检改为在注册事件里包 try/catch，
+        // 因为此阶段直接 new Block 会撞 "Registry is already frozen"）。
+        for (String problem : ContentAttachments.validate()) {
+            LogManager.serverError(TAG, "  attach 校验: %s", problem);
+        }
+
         // 阶段 1b：延迟的数据驱动内容（blocks/*.json / items/*.json）。
         // 必须放在所有包 register() 之后：attach 类型跨包互相引用才成立。
         context.runDeferredContent().forEach((id, t) -> quarantine(id, "deferred-content", describe(t)));

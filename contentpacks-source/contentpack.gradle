@@ -209,3 +209,6 @@ tasks.named('contentpackJar') {
     from(generatedBlockTags)
     dependsOn(generateBlockTags)
 }
+
+// attach 引用校验（独立脚本，见 attach-check.gradle）
+apply from: rootProject.file('contentpacks-source/attach-check.gradle')

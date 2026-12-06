@@ -309,7 +309,20 @@ public final class BatchContentRegistrar {
                                 declaredDefaults, new BlockEntityRef(() -> beHolder.get()));
                 if (beCtx != null) {
                     final BlockAttachment fa = attachment;
-                    blockHolder = blockReg(ns, bus).register(def.id(), () -> fa.create(props, beCtx));
+                    final String attachType = attachSpecs.isEmpty() ? "" : attachSpecs.get(0).type();
+                    blockHolder = blockReg(ns, bus).register(def.id(), () -> {
+                        try {
+                            return fa.create(props, beCtx);
+                        } catch (Throwable t) {
+                            if (t instanceof VirtualMachineError vme) {
+                                throw vme;
+                            }
+                            LogManager.serverError("BatchContentRegistrar",
+                                    "方块 %s 的 attach '%s' 构造失败，退回数据驱动方块: %s",
+                                    def.location(), attachType, t);
+                            return DataDrivenEntityBlock.of(props, stateProps, supplier, declaredDefaults);
+                        }
+                    });
                 } else {
                     blockHolder = blockReg(ns, bus).register(def.id(),
                             () -> DataDrivenEntityBlock.of(props, stateProps, supplier, declaredDefaults));
@@ -342,7 +355,20 @@ public final class BatchContentRegistrar {
                     final BlockAttachment fa = attachment;
                     final AttachmentContext fctx = new AttachmentContext(def.location(), def, packId, attachArgs,
                             stateProps, declaredDefaults, null);
-                    blockHolder = blockReg(ns, bus).register(def.id(), () -> fa.create(props, fctx));
+                    final String attachType = attachSpecs.isEmpty() ? "" : attachSpecs.get(0).type();
+                    blockHolder = blockReg(ns, bus).register(def.id(), () -> {
+                        try {
+                            return fa.create(props, fctx);
+                        } catch (Throwable t) {
+                            if (t instanceof VirtualMachineError vme) {
+                                throw vme;
+                            }
+                            LogManager.serverError("BatchContentRegistrar",
+                                    "方块 %s 的 attach '%s' 构造失败，退回数据驱动方块: %s",
+                                    def.location(), attachType, t);
+                            return DataDrivenBlock.of(props, stateProps, declaredDefaults);
+                        }
+                    });
                 } else if (finalLampProp != null) {
                     // 动态亮度覆盖材质静态亮度（lightLevel 第二次调用生效；缺省 15/1 = 原版红石灯）
                     BlockBehaviour.Properties lampProps = props.lightLevel(state ->

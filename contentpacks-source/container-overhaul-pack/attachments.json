@@ -1,0 +1,8 @@
+{
+  "coh:probe": {
+    "description": "attach 探针：数据定义方块 + Java 能力的最小样例（右键打聊天）"
+  },
+  "coh:upgradable_chest": {
+    "description": "可升级箱子：Block + BlockEntity + 菜单 + BER 全部由该 attach 提供"
+  }
+}

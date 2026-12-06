@@ -1,28 +1,39 @@
 package com.catoxide.catoxidesbattlerebuild.core.registry.attach;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * attach 类型注册表（core ↔ 包的开放接口）。
  *
- * <p>包在 {@code register()} 阶段注册自己的 attach type；数据驱动的 {@code blocks/<id>.json}
- * 用 {@code "attach": [{"type": "coh:upgradable_chest"}]} 引用它。
- * 未注册的类型不会让包加载失败：方块退回普通方块，并在预检 problems 里点名。
+ * <p>三件套：
+ * <ol>
+ *   <li><b>声明</b>：包在 jar 根放 {@code attachments.json}（{@code {"coh:probe": {"description": "..."}}}），
+ *       core 在包注册阶段读取（{@link #declare}）；这是"明码声明"的来源。</li>
+ *   <li><b>工厂</b>：包代码 {@link #register(ResourceLocation, BlockAttachment)}。</li>
+ *   <li><b>校验</b>：{@link #validate()} 双向检查声明↔工厂；{@link #selfTest()} 用 dummy 上下文
+ *       实例化每个工厂，把"构造期就炸"提前到启动阶段。</li>
+ * </ol>
  *
- * <p>线程语义：只在包注册阶段写、注册完成后只读，用 {@link ConcurrentHashMap} 兜底。
+ * <p>失败语义：构建期由 contentpack.gradle 校验（硬失败）；运行期这里只产出 problems 清单（ERROR 日志），
+ * 不炸游戏；自检失败的 type 会被移出注册表，用到它的方块退回默认方块并记 problem。
  */
 public final class ContentAttachments {
 
     private static final Map<ResourceLocation, BlockAttachment> REGISTRY = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, String> DECLARED = new ConcurrentHashMap<>();
 
     private ContentAttachments() {
     }
 
-    /** 包侧注册入口。重复 type 以先注册者为准（第二个只记警告，不覆盖）。 */
+    /** 包侧注册入口。重复 type 以先注册者为准。 */
     public static void register(ResourceLocation type, BlockAttachment factory) {
         if (type == null || factory == null) {
             return;
@@ -38,6 +49,13 @@ public final class ContentAttachments {
         }
     }
 
+    /** 由 core 读取包 jar 里的 attachments.json 时调用（附描述，用于日志/CPE）。 */
+    public static void declare(ResourceLocation type, String description) {
+        if (type != null) {
+            DECLARED.putIfAbsent(type, description == null ? "" : description);
+        }
+    }
+
     public static Optional<BlockAttachment> find(ResourceLocation type) {
         return type == null ? Optional.empty() : Optional.ofNullable(REGISTRY.get(type));
     }
@@ -46,13 +64,61 @@ public final class ContentAttachments {
         return type != null && REGISTRY.containsKey(type);
     }
 
-    /** 已注册的 type（CPE 导出清单/自检用）。 */
-    public static java.util.Set<ResourceLocation> types() {
-        return java.util.Set.copyOf(REGISTRY.keySet());
+    public static Set<ResourceLocation> types() {
+        return Set.copyOf(REGISTRY.keySet());
+    }
+
+    public static Set<ResourceLocation> declaredTypes() {
+        return Set.copyOf(DECLARED.keySet());
+    }
+
+    /**
+     * 双向漂移检查：代码注册了但清单没有 / 清单有但代码没注册。
+     * 返回 problems（空 = 一致），由加载器以 ERROR 记录，不中断加载。
+     */
+    public static List<String> validate() {
+        List<String> problems = new ArrayList<>();
+        for (ResourceLocation type : REGISTRY.keySet()) {
+            if (!DECLARED.containsKey(type)) {
+                problems.add("attach '" + type + "' 有工厂但 attachments.json 未声明");
+            }
+        }
+        for (ResourceLocation type : DECLARED.keySet()) {
+            if (!REGISTRY.containsKey(type)) {
+                problems.add("attach '" + type + "' 在 attachments.json 声明了但没有工厂");
+            }
+        }
+        return problems;
+    }
+
+    /**
+     * 构造期自检：用 dummy Properties/AttachmentContext 跑一遍每个工厂。
+     * 失败的 type 从注册表移除（后续方块会按"未知 attach"退回默认方块并记 problem），
+     * 避免等到第一次右键才炸。
+     */
+    public static List<String> selfTest() {
+        List<String> problems = new ArrayList<>();
+        for (Map.Entry<ResourceLocation, BlockAttachment> entry : REGISTRY.entrySet()) {
+            ResourceLocation type = entry.getKey();
+            try {
+                AttachmentContext ctx = new AttachmentContext(
+                        ResourceLocation.fromNamespaceAndPath("cpe", "selftest"),
+                        null, "cpe", Map.of(), List.of(), Map.of(), null);
+                entry.getValue().create(BlockBehaviour.Properties.of(), ctx);
+            } catch (Throwable t) {
+                if (t instanceof VirtualMachineError vme) {
+                    throw vme;
+                }
+                problems.add("attach '" + type + "' 自检失败（构造即抛）: " + t);
+                REGISTRY.remove(type);
+            }
+        }
+        return problems;
     }
 
     /** 仅测试/重载用。 */
     public static void clear() {
         REGISTRY.clear();
+        DECLARED.clear();
     }
 }

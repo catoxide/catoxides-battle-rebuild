@@ -4,6 +4,7 @@ import com.catoxide.catoxidesbattlerebuild.core.mob.DataDrivenMob;
 import com.catoxide.catoxidesbattlerebuild.core.mob.MobDefinition;
 import com.catoxide.catoxidesbattlerebuild.core.mob.MobDefinitionRegistry;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BatchContentRegistrar;
+import com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BlockDefinition;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BlockPropertySpec;
 import com.catoxide.catoxidesbattlerebuild.core.registry.ItemBlockParser;
@@ -669,6 +670,42 @@ public final class ContentPackContext {
      */
     void beginPack(String packId) {
         this.currentPackId = packId;
+        declareAttachmentsFromJar(packId);
+    }
+
+    /**
+     * 读取包 jar 根的 {@code attachments.json}（attach 类型的"明码声明"），
+     * 交给 {@link com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments}。
+     * 声明与工厂的双向校验发生在阶段 1 之后（见 ContentPackLoader）。
+     */
+    private void declareAttachmentsFromJar(String packId) {
+        ContentPackRegistry.getPack(packId).ifPresent(loaded -> {
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(loaded.jarFile())) {
+                java.util.zip.ZipEntry entry = zip.getEntry("attachments.json");
+                if (entry == null) {
+                    return;
+                }
+                String json = new String(zip.getInputStream(entry).readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+                for (Map.Entry<String, com.google.gson.JsonElement> e : root.entrySet()) {
+                    ResourceLocation id = ResourceLocation.tryParse(e.getKey());
+                    if (id == null) {
+                        LogManager.serverError("ContentPackContext",
+                                "attachments.json 非法 attach id: %s（包 %s）", e.getKey(), packId);
+                        continue;
+                    }
+                    String description = "";
+                    if (e.getValue().isJsonObject() && e.getValue().getAsJsonObject().has("description")) {
+                        description = e.getValue().getAsJsonObject().get("description").getAsString();
+                    }
+                    ContentAttachments.declare(id, description);
+                }
+            } catch (Exception ex) {
+                LogManager.serverError("ContentPackContext",
+                        "读取包 %s 的 attachments.json 失败: %s", packId, ex);
+            }
+        });
     }
 
     /** 由加载器在 {@code register()} 返回后清除作用域。 */
