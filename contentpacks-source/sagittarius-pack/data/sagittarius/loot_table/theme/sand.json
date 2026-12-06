@@ -175,13 +175,11 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:dune_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:dune_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:eye_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:eye_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",

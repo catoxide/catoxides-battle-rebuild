@@ -1,0 +1,78 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "sagittarius:theme/cold"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "sagittarius:material/t6_loot"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "sagittarius:blueprint/t5"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "sagittarius:eye/cold"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.01
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "sagittarius:special/runic_tablet"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.01
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "sagittarius:special/heart_fragment"
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:chests/cold_x_t6_loot"
+}

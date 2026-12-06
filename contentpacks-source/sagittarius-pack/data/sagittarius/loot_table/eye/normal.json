@@ -6,8 +6,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "endrem:rogue_eye",
-     "weight": 1
+     "name": "endrem:rogue_eye"
     }
    ]
   }

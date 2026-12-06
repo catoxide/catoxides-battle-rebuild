@@ -70,8 +70,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:coast_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:coast_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -241,8 +240,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:tide_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:tide_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -287,7 +285,6 @@
     {
      "type": "minecraft:item",
      "name": "supplementaries:bomb_blue",
-     "weight": 1,
      "functions": [
       {
        "function": "minecraft:set_count",

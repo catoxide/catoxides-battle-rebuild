@@ -6,8 +6,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "simplyswords:runic_tablet",
-     "weight": 1
+     "name": "simplyswords:runic_tablet"
     }
    ]
   }
