@@ -211,7 +211,7 @@
       {
        "function": "minecraft:enchant_with_levels",
        "options": "#minecraft:on_random_loot",
-       "levels": 50
+       "levels": 40
       }
      ]
     },
@@ -227,5 +227,6 @@
     }
    ]
   }
- ]
+ ],
+ "random_sequence": "sagittarius:material/t6_loot"
 }

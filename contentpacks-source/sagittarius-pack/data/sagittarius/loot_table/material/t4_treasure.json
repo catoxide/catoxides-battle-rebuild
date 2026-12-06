@@ -4,7 +4,8 @@
   {
    "rolls": {
     "min": 4,
-    "max": 6
+    "max": 6,
+    "type": "minecraft:uniform"
    },
    "entries": [
     {
@@ -15,7 +16,8 @@
        "function": "minecraft:set_count",
        "count": {
         "min": 8,
-        "max": 16
+        "max": 16,
+        "type": "minecraft:uniform"
        }
       }
      ]
@@ -28,7 +30,8 @@
        "function": "minecraft:set_count",
        "count": {
         "min": 12,
-        "max": 40
+        "max": 40,
+        "type": "minecraft:uniform"
        }
       }
      ]
@@ -41,7 +44,8 @@
        "function": "minecraft:set_count",
        "count": {
         "min": 1,
-        "max": 3
+        "max": 3,
+        "type": "minecraft:uniform"
        }
       }
      ]
@@ -54,7 +58,8 @@
        "function": "minecraft:set_count",
        "count": {
         "min": 4,
-        "max": 16
+        "max": 16,
+        "type": "minecraft:uniform"
        }
       }
      ]
@@ -67,7 +72,8 @@
        "function": "minecraft:set_count",
        "count": {
         "min": 2,
-        "max": 8
+        "max": 8,
+        "type": "minecraft:uniform"
        }
       }
      ]
@@ -80,7 +86,8 @@
        "function": "minecraft:set_count",
        "count": {
         "min": 1,
-        "max": 2
+        "max": 2,
+        "type": "minecraft:uniform"
        }
       }
      ]
@@ -93,7 +100,8 @@
        "function": "minecraft:set_count",
        "count": {
         "min": 24,
-        "max": 48
+        "max": 48,
+        "type": "minecraft:uniform"
        }
       }
      ]
@@ -141,398 +149,310 @@
    ],
    "entries": [
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_helmet",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "minecraft:diamond_helmet",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_chestplate",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "minecraft:diamond_chestplate",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_leggings",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "minecraft:diamond_leggings",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_boots",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "minecraft:diamond_boots",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_pickaxe",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "minecraft:diamond_pickaxe",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_axe",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "minecraft:diamond_axe",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "minecraft:diamond_sword",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "minecraft:diamond_sword",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_longsword",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_longsword",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_twinblade",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_twinblade",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_rapier",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_rapier",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_katana",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_katana",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_sai",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_sai",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_spear",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_spear",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_glaive",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_glaive",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_warglaive",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_warglaive",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_cutlass",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_cutlass",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_claymore",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_claymore",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_greathammer",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_greathammer",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_greataxe",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_greataxe",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_chakram",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_chakram",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_scythe",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_scythe",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     },
     {
-     "type": "minecraft:group",
-     "children": [
+     "type": "minecraft:item",
+     "name": "simplyswords:diamond_halberd",
+     "functions": [
       {
-       "type": "minecraft:item",
-       "name": "simplyswords:diamond_halberd",
-       "functions": [
-        {
-         "function": "minecraft:enchant_with_levels",
-         "levels": {
-          "min": 30,
-          "max": 40
-         }
-        }
-       ]
+       "function": "minecraft:enchant_with_levels",
+       "levels": {
+        "min": 30,
+        "max": 40,
+        "type": "minecraft:uniform"
+       }
       }
      ]
     }

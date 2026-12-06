@@ -5,3 +5,8 @@ plugins {
 }
 
 apply from: '../contentpack.gradle'
+
+dependencies {
+    // Quark adapter probe: compile only; Quark itself is a hard dependency of the main mod.
+    compileOnly files(rootProject.file('libs/quark-4.1-479.jar'))
+}

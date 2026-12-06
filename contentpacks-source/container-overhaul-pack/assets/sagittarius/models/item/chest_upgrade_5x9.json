@@ -1,7 +1,6 @@
-﻿{
+{
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/netherite_ingot"
+    "layer0": "sagittarius:item/chest_upgrade_5x9"
   }
 }
-

@@ -186,6 +186,17 @@ function Invoke-Phase(
                                 }
                                 break
                             }
+                            # Other packs may legitimately require runtime-provided
+                            # optional mods (sable / tacz) that are absent from the
+                            # gradle run dirs. Quarantine at manifest is by design,
+                            # not a data/registry failure.
+                            if ($ln -match 'quarantined' -and $ln -match "Requires mod '(sable|tacz)'") {
+                                if (-not $infoLines.Contains($ln)) {
+                                    $infoLines.Add($ln)
+                                    Write-Host "[$Name] expected (demoted): $ln" -ForegroundColor DarkGray
+                                }
+                                break
+                            }
                             # Legacy sample packs (modular_zombie_4 / test_mob) use
                             # entity attributes the registrar skips with a WARN -
                             # non-fatal by design. Keep visible, don't fail the run.

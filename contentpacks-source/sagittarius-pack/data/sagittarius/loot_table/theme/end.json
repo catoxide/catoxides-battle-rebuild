@@ -250,18 +250,15 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:spire_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:spire_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
-     "name": "quark:smithing_template_rune",
-     "weight": 1
+     "name": "quark:smithing_template_rune"
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:netherfused_gem",
-     "weight": 1
+     "name": "simplyswords:netherfused_gem"
     },
     {
      "type": "minecraft:item",

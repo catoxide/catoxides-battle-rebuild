@@ -6,7 +6,6 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
-     "weight": 1,
      "value": "sagittarius:theme/nether"
     }
    ]
@@ -16,7 +15,6 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
-     "weight": 1,
      "value": "sagittarius:material/t2_basic"
     }
    ]
@@ -26,34 +24,7 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
-     "weight": 1,
      "value": "sagittarius:blueprint/t2"
-    }
-   ]
-  },
-  {
-   "rolls": 1,
-   "conditions": [
-    {
-     "condition": "minecraft:random_chance",
-     "chance": 0.02
-    }
-   ],
-   "entries": [
-    {
-     "type": "minecraft:loot_table",
-     "weight": 1,
-     "value": "sagittarius:standard/template",
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "min": 1,
-        "max": 2,
-        "type": "minecraft:uniform"
-       }
-      }
-     ]
     }
    ]
   },
@@ -68,7 +39,6 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
-     "weight": 1,
      "value": "sagittarius:special/runic_tablet"
     }
    ]
@@ -84,7 +54,6 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
-     "weight": 1,
      "value": "sagittarius:special/heart_fragment"
     }
    ]

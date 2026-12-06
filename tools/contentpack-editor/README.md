@@ -1,6 +1,6 @@
 # ContentPack Editor — 使用手册
 
-> Catoxide's Battle Rebuild 的 ContentPack 可视化编辑器（当前 **v0.2.2**，发布说明见 [RELEASE-0.2.2.md](RELEASE-0.2.2.md)）。
+> Catoxide's Battle Rebuild 的 ContentPack 可视化编辑器（当前 **v0.2.4**，发布说明见 [RELEASE-0.2.4.md](RELEASE-0.2.4.md)）。
 > 面向**不会写 Java 的内容创作者**：可视化编辑实体/物品/方块 → 生成 JSON → 一键打包，全程不碰代码。
 >
 > **v0.2 起，它是内容包「生成器」**：新建包会一次产出 **MANIFEST 全属性 + `build.gradle`（Gradle 子项目骨架）
@@ -281,6 +281,56 @@ npm start
 > spec 契约、CLI 全表、1.21.1 的 solid/cutout/translucent 真实行为（半透明什么时候会被压平）、
 > 图集路径约束 → [`texture-forge/README.md`](texture-forge/README.md)。
 > 命令实现在 `texture-forge/api.js`，经 `editorApi` 同时暴露给 CLI 与内嵌 HTTP。
+
+
+---
+
+## 3h. 掉落表结构 / 统计 / 物品组件（0.2.3–0.2.4）
+
+中栏内容类型选 **掉落表** 后，右栏默认是 **结构** 页签（操作树），另有 **表格（原始）**、**统计**、**组件**。
+统计全部用 BigInt 分数算，只在显示时转百分比，避免 `1/3` 被浮点写成 `33.33333%` 再乘回去。
+
+- **结构页签（0.2.4）**
+  - 树 = 原版 JSON 的真实形状：`TABLE → DRAW(pool) → entry → (group/alternatives/sequence children…)`；
+    不再把 pools / entries / functions 拆成三张需要脑内 join 的表
+  - 操作节点显式化：`DRAW`（rolls 次、每次按 weight 选 1 个）、`ALL`（group，全部展开）、
+    `FIRST`（alternatives，if/elif 取第一个条件通过的分支）、`UNTIL FAIL`（sequence，按顺序展开到失败）
+  - **形状自适应**：全部单条目池 → 槽位列表（chest 的 8 个 include 就是 8 行，不是 16 行）；
+    多条目池 → DRAW 卡片 + 加权条目行；空表 → 空表空态
+  - **条件场景**：含 `alternatives` / `sequence` 时统计**默认不输出概率**（无法静态计算）；
+    在每个条件节点上选「第 N 个通过 / 全部失败 / 通过 N 项」后，统计只在该场景下成立。
+    子表含条件算子时父表也会停止统计并给出「打开子表」入口
+  - 检查器按节点类型显示字段：`rolls/bonus/conditions/functions` 在 DRAW；`weight/quality` 在叶子；
+    操作节点没有 weight；数量 `set_count`、组件、子表引用都在检查器里直接改
+  - 单 child 的 `ALL` 默认折叠成 child（216 个只有 1 个 child 的 group 不再刷屏）；
+    ref 默认折叠，可展开预览或跳转；空表 / 空引用标出
+- **表格页签（原始）**
+  - 保留池 / 条目 / 函数三张表，作为高级模式；`random_chance` 列换成 **conditions** 按钮
+    （1.21.1 的池/条目概率是 `conditions: [{condition:'minecraft:random_chance'}]`，
+    旧 `random_chance` 字段游戏不读）
+  - 条目行新增 **单抽概率**（权重/权重和 × conditions）与 **每表期望**
+    （再乘 `rolls` 期望；`set_count` 的默认 `add:false` 语义与 1.21.1 一致）
+  - **✂ 权重整数化**：把小数权重按 LCM 放大成整数（原版 `weight` 是 `int`），再按 GCD 约分；
+    概率完全不变。小数权重会标黄并进统计页的提示列表
+  - **＋ 批量物品**：一行一个 `id [权重] [数量|min-max]`，也支持 `id*16`、`id | 权重 | 12-16`
+  - **🧩 新建嵌套池** / 条目行的 **⤵ 封装为子池**：自动建 `data/<ns>/loot_table/*.json` 并换成
+    `minecraft:loot_table` 引用；引用不存在时点 → 会提示直接建空表（池包池不用手写文件）
+  - **⇅ 按权重排序**、条目复制、group children JSON 编辑器
+- **统计页签**
+  - 精确概率 + 整体期望：每表期望物品、池/条目/物品种类、子池引用解析数
+  - 饼图（期望产出分布）、横向条形（单抽概率 Top）、竖向条形（每表期望数量）
+  - 物品期望清单（每表期望 / 占比 / 来源路径）与统计提示（非整数权重、缺失/成环子池、未知条目类型…）
+  - 子池会按引用递归解析（最多 300 个文件、深度 8；缺失按 0 计并点名）
+- **组件页签**（1.20.5+ 的 DataComponents，1.21.1 已移除旧 `set_nbt`）
+  - 物品栏预览：自定义名称（颜色/斜体）、描述、附魔、数量、耐久/custom_data 等徽标
+  - 名称 / 描述 / 数量 / 任意组件的增删改；`custom_name` / `lore` / `custom_data` 会自动写进
+    `set_name` / `set_lore` / `set_custom_data`，其余进 `set_components`
+  - 旧 `minecraft:set_nbt` 检测 + 一键迁移（`display.Name/Lore`、`Damage`、`Enchantments`、
+    `CustomModelData` → 组件，未知键进 `custom_data`）
+
+> 契约测试：`test/lootTree.test.js`（建树/形状/结构编辑/条件场景）、
+> `test/lootStats.test.js`（精确分数/conditions/嵌套/整数化/批量解析 + 真实包全量）、
+> `test/itemComponents.test.js`、`test/charts.test.js`。
 
 
 ---

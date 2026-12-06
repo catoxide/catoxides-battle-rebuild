@@ -6,8 +6,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "legendarysurvivaloverhaul:heart_fragment",
-     "weight": 1
+     "name": "legendarysurvivaloverhaul:heart_fragment"
     }
    ]
   }

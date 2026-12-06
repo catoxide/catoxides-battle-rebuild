@@ -7,5 +7,7 @@
   "item.sagittarius.chest_upgrade_3x3": "Chest Upgrade: 3x3",
   "item.sagittarius.chest_upgrade_2x9": "Chest Upgrade: 2x9",
   "item.sagittarius.chest_upgrade_3x9": "Chest Upgrade: 3x9",
-  "item.sagittarius.chest_upgrade_5x9": "Chest Upgrade: 5x9"
+  "item.sagittarius.chest_upgrade_5x9": "Chest Upgrade: 5x9",
+  "item.sagittarius.crafting_upgrade_3x3": "Crafting Upgrade: 3x3",
+  "item.sagittarius.inventory_upgrade_9x1": "Inventory Upgrade: 9x1"
 }

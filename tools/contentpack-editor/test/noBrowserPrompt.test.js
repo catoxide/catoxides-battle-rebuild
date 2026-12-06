@@ -15,7 +15,9 @@ function t(name, fn) {
 
 const ROOT = path.join(__dirname, '..');
 const TARGETS = [path.join(ROOT, 'src'), path.join(ROOT, 'model-editor'), path.join(ROOT, 'texture-editor')];
-const SKIP = /[/\\]lib[/\\]/;
+// Windows 目录路径不带结尾分隔符：`src\lib` 也要算 lib 目录（此前的正则要求 lib 后面还有分隔符，
+// 导致 src/lib 根本没被跳过，askModal.js 的注释被当成 prompt() 调用）。
+const SKIP = /[/\\]lib([/\\]|$)/;
 
 function walk(dir, out = []) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -32,8 +34,8 @@ t('应用代码无 prompt() 调用（Electron 抛异常）', () => {
         for (const f of walk(dir)) {
             const lines = fs.readFileSync(f, 'utf8').split('\n');
             lines.forEach((ln, i) => {
-                // 排除注释行
-                const code = ln.replace(/\/\/.*$/, '');
+                // 排除注释行（Windows 工作区是 CRLF；不先去掉 \r，`//.*$` 匹配不到行尾）
+                const code = ln.replace(/\r$/, '').replace(/\/\/.*$/, '');
                 if (/\bprompt\s*\(/.test(code)) hits.push(`${path.relative(ROOT, f)}:${i + 1}: ${ln.trim()}`);
             });
         }

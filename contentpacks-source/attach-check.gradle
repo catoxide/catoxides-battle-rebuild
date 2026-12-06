@@ -1,0 +1,70 @@
+// Validates that attach types referenced by blocks/*.json and items/*.json
+// are declared in some pack's attachments.json. Unknown type => build failure.
+def packsRootDir = rootProject.file('contentpacks-source')
+
+def validateAttachments = tasks.register('validateAttachments') {
+    group = 'contentpack'
+    description = 'Validate attach types referenced by blocks/items against attachments.json'
+    inputs.files(packsRootDir.isDirectory()
+            ? fileTree(packsRootDir) { include '*/attachments.json', '*/blocks/*.json', '*/items/*.json' }
+            : files())
+    doLast {
+        def slurper = new groovy.json.JsonSlurper()
+        def declared = new LinkedHashSet<String>()
+        def packs = packsRootDir.listFiles()
+        if (packs == null) {
+            return
+        }
+        packs.each { File p ->
+            def manifest = new File(p, 'attachments.json')
+            if (manifest.isFile()) {
+                def root
+                try {
+                    root = slurper.parse(manifest)
+                } catch (Exception ex) {
+                    throw new GradleException("attachments.json parse failed: ${manifest}: ${ex.message}")
+                }
+                if (root instanceof Map) {
+                    root.keySet().each { declared.add(it.toString()) }
+                }
+            }
+        }
+        def problems = []
+        packs.each { File p ->
+            ['blocks', 'items'].each { String kind ->
+                def dir = new File(p, kind)
+                if (!dir.isDirectory()) {
+                    return
+                }
+                dir.listFiles()?.each { File f ->
+                    if (!f.name.endsWith('.json')) {
+                        return
+                    }
+                    def json
+                    try {
+                        json = slurper.parse(f)
+                    } catch (Exception ignored) {
+                        return
+                    }
+                    def attach = (json instanceof Map) ? json.attach : null
+                    if (!(attach instanceof List)) {
+                        return
+                    }
+                    attach.each { a ->
+                        if (!(a instanceof Map) || !a.type) {
+                            return
+                        }
+                        if (!declared.contains(a.type.toString())) {
+                            problems << "${p.name}/${kind}/${f.name}: unknown attach '${a.type}' (declare it in a pack attachments.json)"
+                        }
+                    }
+                }
+            }
+        }
+        if (!problems.isEmpty()) {
+            throw new GradleException("attach validation failed:\n  " + problems.join('\n  '))
+        }
+    }
+}
+
+tasks.named('contentpackJar') { dependsOn(validateAttachments) }

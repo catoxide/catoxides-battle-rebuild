@@ -1,6 +1,7 @@
 package example.contentpack.containeroverhaul.chest;
 
 import com.mojang.serialization.MapCodec;
+import com.catoxide.catoxidesbattlerebuild.core.registry.ContentHolders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -25,6 +27,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+
+import java.util.function.Supplier;
 
 /**
  * 可升级箱子的方块壳 —— <b>外形走木桶</b>（{@code FACING} / {@code OPEN}、桶的开合音效和
@@ -36,7 +40,7 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class UpgradableChestBlock extends BaseEntityBlock {
 
-    public static final MapCodec<UpgradableChestBlock> CODEC = simpleCodec(UpgradableChestBlock::new);
+    public static final MapCodec<UpgradableChestBlock> CODEC = simpleCodec(p -> new UpgradableChestBlock(p, null));
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     /** 材质档位（0=未升级/煤 … 5=下界合金），与 {@link ChestTier#ordinal()} 一致；只用于选贴图。 */
@@ -44,8 +48,13 @@ public class UpgradableChestBlock extends BaseEntityBlock {
     /** 展示槽是否有物品：决定桶盖用「空槽」还是「带 12×12 展示框」的贴图。 */
     public static final BooleanProperty DISPLAY = BooleanProperty.create("display");
 
-    public UpgradableChestBlock(Properties properties) {
+    /** 数据驱动注册出来的 BE 类型（attach 上下文给的延迟引用）。 */
+    private final Supplier<BlockEntityType<?>> blockEntityType;
+
+    public UpgradableChestBlock(Properties properties, Supplier<BlockEntityType<?>> blockEntityType) {
         super(properties);
+        this.blockEntityType = blockEntityType != null ? blockEntityType
+                : () -> ContentHolders.blockEntityType(UpgradableChests.CHEST_BE_ID).orElseThrow().get();
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(OPEN, Boolean.FALSE)
@@ -60,7 +69,7 @@ public class UpgradableChestBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new UpgradableChestBlockEntity(pos, state);
+        return new UpgradableChestBlockEntity(this.blockEntityType.get(), pos, state);
     }
 
     @Override
