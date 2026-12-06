@@ -6,7 +6,6 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
-     "weight": 1,
      "value": "sagittarius:material/t1_treasure"
     }
    ]
@@ -16,34 +15,7 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
-     "weight": 1,
      "value": "sagittarius:blueprint/t1"
-    }
-   ]
-  },
-  {
-   "rolls": 1,
-   "conditions": [
-    {
-     "condition": "minecraft:random_chance",
-     "chance": 0.08
-    }
-   ],
-   "entries": [
-    {
-     "type": "minecraft:loot_table",
-     "weight": 1,
-     "value": "sagittarius:standard/template",
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "min": 1,
-        "max": 2,
-        "type": "minecraft:uniform"
-       }
-      }
-     ]
     }
    ]
   }

@@ -186,8 +186,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:bolt_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:bolt_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -326,8 +325,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:host_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:host_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -406,8 +404,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:raiser_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:raiser_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -426,13 +423,11 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:sentry_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:sentry_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:shaper_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:shaper_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -466,13 +461,11 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:vex_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:vex_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:wayfinder_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:wayfinder_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -491,8 +484,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:wild_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:wild_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -531,8 +523,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "quark:smithing_template_rune",
-     "weight": 1
+     "name": "quark:smithing_template_rune"
     },
     {
      "type": "minecraft:item",
@@ -541,8 +532,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "supplementaries:blast_armor_trim_smithing_template",
-     "weight": 1
+     "name": "supplementaries:blast_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",

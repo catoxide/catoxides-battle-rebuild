@@ -12,8 +12,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "sagittarius:blueprint_coupon_1",
-     "weight": 1
+     "name": "sagittarius:blueprint_coupon_1"
     }
    ]
   },
@@ -28,8 +27,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "sagittarius:blueprint_coupon_2",
-     "weight": 1
+     "name": "sagittarius:blueprint_coupon_2"
     }
    ]
   },
@@ -44,8 +42,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "sagittarius:blueprint_coupon_1",
-     "weight": 1
+     "name": "sagittarius:blueprint_coupon_1"
     }
    ]
   },
@@ -60,8 +57,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "sagittarius:blueprint_coupon_2",
-     "weight": 1
+     "name": "sagittarius:blueprint_coupon_2"
     }
    ]
   },
@@ -76,8 +72,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "sagittarius:blueprint_coupon_1",
-     "weight": 1
+     "name": "sagittarius:blueprint_coupon_1"
     }
    ]
   },
@@ -92,8 +87,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "sagittarius:blueprint_coupon_2",
-     "weight": 1
+     "name": "sagittarius:blueprint_coupon_2"
     }
    ]
   },
@@ -108,8 +102,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "sagittarius:blueprint_coupon_1",
-     "weight": 1
+     "name": "sagittarius:blueprint_coupon_1"
     }
    ]
   },
@@ -124,8 +117,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "sagittarius:blueprint_coupon_2",
-     "weight": 1
+     "name": "sagittarius:blueprint_coupon_2"
     }
    ]
   }

@@ -160,8 +160,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:flow_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:flow_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -235,8 +234,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:rib_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:rib_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",
@@ -285,8 +283,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:ward_armor_trim_smithing_template",
-     "weight": 1
+     "name": "minecraft:ward_armor_trim_smithing_template"
     },
     {
      "type": "minecraft:item",

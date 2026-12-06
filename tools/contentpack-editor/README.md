@@ -329,7 +329,7 @@ npm start
     `CustomModelData` → 组件，未知键进 `custom_data`）
 
 > 契约测试：`test/lootTree.test.js`（建树/形状/结构编辑/条件场景）、
-> `test/lootStats.test.js`（精确分数/conditions/嵌套/整数化/批量解析 + 真实包 201 张表）、
+> `test/lootStats.test.js`（精确分数/conditions/嵌套/整数化/批量解析 + 真实包全量）、
 > `test/itemComponents.test.js`、`test/charts.test.js`。
 
 

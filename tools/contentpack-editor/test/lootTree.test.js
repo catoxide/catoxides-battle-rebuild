@@ -217,14 +217,17 @@ test('真实包的形状分布符合调研（chest 是 slots）', () => {
     }
     assert.ok(slots >= 100, 'slots 表应 >= 100，实际 ' + slots);
     assert.ok(choice >= 10, 'choice 表应 >= 10，实际 ' + choice);
-    assert.ok(empty >= 15, 'empty 表应 >= 15，实际 ' + empty);
+    // 2026-12-07 归一化后空表全部归档到 legacy/，data/**/loot_table 里应为 0
+    assert.strictEqual(empty, 0, 'data/**/loot_table 里不应再有 0 池空表，实际 ' + empty);
     // 真实包里槽位池与多条目池不混用：mixed 可以为 0
 });
 
-test('真实表 theme/cold 是 choice，chests/cold_x_t4_basic 是 slots，standard/template 是 empty', () => {
+test('真实表 theme/cold 是 choice，chests/cold_x_t4_basic 是 slots；空占位表已归档', () => {
     assert.strictEqual(TR.shape(tables.get('sagittarius:theme/cold')), 'choice');
     assert.strictEqual(TR.shape(tables.get('sagittarius:chests/cold_x_t4_basic')), 'slots');
-    assert.strictEqual(TR.shape(tables.get('sagittarius:standard/template')), 'empty');
+    // 2026-12-07 归一化：空表/旧表移进 legacy/，不再出现在 data/**/loot_table 里
+    assert.strictEqual(tables.has('sagittarius:standard/template'), false);
+    assert.strictEqual(tables.has('sagittarius:unique/cold_t3'), false);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
