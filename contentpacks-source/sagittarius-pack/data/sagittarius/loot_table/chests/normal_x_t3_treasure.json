@@ -6,15 +6,6 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
-     "value": "sagittarius:theme/normal"
-    }
-   ]
-  },
-  {
-   "rolls": 1,
-   "entries": [
-    {
-     "type": "minecraft:loot_table",
      "value": "sagittarius:material/t3_treasure"
     }
    ]
@@ -25,21 +16,6 @@
     {
      "type": "minecraft:loot_table",
      "value": "sagittarius:blueprint/t3"
-    }
-   ]
-  },
-  {
-   "rolls": 1,
-   "conditions": [
-    {
-     "condition": "minecraft:random_chance",
-     "chance": 0.001
-    }
-   ],
-   "entries": [
-    {
-     "type": "minecraft:loot_table",
-     "value": "sagittarius:eye/normal"
     }
    ]
   },
