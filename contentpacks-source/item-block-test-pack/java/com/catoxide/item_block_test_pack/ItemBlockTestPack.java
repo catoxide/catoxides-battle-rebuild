@@ -3,6 +3,7 @@ package com.catoxide.item_block_test_pack;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPack;
 import com.catoxide.catoxidesbattlerebuild.core.contentpack.ContentPackContext;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
+import com.catoxide.item_block_test_pack.quark.QuarkAdapter;
 
 /**
  * ItemBlockTestPack —— 内容包入口类（骨架由 ContentPack Editor 生成）
@@ -42,6 +43,8 @@ public class ItemBlockTestPack implements ContentPack {
     /** 注册阶段：只做注册（此时其它包的 register() 可能还没跑完）。 */
     @Override
     public void register(ContentPackContext context) {
+        // 外部 mod 适配器：把 Quark 的能力转成 attach（probe 用）
+        com.catoxide.catoxidesbattlerebuild.core.integration.ModAdapters.register(new QuarkAdapter());
         // 批量注册本包 items/*.json + blocks/*.json（物品/方块/方块实体/创造栏）
         context.registerItemsAndBlocksDeferred();
     }

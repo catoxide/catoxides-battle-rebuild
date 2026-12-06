@@ -1,0 +1,6 @@
+{
+  "quark:crawl_space": {
+    "description": "Quark 爬行空间：方块实现 ICrawlSpaceBlock，1 格高空间可爬行",
+    "requires": "quark"
+  }
+}
