@@ -43,7 +43,7 @@ public class ItemBlockTestPack implements ContentPack {
     @Override
     public void register(ContentPackContext context) {
         // 批量注册本包 items/*.json + blocks/*.json（物品/方块/方块实体/创造栏）
-        context.registerItemsAndBlocksFromJar();
+        context.registerItemsAndBlocksDeferred();
     }
 
     /** 初始化阶段：所有包的 register() 完成、注册表已锁之后才调用。 */

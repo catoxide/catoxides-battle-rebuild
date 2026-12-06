@@ -820,6 +820,10 @@ public final class ContentPackLoader {
         }
 
         // 阶段 2：锁定（此后不可再注册包 / 不可再提供能力）
+        // 阶段 1b：延迟的数据驱动内容（blocks/*.json / items/*.json）。
+        // 必须放在所有包 register() 之后：attach 类型跨包互相引用才成立。
+        context.runDeferredContent().forEach((id, t) -> quarantine(id, "deferred-content", describe(t)));
+
         ContentPackRegistry.lock();
         CapabilityRegistry.lock();
 

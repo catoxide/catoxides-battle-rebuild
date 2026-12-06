@@ -110,6 +110,8 @@ def generateBlockTags = tasks.register('generateBlockTags') {
     group = 'contentpack'
     description = '从 blocks/*.json 生成原版方块标签（mineable/*、needs_*_tool）'
     def blocksDir = file('blocks')
+    def packDir = projectDir
+    def packName = project.name
     def outDir = generatedBlockTags
     inputs.files(blocksDir.isDirectory() ? fileTree(blocksDir) { include '**/*.json' } : files())
     outputs.dir(outDir)
@@ -157,7 +159,14 @@ def generateBlockTags = tasks.register('generateBlockTags') {
         }
         byTag.each { tagId, ids ->
             def parts = tagId.toString().split(':', 2)
-            def outFile = new File(outRoot, "data/${parts[0]}/tags/block/${parts[1]}.json")
+            def relPath = "data/${parts[0]}/tags/block/${parts[1]}.json"
+            // 包里已经有手写的同名标签 → 以手写为准，生成器跳过（避免 jar 内重复条目）
+            def sourceFile = new File(packDir, relPath)
+            if (sourceFile.isFile()) {
+                logger.warn("[contentpack] ${packName}: ${relPath} 已手写在包里，生成器跳过")
+                return
+            }
+            def outFile = new File(outRoot, relPath)
             outFile.parentFile.mkdirs()
             outFile.text = groovy.json.JsonOutput.prettyPrint(
                     groovy.json.JsonOutput.toJson([replace: false, values: ids.sort()])) + '\n'
