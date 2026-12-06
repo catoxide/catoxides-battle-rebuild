@@ -696,10 +696,17 @@ public final class ContentPackContext {
                         continue;
                     }
                     String description = "";
-                    if (e.getValue().isJsonObject() && e.getValue().getAsJsonObject().has("description")) {
-                        description = e.getValue().getAsJsonObject().get("description").getAsString();
+                    String requires = null;
+                    if (e.getValue().isJsonObject()) {
+                        com.google.gson.JsonObject meta = e.getValue().getAsJsonObject();
+                        if (meta.has("description")) {
+                            description = meta.get("description").getAsString();
+                        }
+                        if (meta.has("requires")) {
+                            requires = meta.get("requires").getAsString();
+                        }
                     }
-                    ContentAttachments.declare(id, description);
+                    ContentAttachments.declare(id, description, requires);
                 }
             } catch (Exception ex) {
                 LogManager.serverError("ContentPackContext",

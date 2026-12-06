@@ -29,6 +29,7 @@ public final class ContentAttachments {
 
     private static final Map<ResourceLocation, BlockAttachment> REGISTRY = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, String> DECLARED = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, String> REQUIRED_MOD = new ConcurrentHashMap<>();
 
     private ContentAttachments() {
     }
@@ -51,9 +52,26 @@ public final class ContentAttachments {
 
     /** 由 core 读取包 jar 里的 attachments.json 时调用（附描述，用于日志/CPE）。 */
     public static void declare(ResourceLocation type, String description) {
-        if (type != null) {
-            DECLARED.putIfAbsent(type, description == null ? "" : description);
+        declare(type, description, null);
+    }
+
+    /**
+     * 同 {@link #declare(ResourceLocation, String)}，额外记录"需要哪个外部 mod"。
+     * 缺失该 mod 时 attach 工厂不会注册，数据引用会得到带 mod 名的 problem。
+     */
+    public static void declare(ResourceLocation type, String description, String requiredMod) {
+        if (type == null) {
+            return;
         }
+        DECLARED.putIfAbsent(type, description == null ? "" : description);
+        if (requiredMod != null && !requiredMod.isEmpty()) {
+            REQUIRED_MOD.putIfAbsent(type, requiredMod);
+        }
+    }
+
+    /** 该 attach 需要的外部 mod（没有则 empty）。 */
+    public static Optional<String> requiredMod(ResourceLocation type) {
+        return type == null ? Optional.empty() : Optional.ofNullable(REQUIRED_MOD.get(type));
     }
 
     public static Optional<BlockAttachment> find(ResourceLocation type) {

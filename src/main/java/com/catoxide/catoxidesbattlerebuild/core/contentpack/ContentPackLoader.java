@@ -5,6 +5,7 @@ import cn.solarmoon.spark_core.pack.graph.SparkPackMetaInfo;
 import cn.solarmoon.spark_core.pack.graph.SparkPackage;
 import cn.solarmoon.spark_core.pack.modules.SparkPackModule;
 import com.catoxide.catoxidesbattlerebuild.CatoxidesBattleRebuildConstants;
+import com.catoxide.catoxidesbattlerebuild.core.integration.ModAdapters;
 import com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments;
 import com.catoxide.catoxidesbattlerebuild.core.script.ContentPackScripting;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
@@ -821,7 +822,14 @@ public final class ContentPackLoader {
         }
 
         // 阶段 2：锁定（此后不可再注册包 / 不可再提供能力）
-        // 阶段 1a：attach 声明 ↔ 工厂双向校验（构造期自检改为在注册事件里包 try/catch，
+        // 阶段 1a：外部 mod 适配器（把其它 mod 暴露的能力注册成 attach 类型）。
+        // 必须在包 register() 之后、数据扫描之前：适配器注册的 attach 对 blocks/items 立即可见。
+        int activatedAdapters = ModAdapters.activateAll();
+        if (activatedAdapters > 0) {
+            LogManager.serverInfo(TAG, "  Activated %d external mod adapter(s)", activatedAdapters);
+        }
+
+        // 阶段 1b：attach 声明 ↔ 工厂双向校验（构造期自检改为在注册事件里包 try/catch，
         // 因为此阶段直接 new Block 会撞 "Registry is already frozen"）。
         for (String problem : ContentAttachments.validate()) {
             LogManager.serverError(TAG, "  attach 校验: %s", problem);

@@ -251,8 +251,10 @@ public final class BatchContentRegistrar {
                 ResourceLocation attachType = spec.type() == null ? null : ResourceLocation.tryParse(spec.type());
                 BlockAttachment factory = ContentAttachments.find(attachType).orElse(null);
                 if (factory == null) {
-                    problems.add("方块 " + def.location() + ": 未知 attach 类型 '" + spec.type()
-                            + "'（按默认方块注册；包需在 register() 里 ContentAttachments.register）");
+                    String modHint = ContentAttachments.requiredMod(attachType)
+                            .map(modName -> "（需要 mod '" + modName + "'，可能未安装）").orElse("");
+                    problems.add("方块 " + def.location() + ": 未知 attach 类型 '" + spec.type() + "'" + modHint
+                            + "（按默认方块注册；包需在 register() 里 ContentAttachments.register）");
                 } else {
                     if (attachSpecs.size() > 1) {
                         problems.add("方块 " + def.location() + ": v1 只支持一个 attach（忽略其余 "
