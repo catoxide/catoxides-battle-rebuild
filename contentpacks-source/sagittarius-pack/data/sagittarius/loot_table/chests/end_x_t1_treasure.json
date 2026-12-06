@@ -6,6 +6,15 @@
    "entries": [
     {
      "type": "minecraft:loot_table",
+     "value": "sagittarius:theme/end"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
      "value": "sagittarius:material/t1_treasure"
     }
    ]

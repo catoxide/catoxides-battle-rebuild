@@ -61,7 +61,22 @@ node tools/loot-normalize/normalize.mjs --apply
 `--apply` 在写盘前会对**所有保留的根表**做一次 `lootStats` 期望分布快照，迁移后必须完全一致
 （空 ref 与单 child group 都是 0 贡献；如果不一致会直接报错、不写盘）。
 
+## treasure 总表补 theme / 眼睛
+
+`cold_x_t0_treasure` 这类 treasure 总表此前漏了 theme；T0-T3 也没有眼睛。单独脚本：
+
+```powershell
+node tools/loot-normalize/add-treasure-theme-eye.mjs          # dry-run
+node tools/loot-normalize/add-treasure-theme-eye.mjs --apply
+```
+
+- 42 张 `chests/<theme>_x_t<tier>_treasure.json` 都补 `theme/<theme>`（放在最前）；
+- T0-T3 且该 theme 有 `eye/<theme>` 的，补一个 0.1% 的 `eye/<theme>` 池（沿用 T4 的概率）；
+- T4-T6 本来就有眼睛，不重复加；
+- `end` 没有 `eye/end` 表，只补 theme，不凭空造眼睛。
+
 ## 本次结果（2026-12-07）
+
 
 - 原表 186 张；归档 40 张（20 空表 + 20 旧 KJS 蓝图）
 - T6 按 T5 新建 21 张（3 material + 18 chests）→ 最终 **165** 张
@@ -69,5 +84,6 @@ node tools/loot-normalize/normalize.mjs --apply
 - 展开单 child group 216 个
 - 删除默认字段 529 个
 - 补齐 number provider `type` 322 处
+- treasure 总表：42 张补 theme，T0-T3 补 eye 20 张（0.1%）
 - 保留根表的期望分布差异：**0**
 - `--check`：0 问题
