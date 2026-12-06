@@ -290,7 +290,7 @@ npm start
 中栏内容类型选 **掉落表** 后，右栏默认是 **结构** 页签（操作树），另有 **表格（原始）**、**统计**、**组件**。
 统计全部用 BigInt 分数算，只在显示时转百分比，避免 `1/3` 被浮点写成 `33.33333%` 再乘回去。
 
-- **结构页签（0.2.4）**
+- **结构页签（0.2.4–0.2.5）**
   - 树 = 原版 JSON 的真实形状：`TABLE → DRAW(pool) → entry → (group/alternatives/sequence children…)`；
     不再把 pools / entries / functions 拆成三张需要脑内 join 的表
   - 操作节点显式化：`DRAW`（rolls 次、每次按 weight 选 1 个）、`ALL`（group，全部展开）、
@@ -303,7 +303,10 @@ npm start
   - 检查器按节点类型显示字段：`rolls/bonus/conditions/functions` 在 DRAW；`weight/quality` 在叶子；
     操作节点没有 weight；数量 `set_count`、组件、子表引用都在检查器里直接改
   - 单 child 的 `ALL` 默认折叠成 child（216 个只有 1 个 child 的 group 不再刷屏）；
-    ref 默认折叠，可展开预览或跳转；空表 / 空引用标出
+    ref 默认折叠，可展开预览或跳转；预览里直接子池还能再展开**一层**（只读，不继续往下）；
+    空表 / 空引用标出
+  - 右上角 **删除此表**：删除当前 `loot_table/**/*.json`（不会自动清理其它表对它的引用，
+    确认框会警告）；删的是当前文件，不是单个节点
 - **表格页签（原始）**
   - 保留池 / 条目 / 函数三张表，作为高级模式；`random_chance` 列换成 **conditions** 按钮
     （1.21.1 的池/条目概率是 `conditions: [{condition:'minecraft:random_chance'}]`，

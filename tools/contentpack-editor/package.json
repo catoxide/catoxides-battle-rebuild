@@ -1,6 +1,6 @@
 {
   "name": "contentpack-editor",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Catoxide's Battle Rebuild - ContentPack 可视化编辑器（实体/部位/动画状态机/建筑结构/物品方块）",
   "main": "main.js",
   "scripts": {

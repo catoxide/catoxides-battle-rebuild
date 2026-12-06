@@ -36,6 +36,7 @@ const api = {
     listLootTables: (packDir) => ipcRenderer.invoke('lootTable:list', packDir),
     readLootTable: (packDir, rel) => ipcRenderer.invoke('lootTable:read', packDir, rel),
     saveLootTable: (packDir, rel, content) => ipcRenderer.invoke('lootTable:save', packDir, rel, content),
+    deleteLootTable: (packDir, rel) => ipcRenderer.invoke('lootTable:delete', packDir, rel),
 
     // 实体
     listEntities: (packDir) => ipcRenderer.invoke('entity:list', packDir),

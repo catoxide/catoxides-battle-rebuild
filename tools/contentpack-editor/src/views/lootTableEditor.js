@@ -60,6 +60,7 @@ window.LootTableEditor = (function () {
         treeSel: '$',     // 结构页选中的节点 path
         collapsed: new Set(),   // 结构页收起的节点 path
         expandedRefs: new Set(),// 结构页内联展开的 ref path
+        nestedRefs: new Set(),  // 展开的 ref 预览里再展开一层的子池 key（仅预览）
         scenario: {},     // 条件算子场景：path -> {kind,winner|passCount}
         showTrivialOps: false,  // 是否显示单 child 的 ALL 操作
         showTreeHelp: true,
@@ -417,9 +418,13 @@ window.LootTableEditor = (function () {
         const compareBtn = el('button', 'btn ghost', t('loottable.compare'));
         compareBtn.title = t('loottable.compareTip');
         compareBtn.addEventListener('click', () => doCompare());
+        const deleteBtn = el('button', 'btn ghost danger', t('lts.deleteTable'));
+        deleteBtn.title = t('lts.deleteTableTip');
+        deleteBtn.addEventListener('click', () => deleteCurrentTable());
         actions.appendChild(backBtn);
         actions.appendChild(saveBtn);
         actions.appendChild(compareBtn);
+        actions.appendChild(deleteBtn);
         header.appendChild(actions);
         return header;
     }
@@ -1029,7 +1034,7 @@ window.LootTableEditor = (function () {
     }
 
     async function loadRefForPreview(ref) {
-        if (!ref || S.refCache.has(ref)) return;
+        if (!ref || S.refCache.get(ref)) return;
         const rel = refToRel(ref);
         if (!rel) return;
         try {
@@ -1039,7 +1044,8 @@ window.LootTableEditor = (function () {
         if (S.active && S.tab === 'tree') render();
     }
 
-    function renderRefPreview(node) {
+    function renderRefPreview(node, depth) {
+        const level = depth || 0;
         const ref = node.raw.value;
         const child = S.refCache.get(ref);
         const box = el('div', 'lt-ref-preview');
@@ -1055,6 +1061,36 @@ window.LootTableEditor = (function () {
         for (const p of (child.pools || [])) for (const e of (p.entries || [])) entries.push(e);
         const items = entries.filter((e) => e.type === 'minecraft:item').map((e) => e.name).slice(0, 8);
         if (items.length) box.appendChild(el('span', 'lt-sub', items.join(' · ') + (entries.length > 8 ? ' …' : '')));
+
+        // 只允许再嵌套一层：展开 ref 后，子表里的 ref 可以继续展开一次，纯只读预览。
+        // level 0 的预览里列出直接子池；level 1 的预览不再继续往下。
+        if (level === 0) {
+            const nestedRefs = [...new Set(LS.collectRefs(child))];
+            if (nestedRefs.length) {
+                const nested = el('div', 'lt-ref-nested');
+                nested.appendChild(el('span', 'lt-ref-file', t('lts.tree.nestedRefs')));
+                for (const nestedRef of nestedRefs) {
+                    const key = String(node.path || ref) + '|' + nestedRef;
+                    const open = S.nestedRefs.has(key);
+                    const line = el('div', 'lt-ref-nested-line');
+                    line.appendChild(el('span', 'lt-ref-file', '↳ ' + nestedRef));
+                    line.appendChild(UI.btn(open ? t('lts.tree.collapse') : t('lts.tree.expand'), 'ghost small', () => {
+                        if (S.nestedRefs.has(key)) S.nestedRefs.delete(key);
+                        else { S.nestedRefs.add(key); loadRefForPreview(nestedRef); }
+                        render();
+                    }));
+                    line.appendChild(UI.btn(t('lts.tree.jump'), 'ghost small', () => jumpToLootTable(nestedRef)));
+                    nested.appendChild(line);
+                    if (open) {
+                        const sub = renderRefPreview({ raw: { value: nestedRef }, path: key }, level + 1);
+                        sub.classList.add('lt-ref-preview-nested');
+                        nested.appendChild(sub);
+                    }
+                }
+                box.appendChild(nested);
+            }
+        }
+
         const b = UI.btn(t('lts.tree.jump'), 'ghost small', () => jumpToLootTable(ref));
         box.appendChild(b);
         return box;
@@ -2339,6 +2375,33 @@ window.LootTableEditor = (function () {
         if (rt.length > 0) statusMsg('注意：round-trip 不是无损（' + rt.length + ' 处差异）', false);
     }
 
+    /** 删除当前掉落表文件；不自动清理其它表里的引用（确认框里明确警告）。 */
+    async function deleteCurrentTable() {
+        if (!S.pack || !S.rel) return;
+        const rel = S.rel;
+        if (!window.confirm(t('lts.deleteTableConfirm').replace('{rel}', rel))) return;
+        let res;
+        try {
+            res = await window.api.deleteLootTable(S.pack.dir, rel);
+        } catch (e) {
+            res = { ok: false, error: String(e.message || e) };
+        }
+        if (!res || !res.ok) {
+            statusMsg(t('lts.deleteTableFail').replace('{error}', (res && res.error) || ''), false);
+            return;
+        }
+        const ref = relToRef(rel);
+        if (ref) S.refCache.delete(ref);
+        S.knownRels.delete(rel);
+        const hadHistory = S.history.length > 0;
+        if (hadHistory) doBack();
+        else {
+            close();
+            if (S.handlers.onListChanged) S.handlers.onListChanged();
+        }
+        statusMsg(t('lts.deleteTableDone').replace('{rel}', rel), true);
+    }
+
     // ---------- 生命周期 ----------
     function open({ pack, rel, json, mode }) {
         const packChanged = !S.pack || S.pack.dir !== pack.dir;
@@ -2360,6 +2423,7 @@ window.LootTableEditor = (function () {
         S.treeSel = '$';
         S.collapsed = new Set();
         S.expandedRefs = new Set();
+        S.nestedRefs = new Set();
         S.scenario = {};
         S.statsBlocked = null;
         S.statsScenario = null;
@@ -2389,6 +2453,7 @@ window.LootTableEditor = (function () {
         S.treeSel = '$';
         S.scenario = {};
         S.expandedRefs = new Set();
+        S.nestedRefs = new Set();
         S.refToken += 1;
         const container = document.getElementById('lootTableEditorContent');
         if (container) container.innerHTML = '';
