@@ -521,6 +521,8 @@
                 randomTicks: false,
                 requiresTool: false,
                 solid: true,
+                tool: '',
+                harvestLevel: '',
             },
             properties: [],
             blockstates: { mode: 'variants', variants: [] },

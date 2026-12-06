@@ -316,12 +316,26 @@ window.ItemBlockEditor = (function () {
         const cSolid = chk('实体碰撞 solid（false = noCollission）', m.solid !== false);
         cSolid.querySelector('input').dataset.k = 'material.solid';
 
+        // 挖掘工具/等级：导出时生成原版标签（mineable/*、needs_*_tool），Java 包由构建期生成器处理
+        const toolSel = sel([
+            ['', '无（不限工具）'], ['pickaxe', '镐 pickaxe'], ['axe', '斧 axe'],
+            ['shovel', '锹 shovel'], ['hoe', '锄 hoe'], ['shears', '剪刀 shears'], ['sword', '剑 sword'],
+        ], m.tool || '');
+        toolSel.dataset.k = 'material.tool';
+        const levelSel = sel([
+            ['', '无'], ['stone', '石 stone'], ['iron', '铁 iron'],
+            ['diamond', '钻石 diamond'], ['netherite', '下界合金 netherite'],
+        ], m.harvestLevel || '');
+        levelSel.dataset.k = 'material.harvestLevel';
+
         const matSec = section('材质与物理（→ BlockBehaviour.Properties）',
             field('硬度 hardness（-1 = 不可破坏）', hard, '挖掘时间基准（秒）'),
             field('抗爆 resistance', res, '爆炸衰减系数'),
             field('声音 sound（SoundType 名）', sound, '反射映射到 SoundType 静态常量；映射失败退回 STONE 并告警'),
             field('自发光 lightLevel（0-15）', light, '如 sea_lantern=15'),
             field('摩擦 friction（0-1）', fric, '越小越滑（冰 0.18）；1.21.1 无 slipperiness 字段'),
+            field('挖掘工具（→ #minecraft:mineable/*）', toolSel, '斧头加速 = axe；导出时生成方块标签'),
+            field('挖掘等级（→ #minecraft:needs_*_tool）', levelSel, '需要铁镐 = iron（同时勾 requiresTool）'),
             cTransparent,
             cRandom,
             cTool,

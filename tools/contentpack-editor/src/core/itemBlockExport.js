@@ -197,13 +197,20 @@ function exportBlock(packDir, def, allBlocks) {
 function exportTagsForBlock(packDir, blocks) {
     const files = [];
     const byTag = new Map();
+    const push = (tag, blockId) => {
+        const file = tagFilePath(tag);
+        if (!file) return;
+        if (!byTag.has(file)) byTag.set(file, new Set());
+        byTag.get(file).add(blockId);
+    };
     for (const def of blocks || []) {
-        for (const tag of def.tags || []) {
-            const file = tagFilePath(tag);
-            if (!file) continue;
-            if (!byTag.has(file)) byTag.set(file, new Set());
-            byTag.get(file).add((def.namespace || '') + ':' + def.id);
-        }
+        const blockId = (def.namespace || '') + ':' + def.id;
+        const material = def.material || {};
+        // 挖掘工具 / 挖掘等级也走数据：material.tool = axe → minecraft:mineable/axe；
+        // material.harvestLevel = iron → minecraft:needs_iron_tool
+        if (material.tool) push('minecraft:mineable/' + material.tool, blockId);
+        if (material.harvestLevel) push('minecraft:needs_' + material.harvestLevel + '_tool', blockId);
+        for (const tag of def.tags || []) push(tag, blockId);
     }
     for (const [file, values] of byTag.entries()) {
         files.push(writeJson(packDir, file, { values: Array.from(values).sort() }));

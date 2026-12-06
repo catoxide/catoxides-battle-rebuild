@@ -1,0 +1,9 @@
+{
+  "id": "chest_upgrade_3x3",
+  "namespace": "sagittarius",
+  "lang": { "en_us": "Chest Upgrade: 3x3", "zh_cn": "箱子升级：3×3" },
+  "stackSize": 16,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

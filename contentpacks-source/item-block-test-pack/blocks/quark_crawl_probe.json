@@ -1,0 +1,19 @@
+{
+  "id": "quark_crawl_probe",
+  "namespace": "item_block_test_pack",
+  "lang": {
+    "en_us": "Quark Crawl Probe",
+    "zh_cn": "Quark 爬行探针"
+  },
+  "material": {
+    "hardness": 1.0,
+    "resistance": 1.0,
+    "sound": "stone",
+    "tool": "pickaxe"
+  },
+  "attach": [
+    { "type": "quark:crawl_space" }
+  ],
+  "creative": true,
+  "blockItem": true
+}
