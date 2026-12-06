@@ -1,0 +1,25 @@
+{
+  "id": "chest",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Upgradable Chest",
+    "zh_cn": "可升级箱子"
+  },
+  "material": {
+    "hardness": 2.5,
+    "resistance": 2.5,
+    "sound": "wood",
+    "tool": "axe"
+  },
+  "properties": [],
+  "blockEntity": {
+    "type": "custom",
+    "class": "example.contentpack.containeroverhaul.chest.UpgradableChestBlockEntity"
+  },
+  "attach": [
+    { "type": "coh:upgradable_chest" }
+  ],
+  "tags": ["minecraft:mineable/axe"],
+  "creative": true,
+  "blockItem": true
+}

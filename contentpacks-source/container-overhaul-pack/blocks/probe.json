@@ -1,0 +1,20 @@
+{
+  "id": "probe",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Attach Probe",
+    "zh_cn": "Attach 探针"
+  },
+  "material": {
+    "hardness": 1.0,
+    "resistance": 1.0,
+    "sound": "stone",
+    "tool": "pickaxe"
+  },
+  "attach": [
+    { "type": "coh:probe" }
+  ],
+  "tags": ["minecraft:mineable/pickaxe"],
+  "creative": true,
+  "blockItem": true
+}

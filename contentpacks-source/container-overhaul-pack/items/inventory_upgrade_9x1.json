@@ -1,0 +1,9 @@
+{
+  "id": "inventory_upgrade_9x1",
+  "namespace": "sagittarius",
+  "lang": { "en_us": "Inventory Upgrade: 9x1", "zh_cn": "背包升级：9×1" },
+  "stackSize": 16,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

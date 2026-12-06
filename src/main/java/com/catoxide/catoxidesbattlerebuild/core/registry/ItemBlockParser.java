@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -53,13 +54,46 @@ public final class ItemBlockParser {
         BlockDefinition.RedstoneSpec redstone = parseRedstone(root.get("redstone"));
         BlockDefinition.LootSpec loot = parseLoot(root.get("loot"));
         List<String> tags = parseStringList(root.get("tags"));
+        List<BlockDefinition.AttachSpec> attach = parseAttach(root.get("attach"));
         boolean creative = !root.has("creative") || root.get("creative").getAsBoolean();
         boolean blockItem = !root.has("blockItem") || root.get("blockItem").getAsBoolean();
 
-        return new BlockDefinition(id, namespace, lang, material, properties, blockEntity, redstone, loot, tags, creative, blockItem);
+        return new BlockDefinition(id, namespace, lang, material, properties, blockEntity, redstone, loot, tags, attach, creative, blockItem);
     }
 
     // ==================== 分段解析 ====================
+
+    private static List<BlockDefinition.AttachSpec> parseAttach(JsonElement el) {
+        if (el == null || !el.isJsonArray()) {
+            return List.of();
+        }
+        List<BlockDefinition.AttachSpec> out = new ArrayList<>();
+        for (JsonElement e : el.getAsJsonArray()) {
+            if (!e.isJsonObject()) {
+                continue;
+            }
+            JsonObject o = e.getAsJsonObject();
+            String type = strOrNull(o, "type");
+            if (type == null || type.isEmpty()) {
+                continue;
+            }
+            Map<String, String> args = new LinkedHashMap<>();
+            if (o.has("args") && o.get("args").isJsonObject()) {
+                for (Map.Entry<String, JsonElement> en : o.getAsJsonObject("args").entrySet()) {
+                    JsonElement v = en.getValue();
+                    if (v.isJsonPrimitive()) {
+                        args.put(en.getKey(), v.getAsString());
+                    } else if (v.isJsonNull()) {
+                        args.put(en.getKey(), "null");
+                    } else {
+                        args.put(en.getKey(), v.toString());
+                    }
+                }
+            }
+            out.add(new BlockDefinition.AttachSpec(type, args));
+        }
+        return out;
+    }
 
     private static BlockDefinition.BlockMaterialSpec parseMaterial(JsonElement el) {
         if (el == null || el.isJsonNull()) {

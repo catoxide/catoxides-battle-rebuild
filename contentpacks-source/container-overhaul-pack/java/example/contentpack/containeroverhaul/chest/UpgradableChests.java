@@ -1,20 +1,14 @@
 package example.contentpack.containeroverhaul.chest;
 
+import com.catoxide.catoxidesbattlerebuild.core.registry.ContentHolders;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -24,8 +18,14 @@ import java.util.Map;
 /**
  * 可升级箱子（HUD 二期 / 容器层的第一块新容器）。
  *
- * <p><b>命名空间是 {@code sagittarius}</b>（用户指定），但实现全部住在 container-overhaul-pack：
- * 方块 / 物品 / 方块实体 / 菜单都注册在 {@code sagittarius} 下，资源由本包 jar 提供。
+ * <p><b>命名空间是 {@code sagittarius}</b>（用户指定），但实现全部住在 container-overhaul-pack。
+ *
+ * <p>方块、方块物品、升级物品都已经<b>数据驱动</b>：
+ * <ul>
+ *   <li>方块 = {@code blocks/chest.json} + attach {@code coh:upgradable_chest}；</li>
+ *   <li>升级物品 = {@code items/chest_upgrade_*.json}（CPE 可编辑堆叠/稀有度/创造栏）；</li>
+ *   <li>本类只剩「菜单类型」这一个必须 Java 注册的东西（Screen 绑定在客户端）。</li>
+ * </ul>
  *
  * <p>容量由「升级材料」决定：初始 {@link ChestTier#EMPTY}（0 格），依次插
  * 2×3 → 3×3 → 2×9 → 3×9 → 5×9 的升级材料；材料放进升级槽就被消耗，箱子记住档位。
@@ -40,33 +40,17 @@ public final class UpgradableChests {
     public static final ResourceLocation CHEST_ID =
             ResourceLocation.fromNamespaceAndPath(NAMESPACE, PATH);
 
-    public static final DeferredRegister<Block> BLOCKS =
-            DeferredRegister.create(Registries.BLOCK, NAMESPACE);
-    public static final DeferredRegister<Item> ITEMS =
-            DeferredRegister.create(Registries.ITEM, NAMESPACE);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, NAMESPACE);
+    /** 数据驱动方块实体的 id（{@code <blockId>_be}，由 BatchContentRegistrar 命名）。 */
+    public static final ResourceLocation CHEST_BE_ID =
+            ResourceLocation.fromNamespaceAndPath(NAMESPACE, PATH + "_be");
+
     public static final DeferredRegister<MenuType<?>> MENU_TYPES =
             DeferredRegister.create(Registries.MENU, NAMESPACE);
 
-    public static final DeferredHolder<Block, UpgradableChestBlock> CHEST =
-            BLOCKS.register(PATH, () -> new UpgradableChestBlock(BlockBehaviour.Properties.of()
-                    .strength(2.5F)
-                    .sound(SoundType.WOOD)));
-
-    public static final DeferredHolder<Item, BlockItem> CHEST_ITEM =
-            ITEMS.register(PATH, () -> new BlockItem(CHEST.get(), new Item.Properties()));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<UpgradableChestBlockEntity>> CHEST_ENTITY =
-            BLOCK_ENTITIES.register(PATH, () -> BlockEntityType.Builder
-                    .of(UpgradableChestBlockEntity::new, CHEST.get())
-                    .build(null));
-
     /**
-     * 升级物品：每个非空档位一件，占位贴图（先用原版铁锭，之后换）。
-     * 键 = 该材料“升到”的档位。
+     * 升级物品的 id（物品本体由 {@code items/<id>.json} 注册）。键 = 该材料“升到”的档位。
      */
-    public static final Map<ChestTier, DeferredHolder<Item, Item>> UPGRADE_ITEMS =
+    private static final Map<ChestTier, ResourceLocation> UPGRADE_ITEM_IDS =
             new EnumMap<>(ChestTier.class);
 
     static {
@@ -78,9 +62,16 @@ public final class UpgradableChests {
     }
 
     private static void upgrade(ChestTier tier, String path) {
-        UPGRADE_ITEMS.put(tier, ITEMS.register(path,
-                () -> new Item(new Item.Properties().stacksTo(1))));
+        UPGRADE_ITEM_IDS.put(tier, ResourceLocation.fromNamespaceAndPath(NAMESPACE, path));
     }
+
+    /** 工作台升级物品 id（物品本体在 items/crafting_upgrade_3x3.json，判据是标签）。 */
+    public static final ResourceLocation CRAFTING_UPGRADE_3X3_ID =
+            ResourceLocation.fromNamespaceAndPath(NAMESPACE, "crafting_upgrade_3x3");
+
+    /** 背包升级物品 id（物品本体在 items/inventory_upgrade_9x1.json，判据是标签）。 */
+    public static final ResourceLocation INVENTORY_UPGRADE_9X1_ID =
+            ResourceLocation.fromNamespaceAndPath(NAMESPACE, "inventory_upgrade_9x1");
 
     /**
      * 单菜单类型 + 服务端写入档位序号（{@code player.openMenu(..., buf -> buf.writeVarInt(tier))}）。
@@ -95,8 +86,9 @@ public final class UpgradableChests {
 
     /** 升到 {@code tier} 所需的材料；{@link ChestTier#EMPTY} 没有材料。 */
     public static ItemStack materialFor(ChestTier tier) {
-        DeferredHolder<Item, Item> item = UPGRADE_ITEMS.get(tier);
-        return item == null ? ItemStack.EMPTY : new ItemStack(item.get());
+        ResourceLocation id = UPGRADE_ITEM_IDS.get(tier);
+        return id == null ? ItemStack.EMPTY
+                : ContentHolders.item(id).map(holder -> new ItemStack(holder.get())).orElse(ItemStack.EMPTY);
     }
 
     /** 材料对应的目标档位；不是升级材料时返回 {@code null}。 */
@@ -104,8 +96,9 @@ public final class UpgradableChests {
         if (stack.isEmpty()) {
             return null;
         }
-        for (Map.Entry<ChestTier, DeferredHolder<Item, Item>> entry : UPGRADE_ITEMS.entrySet()) {
-            if (stack.is(entry.getValue().get())) {
+        for (Map.Entry<ChestTier, ResourceLocation> entry : UPGRADE_ITEM_IDS.entrySet()) {
+            Item item = ContentHolders.item(entry.getValue()).map(DeferredHolder::get).orElse(null);
+            if (item != null && stack.is(item)) {
                 return entry.getKey();
             }
         }
@@ -113,22 +106,9 @@ public final class UpgradableChests {
     }
 
     public static void register(IEventBus modBus) {
-        BLOCKS.register(modBus);
-        ITEMS.register(modBus);
-        BLOCK_ENTITIES.register(modBus);
         MENU_TYPES.register(modBus);
-        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-                event.accept(new ItemStack(CHEST_ITEM.get()));
-            }
-            if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-                for (DeferredHolder<Item, Item> item : UPGRADE_ITEMS.values()) {
-                    event.accept(new ItemStack(item.get()));
-                }
-            }
-        });
         LogManager.serverInfo("UpgradableChest",
-                "Registered %s: block + item + block entity + menu (0 slots base, 5 upgrade tiers)",
+                "Registered %s: data-driven block/item + Java menu (0 slots base, 5 upgrade tiers)",
                 CHEST_ID);
     }
 }

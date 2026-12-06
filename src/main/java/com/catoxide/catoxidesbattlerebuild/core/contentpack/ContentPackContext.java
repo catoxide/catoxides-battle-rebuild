@@ -4,6 +4,7 @@ import com.catoxide.catoxidesbattlerebuild.core.mob.DataDrivenMob;
 import com.catoxide.catoxidesbattlerebuild.core.mob.MobDefinition;
 import com.catoxide.catoxidesbattlerebuild.core.mob.MobDefinitionRegistry;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BatchContentRegistrar;
+import com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BlockDefinition;
 import com.catoxide.catoxidesbattlerebuild.core.registry.BlockPropertySpec;
 import com.catoxide.catoxidesbattlerebuild.core.registry.ItemBlockParser;
@@ -33,6 +34,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -69,6 +71,13 @@ public final class ContentPackContext {
      * {@link #provide} 记录正确的提供者。
      */
     private String currentPackId;
+
+    /**
+     * 两阶段注册：包在 {@code register()} 里只登记，core 在所有包 {@code register()} 完成后
+     * 统一执行数据扫描（{@link #runDeferredContent()}）。这样 attach 类型可以跨包互相引用，
+     * 不再依赖包的加载顺序。
+     */
+    private final List<DeferredContentRegistration> deferredContent = new ArrayList<>();
 
     public ContentPackContext(String modId,
                               DeferredRegister<SoundEvent> soundRegister,
@@ -661,11 +670,135 @@ public final class ContentPackContext {
      */
     void beginPack(String packId) {
         this.currentPackId = packId;
+        declareAttachmentsFromJar(packId);
+    }
+
+    /**
+     * 读取包 jar 根的 {@code attachments.json}（attach 类型的"明码声明"），
+     * 交给 {@link com.catoxide.catoxidesbattlerebuild.core.registry.attach.ContentAttachments}。
+     * 声明与工厂的双向校验发生在阶段 1 之后（见 ContentPackLoader）。
+     */
+    private void declareAttachmentsFromJar(String packId) {
+        ContentPackRegistry.getPack(packId).ifPresent(loaded -> {
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(loaded.jarFile())) {
+                java.util.zip.ZipEntry entry = zip.getEntry("attachments.json");
+                if (entry == null) {
+                    return;
+                }
+                String json = new String(zip.getInputStream(entry).readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+                for (Map.Entry<String, com.google.gson.JsonElement> e : root.entrySet()) {
+                    ResourceLocation id = ResourceLocation.tryParse(e.getKey());
+                    if (id == null) {
+                        LogManager.serverError("ContentPackContext",
+                                "attachments.json 非法 attach id: %s（包 %s）", e.getKey(), packId);
+                        continue;
+                    }
+                    String description = "";
+                    String requires = null;
+                    if (e.getValue().isJsonObject()) {
+                        com.google.gson.JsonObject meta = e.getValue().getAsJsonObject();
+                        if (meta.has("description")) {
+                            description = meta.get("description").getAsString();
+                        }
+                        if (meta.has("requires")) {
+                            requires = meta.get("requires").getAsString();
+                        }
+                    }
+                    ContentAttachments.declare(id, description, requires);
+                }
+            } catch (Exception ex) {
+                LogManager.serverError("ContentPackContext",
+                        "读取包 %s 的 attachments.json 失败: %s", packId, ex);
+            }
+        });
     }
 
     /** 由加载器在 {@code register()} 返回后清除作用域。 */
     void endPack() {
         this.currentPackId = null;
+    }
+
+    // ==================== 两阶段数据驱动内容注册 ====================
+
+    /**
+     * 延迟版 {@link #registerItemsAndBlocksFromJar()}：本方法只登记，不立即扫描。
+     *
+     * <p>core 在阶段 1（所有包 {@code register()}）结束后调用 {@link #runDeferredContent()}，
+     * 到那时所有包的 attach 类型都已注册，跨包引用不再受加载顺序影响。
+     *
+     * <p>需要在 {@code register()} 里同步拿到注册结果的包（例如按结果决定后续流程），
+     * 继续用立即版即可。
+     */
+    public DeferredContentRegistration registerItemsAndBlocksDeferred() {
+        if (currentPackId == null) {
+            throw new IllegalStateException(
+                    "registerItemsAndBlocksDeferred 必须在 register() 阶段调用（当前无包作用域）");
+        }
+        DeferredContentRegistration registration = new DeferredContentRegistration(currentPackId);
+        deferredContent.add(registration);
+        return registration;
+    }
+
+    /**
+     * 由 {@link ContentPackLoader} 在阶段 1 之后调用：统一执行所有延迟注册。
+     *
+     * @return 失败的包 id → 异常（由加载器做 quarantine，和其它阶段的失败语义一致）
+     */
+    Map<String, Throwable> runDeferredContent() {
+        Map<String, Throwable> failures = new LinkedHashMap<>();
+        if (deferredContent.isEmpty()) {
+            return failures;
+        }
+        LogManager.serverInfo("ContentPackContext", "Deferred content registration: %d pack(s)",
+                deferredContent.size());
+        for (DeferredContentRegistration registration : List.copyOf(deferredContent)) {
+            String packId = registration.packId();
+            if (ContentPackGraph.isQuarantined(packId)) {
+                LogManager.serverWarn("ContentPackContext", "  Skipping deferred content for '%s' (cancelled)", packId);
+                continue;
+            }
+            beginPack(packId);
+            try {
+                LogManager.serverInfo("ContentPackContext", "  Deferred register: '%s'", packId);
+                registration.complete(registerItemsAndBlocksFromJar());
+            } catch (Throwable t) {
+                if (t instanceof VirtualMachineError vme) {
+                    throw vme;
+                }
+                CapabilityRegistry.revokeAllFrom(packId);
+                LogManager.serverError("ContentPackContext",
+                        String.format("Failed deferred content registration for '%s': %s", packId, t), t);
+                failures.put(packId, t);
+            } finally {
+                endPack();
+            }
+        }
+        deferredContent.clear();
+        return failures;
+    }
+
+    /** {@link #registerItemsAndBlocksDeferred()} 的句柄；{@link #result()} 在阶段 2 之后才有值。 */
+    public static final class DeferredContentRegistration {
+        private final String packId;
+        private BatchContentRegistrar.Result result;
+
+        DeferredContentRegistration(String packId) {
+            this.packId = packId;
+        }
+
+        public String packId() {
+            return packId;
+        }
+
+        public BatchContentRegistrar.Result result() {
+            return result;
+        }
+
+        void complete(BatchContentRegistrar.Result result) {
+            this.result = result;
+        }
     }
 
     /** 当前正在 {@code register()} 的包 id；不在注册阶段则为 null。 */

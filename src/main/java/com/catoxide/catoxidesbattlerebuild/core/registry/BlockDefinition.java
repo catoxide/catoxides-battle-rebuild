@@ -56,9 +56,22 @@ public record BlockDefinition(
         RedstoneSpec redstone,
         LootSpec loot,
         List<String> tags,
+        List<AttachSpec> attach,
         boolean creative,
         boolean blockItem
 ) {
+    /**
+     * 行为挂载声明（{@code "attach": [{"type": "...", "args": {...}}]}）。
+     *
+     * <p>type 由包在 {@code ContentAttachments.register(...)} 注册；core 建方块时若 attach 非空，
+     * 用对应工厂产出 Block 实例，方块参数（硬度/工具/重力等）仍全部来自本 JSON。
+     */
+    public record AttachSpec(String type, Map<String, String> args) {
+        public AttachSpec {
+            args = args == null ? Map.of() : Map.copyOf(args);
+        }
+    }
+
     /** 材质/物理参数（1.21.1 已无 Material 枚举，全部是独立字段） */
     public record BlockMaterialSpec(
             float hardness,
@@ -124,6 +137,10 @@ public record BlockDefinition(
 
     public List<BlockPropertySpec> propertiesOrEmpty() {
         return properties != null ? properties : List.of();
+    }
+
+    public List<AttachSpec> attachOrEmpty() {
+        return attach != null ? attach : List.of();
     }
 
     public LootSpec lootOrDefault() {

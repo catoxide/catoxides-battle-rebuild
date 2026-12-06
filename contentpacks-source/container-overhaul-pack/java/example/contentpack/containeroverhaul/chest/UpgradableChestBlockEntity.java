@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -74,8 +75,8 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
         }
     };
 
-    public UpgradableChestBlockEntity(BlockPos pos, BlockState state) {
-        super(UpgradableChests.CHEST_ENTITY.get(), pos, state);
+    public UpgradableChestBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     /**
@@ -116,7 +117,8 @@ public class UpgradableChestBlockEntity extends BlockEntity implements Container
                     this.worldPosition.getZ() + 0.5,
                     display.copy());
             display = ItemStack.EMPTY;
-            syncAppearance();
+            // 注意：这里不能 syncAppearance() —— 正在被拆除的方块 setBlock 会重建方块实体，
+            // 让随后的 dropContentsOnDestroy 拿到一个空箱子（内容物全丢）。
             setChanged();
         }
     }
