@@ -32,6 +32,15 @@ public class UpgradableChestScreen extends AbstractContainerScreen<UpgradableChe
     }
 
     @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        // NeoForge 的 AbstractContainerScreen.render 只负责背景/槽位/前景，不再替子类调
+        // renderTooltip；原版 ContainerScreen/AbstractFurnaceScreen 都是子类自己补这一行。
+        // 漏掉时物品图标正常、所有物品名悬浮窗都不出现。
+        this.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         int x = this.leftPos;
         int y = this.topPos;
