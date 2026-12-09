@@ -1,0 +1,57 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0015
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:bramblethorn",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:toxic_longsword",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:twisted_blade",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:arcanethyst",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:waxweaver",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:hiveheart",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:wickpiercer",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:sword_on_a_stick",
+     "weight": 10
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:unique/normal_t3"
+}

@@ -1,0 +1,47 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0015
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:brimstone_claymore",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:emberblade",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:hearthflame",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:molten_edge",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:emberlash",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:flamewind",
+     "weight": 10
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:unique/nether_t3"
+}

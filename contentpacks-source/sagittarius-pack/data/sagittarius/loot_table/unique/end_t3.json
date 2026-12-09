@@ -1,0 +1,32 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0015
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:stars_edge",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:caelestis",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:decaying_relic",
+     "weight": 10
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:unique/end_t3"
+}

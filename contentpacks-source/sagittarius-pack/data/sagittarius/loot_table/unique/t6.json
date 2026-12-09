@@ -1,0 +1,181 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:bramblethorn",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:toxic_longsword",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:twisted_blade",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:arcanethyst",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:waxweaver",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:hiveheart",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:wickpiercer",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:sword_on_a_stick",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:brimstone_claymore",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:emberblade",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:hearthflame",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:molten_edge",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:emberlash",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:flamewind",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:stars_edge",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:caelestis",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:watcher_claymore",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:watching_warglaive",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:soulkeeper",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:soulstealer",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:soulrender",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:soulpyre",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:frostfall",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:icewhisper",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:shadowsting",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:whisperwind",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:tempest",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:ribboncleaver",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:enigma",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:storms_edge",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:stormbringer",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:livyatan",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:mjolnir",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:chompolotl",
+     "weight": 10
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:unique/t6"
+}

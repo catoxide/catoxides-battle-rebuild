@@ -1,0 +1,47 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0025
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:shadowsting",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:dormant_relic",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:whisperwind",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:tempest",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:ribboncleaver",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:enigma",
+     "weight": 10
+    }
+   ]
+  }
+ ],
+ "random_sequence": "sagittarius:unique/sand_t4"
+}

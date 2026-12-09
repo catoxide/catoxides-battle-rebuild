@@ -72,6 +72,15 @@
      "value": "sagittarius:special/heart_fragment"
     }
    ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "sagittarius:unique/nether_t4"
+    }
+   ]
   }
  ]
 }
