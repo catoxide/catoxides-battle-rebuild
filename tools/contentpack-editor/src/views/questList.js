@@ -51,9 +51,11 @@ window.QuestList = (function () {
             }
             const sub = document.createElement('div');
             sub.className = 'li-sub';
-            sub.textContent = q.id + ' · ' + tf('quest.counts', {
+            const qid = window.IdDisplay ? window.IdDisplay.formatId(q.id) : q.id;
+            sub.textContent = qid + ' · ' + tf('quest.counts', {
                 g: q.giverCount || 0, o: q.goalCount || 0, c: q.childCount || 0,
             });
+            sub.title = q.id;
             textBox.appendChild(title);
             textBox.appendChild(sub);
             main.appendChild(textBox);

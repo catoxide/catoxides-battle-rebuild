@@ -47,7 +47,10 @@ window.ItemBlockList = (function () {
                 </div>`;
             const title = el.querySelector('.li-title');
             title.textContent = (KIND_ICON[it.kind] || '') + ' ' + (it.displayName || it.id);
-            el.querySelector('.li-sub').textContent = (it.namespace ? it.namespace + ':' : 'catoxidesbattlerebuild:') + it.id;
+            const fullId = (it.namespace ? it.namespace + ':' : 'catoxidesbattlerebuild:') + it.id;
+            const subEl = el.querySelector('.li-sub');
+            subEl.textContent = window.IdDisplay ? window.IdDisplay.formatId(fullId) : fullId;
+            subEl.title = fullId; // 悬停看完整 id（长命名空间截短后仍可核对）
             if (it.staged) {
                 const tag = document.createElement('span');
                 tag.className = 'li-tag';

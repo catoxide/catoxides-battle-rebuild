@@ -68,9 +68,11 @@ window.TechList = (function () {
             title.textContent = '📖 ' + (page.title || page.id);
             const sub = document.createElement('div');
             sub.className = 'li-sub';
-            sub.textContent = page.id + ' · ' + tf('tech.pageCounts', {
+            const ids = window.IdDisplay ? window.IdDisplay.formatId(page.id) : page.id;
+            sub.textContent = ids + ' · ' + tf('tech.pageCounts', {
                 n: usage.nodes.length, r: usage.research.length,
             });
+            sub.title = page.id;
             textBox.appendChild(title);
             textBox.appendChild(sub);
             main.appendChild(textBox);

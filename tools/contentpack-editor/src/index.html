@@ -444,10 +444,12 @@
           <label class="chk"><input type="checkbox" id="chk3dGrid" checked> <span data-i18n="structure.3d.grid">网格</span></label>
           <label class="chk"><input type="checkbox" id="chk3dGhosts" checked> <span data-i18n="structure.3d.ghosts">死端幽灵</span></label>
           <button class="btn ghost small" id="btn3dDiagnose" title="">🔍 <span data-i18n="structure.3d.diagnose">检查可生成性</span></button>
+          <button class="btn ghost small" id="btn3dAssets" title="检查蓝图里的方块：是否在本实例注册、状态是否合法、模型/贴图是否解析成功"><span data-i18n="structure.3d.assetCheck">素材体检</span></button>
           <span class="note" data-i18n="structure.3d.hint">左键拖拽 = 旋转 · 右键/Shift拖拽 = 平移 · 滚轮 = 缩放</span>
-          <span class="note" style="margin-left:auto;opacity:.55">v0.2</span>
+          <span class="note" id="appVersion" title="当前运行的编辑器版本（dev = 源码直跑，未打包）" style="margin-left:auto;opacity:.55">v0.2</span>
         </div>
         <div class="card" id="diagReport" style="display:none; margin-top:8px"></div>
+        <div class="card" id="assetReport" style="display:none; margin-top:8px"></div>
         <div class="struct-3d-layout">
           <div id="struct3dWrap"><canvas id="structCanvas" width="800" height="520"></canvas></div>
           <div class="struct-legend">
@@ -541,6 +543,7 @@
 <!-- 统一错误文本（DSH 宿主把失败包成 {code,message}，直接拼字符串会变成 [object Object]） -->
 <script src="lib/errText.js"></script>
 <script src="i18n.js"></script>
+<script src="core/idDisplay.js"></script>
 <script src="views/packList.js"></script>
 <script src="views/entityList.js"></script>
 <script src="views/entityEditor.js"></script>
@@ -565,6 +568,7 @@
 <script src="views/deployStatus.js"></script>
 <script src="views/gitHistoryView.js"></script>
 <script src="lib/uiKit.js"></script>
+<script src="lib/inputEcho.js"></script>
 <script src="core/lootTable.js"></script>
 <script src="core/lootStats.js"></script>
 <script src="core/lootTree.js"></script>

@@ -398,6 +398,9 @@
                 const p = pathsRes.data;
                 rootSource = p.rootSource || null;
                 window.AppState.rootSource = rootSource;
+                // 顶栏显示真实版本 + 是否打包（排查「改了没生效 = 开的是旧 exe」时一眼可见）
+                const verEl = document.getElementById('appVersion');
+                if (verEl && p.version) verEl.textContent = 'v' + p.version + (p.packaged ? '' : ' dev');
                 if (p.needProjectRoot) {
                     // 兜底分支：主进程连独立工作区都建不出来（极罕见）→ 引导选择，但继续初始化界面
                     await setupProjectRoot();

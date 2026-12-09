@@ -69,7 +69,10 @@ window.EntityList = (function () {
                     <button class="btn ghost small act-del" style="color:var(--err)">${t('dyn.delete')}</button>
                 </div>`;
             item.querySelector('.li-title').textContent = ent.displayName || ent.id;
-            item.querySelector('.li-sub').textContent = ent.namespace ? (ent.namespace + ':' + ent.id) : ('catoxidesbattlerebuild:' + ent.id);
+            const fullId = ent.namespace ? (ent.namespace + ':' + ent.id) : ('catoxidesbattlerebuild:' + ent.id);
+            const subEl = item.querySelector('.li-sub');
+            subEl.textContent = window.IdDisplay ? window.IdDisplay.formatId(fullId) : fullId;
+            subEl.title = fullId;
             if (ent.staged) {
                 const tag = document.createElement('span');
                 tag.className = 'li-tag';

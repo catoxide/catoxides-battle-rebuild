@@ -40,9 +40,12 @@ window.StructureList = (function () {
                 </div>`;
             item.querySelector('.li-title').textContent = s.structureId;
             const ns = s.namespace || 'catoxidesbattlerebuild';
+            const sid = `${ns}:${s.structureId}`;
             // 插值必须走 tf（t 不替换 {n} → 此前列表显示 "{n} 片段 / {n} 池"）
-            item.querySelector('.li-sub').textContent =
-                `${ns}:${s.structureId} · ${tf('dyn.piecesCount', { n: s.pieces < 0 ? '?' : s.pieces })} / ${tf('dyn.poolsCount', { n: s.pools })}`;
+            const subEl = item.querySelector('.li-sub');
+            subEl.textContent =
+                `${window.IdDisplay ? window.IdDisplay.formatId(sid) : sid} · ${tf('dyn.piecesCount', { n: s.pieces < 0 ? '?' : s.pieces })} / ${tf('dyn.poolsCount', { n: s.pools })}`;
+            subEl.title = sid;
             if (s.staged) {
                 const tag = document.createElement('span');
                 tag.className = 'li-tag';

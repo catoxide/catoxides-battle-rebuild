@@ -1235,6 +1235,57 @@ window.StructureEditor = (function () {
             }, 30);
         });
 
+        // ===== 素材体检：方块是否注册 / 状态是否合法 / 模型与贴图是否解析成功 =====
+        document.getElementById('btn3dAssets').addEventListener('click', async () => {
+            const box = document.getElementById('assetReport');
+            if (!pv || !pv.debugStats) { showError(t('structure.3d.assetNoPreview')); return; }
+            const st = pv.debugStats();
+            const ids = [...new Set(st.blockIds || [])].filter((id) => id && id !== 'minecraft:air' && !id.startsWith('#'));
+            if (!ids.length) { showError(t('structure.3d.assetNoPreview')); return; }
+
+            let checks = [];
+            let cat = null;
+            try {
+                if (window.api && window.api.instanceCheckBlocks) {
+                    const r = await window.api.instanceCheckBlocks(ids);
+                    if (r && r.ok) checks = r.data || [];
+                }
+                if (window.api && window.api.instanceCatalog) {
+                    const r = await window.api.instanceCatalog();
+                    if (r && r.ok) cat = r.data;
+                }
+            } catch { /* 体检失败只提示，不影响编辑 */ }
+
+            const unknown = checks.filter((c) => !c.registered);
+            const badState = checks.filter((c) => c.registered && !c.ok);
+            const noAsset = [...new Set([...(st.noModelIds || []), ...(st.noTextureIds || [])])];
+            const list = (arr, fmt) => arr.slice(0, 10).map(fmt).join(' · ');
+
+            const rows = [
+                t('structure.3d.assetBlocks') + ': ' + ids.length,
+                t('structure.3d.assetUnknown') + ': ' + unknown.length
+                    + (unknown.length ? ' — ' + esc(list(unknown, (c) => c.id)) : ''),
+                t('structure.3d.assetBadState') + ': ' + badState.length
+                    + (badState.length ? ' — ' + esc(list(badState, (c) => c.id + '（' + c.errors.map((e) => e.message).join('；') + '）')) : ''),
+                t('structure.3d.assetNoAsset') + ': ' + noAsset.length
+                    + (noAsset.length ? ' — ' + esc(list(noAsset, (x) => x)) : ''),
+            ];
+            const staleLine = cat && cat.found && cat.stats && cat.stats.stale
+                ? '<div class="note" style="color:var(--warn)">' + esc(tf('structure.3d.assetStale', { why: (cat.stats.reasons || []).join('；') })) + '</div>'
+                : '';
+            const noSnap = !cat || !cat.found
+                ? '<div class="note" style="color:var(--warn)">' + esc(t('structure.3d.assetNoInstance')) + '</div>'
+                : '';
+            const allOk = !unknown.length && !badState.length && !noAsset.length;
+            box.style.display = 'block';
+            box.innerHTML = '<div class="panel-title">' + esc(t('structure.3d.assetTitle')) + '</div>'
+                + rows.map((r) => '<div class="note">' + esc(r) + '</div>').join('')
+                + (allOk ? '<div class="note" style="color:var(--ok)">' + esc(t('structure.3d.assetNone')) + '</div>' : '')
+                + staleLine + noSnap;
+            if (allOk) showStatus(t('structure.3d.assetNone'), true);
+            else showError(tf('structure.3d.assetSummary', { u: unknown.length, s: badState.length, m: noAsset.length }));
+        });
+
         function renderDiagReport(r) {
             const box = document.getElementById('diagReport');
             const reasons = Object.entries(r.deadEnds.byReason)

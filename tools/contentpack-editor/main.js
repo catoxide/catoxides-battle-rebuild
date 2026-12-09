@@ -72,6 +72,7 @@ const TechSchema = require('./src/core/techSchema');
 const RegionImport = require('./src/core/regionImport');
 const McAssets = require('./src/core/mcAssets');
 const McBlocks = require('./src/core/mcBlocks');
+const InstanceCatalog = require('./src/core/instanceCatalog');
 const Scaffold = require('./src/core/packScaffold');
 const Preflight = require('./src/core/packPreflight');
 const JarReader = require('./src/core/jarReader');
@@ -2786,6 +2787,41 @@ function deleteItemBlockDef(packDir, kind, id) {
 ipcMain.handle('itemblock:catalog', async () => {
     try {
         return { ok: true, data: readBlockPropertyCatalog() };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+// 实例注册表快照（离线只读）：物品补全/校验、方块状态校验。
+// 数据来自 <实例>/config/catoxidesbattlerebuild/block-catalog.json（主 mod 启动时写）。
+// 只读、带 60s 缓存；没有快照时返回 found:false，由界面提示「启动一次游戏生成快照」。
+ipcMain.handle('instance:catalog', async () => {
+    try {
+        if (!ROOT) return { ok: true, data: null, meta: { noProjectRoot: true } };
+        const cat = InstanceCatalog.get(ROOT);
+        if (!cat) return { ok: true, data: { found: false, items: [], stats: InstanceCatalog.stats(null) } };
+        return {
+            ok: true,
+            data: {
+                found: true,
+                instanceDir: cat.instanceDir,
+                generatedAt: cat.generatedAt,
+                stats: InstanceCatalog.stats(cat),
+                items: [...cat.items.values()],
+            },
+        };
+    } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
+// 批量校验方块引用（结构里的 "ns:id[prop=val]"）→ 每条 {id,name,ok,registered,errors[]}
+ipcMain.handle('instance:checkBlocks', async (event, refs) => {
+    try {
+        if (!ROOT) return { ok: true, data: [] };
+        const list = Array.isArray(refs) ? refs.slice(0, 20000) : [];
+        const cat = InstanceCatalog.get(ROOT);
+        return { ok: true, data: list.map((r) => InstanceCatalog.validateBlockRef(cat, r)) };
     } catch (e) {
         return { ok: false, error: String(e.message || e) };
     }

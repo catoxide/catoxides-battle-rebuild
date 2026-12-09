@@ -82,6 +82,9 @@ const api = {
 
     // 游戏资源（vanilla 方块贴图）
     mcAssets: () => ipcRenderer.invoke('core:mcAssets'),
+    // 实例注册表快照：物品补全/校验 + 方块状态校验（离线只读）
+    instanceCatalog: () => ipcRenderer.invoke('instance:catalog'),
+    instanceCheckBlocks: (refs) => ipcRenderer.invoke('instance:checkBlocks', refs),
     mcBlockFaces: (blockId) => ipcRenderer.invoke('core:mcBlockFaces', blockId),
     mcBlockIcon: (blockId) => ipcRenderer.invoke('core:mcBlockIcon', blockId), // P15 槽位图标
     importRegion: () => ipcRenderer.invoke('core:importRegion'),

@@ -1625,6 +1625,10 @@ export function createStructurePreview(canvas, hooks = {}) {
             texturedBlocks: textured,
             missingBlocks: missing,
             loadedTextures: loadedTex,
+            // 素材体检用：场景里出现过的方块（含状态串），以及两条链路各自失败的 id
+            blockIds: [...new Set([...specCache.keys(), ...faceCache.keys()])],
+            noModelIds: [...specCache.entries()].filter(([, v]) => !v).map(([k]) => k),
+            noTextureIds: [...faceCache.entries()].filter(([, v]) => !v).map(([k]) => k),
             specBlocks, // P14：走外观链路（真实模型几何）的 blockId 数
             specVoxels,
             // 立方体 = 相机子节点且自身零旋转 → 朝向由 orbit 唯一决定（绕开本地 three 精简版的 Quaternion 依赖）

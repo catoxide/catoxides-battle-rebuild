@@ -74,6 +74,10 @@ window.LootTableEditor = (function () {
         stats: null,
         statsMap: new Map(),
         statsError: null,
+        instanceLoaded: false,    // 实例注册表快照是否已拉取（惰性，一次）
+        instanceItems: null,      // [{id,name,group,modId,blockItem}]
+        instanceItemMap: null,    // id -> 条目（校验用；null = 还没拉到，不判）
+        instanceStats: null,      // {items,blocks,stale,reasons}
     };
 
     // ---------- 小工具 ----------
@@ -176,6 +180,95 @@ window.LootTableEditor = (function () {
         dtFunctions.id = 'dtFunctions';
         for (const fn of COMMON_FUNCTIONS) dtFunctions.appendChild(el('option', null, fn));
         document.body.appendChild(dtFunctions);
+        // 先用内置常用 id 顶上（同步、零等待），再异步换成实例注册表的全量物品（带中文名）
+        loadItemDatalist();
+    }
+
+    const GROUP_ORDER = { contentpack: 0, vanilla: 1, mod: 2 };
+
+    /**
+     * 物品输入补全：实例注册表快照 → 全量 item id（option.label = 中文名）。
+     * 失败/无快照时静默保留内置常用列表 —— 补全只是便利，不能挡住编辑。
+     */
+    async function loadItemDatalist() {
+        if (S.instanceLoaded || !window.api || !window.api.instanceCatalog) return;
+        S.instanceLoaded = true;
+        let data;
+        try {
+            const res = await window.api.instanceCatalog();
+            if (!res || !res.ok || !res.data || !res.data.found) return;
+            data = res.data;
+        } catch { return; }
+        const items = Array.isArray(data.items) ? data.items : [];
+        if (!items.length) return;
+        S.instanceItems = items;
+        S.instanceItemMap = new Map(items.map((it) => [it.id, it]));
+        S.instanceStats = data.stats || null;
+
+        const dt = document.getElementById('dtItems');
+        if (!dt) return;
+        items.sort((a, b) => {
+            const ga = GROUP_ORDER[a.group] == null ? 9 : GROUP_ORDER[a.group];
+            const gb = GROUP_ORDER[b.group] == null ? 9 : GROUP_ORDER[b.group];
+            return ga !== gb ? ga - gb : a.id.localeCompare(b.id);
+        });
+        const frag = document.createDocumentFragment();
+        const seen = new Set();
+        for (const it of items) {
+            seen.add(it.id);
+            const o = el('option');
+            o.value = it.id;
+            if (it.name && it.name !== it.id) o.label = it.name;
+            frag.appendChild(o);
+        }
+        // 内置常用 id 里可能有快照外/已卸载 mod 的条目，保留（用户仍然可以手写）
+        for (const it of COMMON_ITEMS) {
+            if (seen.has(it)) continue;
+            const o = el('option');
+            o.value = it;
+            frag.appendChild(o);
+        }
+        dt.textContent = '';
+        dt.appendChild(frag);
+        // 已经渲染出的输入框补一次校验（表格可能先于数据就绪）
+        for (const inp of document.querySelectorAll('input[data-item-id]')) validateItemId(inp);
+    }
+
+    /** 是否本实例注册过的物品 id（缺命名空间补 minecraft；无快照时不判） */
+    function instanceItemOf(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return null;
+        if (!S.instanceItemMap) return null;
+        const id = s.includes(':') ? s : 'minecraft:' + s;
+        return S.instanceItemMap.get(id) || false;
+    }
+
+    /**
+     * 物品 id 输入框的即时校验：本实例没有的 id 标红 + title 说明（不阻挡输入）。
+     * 只标红「确定不在注册表」的，快照缺失/未加载时保持中性。
+     */
+    function validateItemId(input) {
+        if (!input) return;
+        const raw = input.value;
+        input.dataset.itemId = '1';
+        const hit = instanceItemOf(raw);
+        if (!raw || !raw.trim() || hit === null) {
+            input.style.borderColor = '';
+            input.title = '';
+            return;
+        }
+        if (hit) {
+            if (hit.missingMod) {
+                input.style.borderColor = '#fab387';
+                input.title = '⚠ 所属 mod「' + hit.modId + '」当前实例没装 —— 掉落表加载时该物品会被跳过';
+            } else {
+                input.style.borderColor = '';
+                input.title = '✓ 本实例已注册：' + hit.name;
+            }
+        } else {
+            input.style.borderColor = '#f38ba8';
+            input.title = '✗ 本实例没有这个物品 id（' + raw.trim() + '）——包加载后该条目会被跳过';
+        }
     }
 
     // ---------- reindex：增删/移动后让索引与 fromLayers 的语义一致 ----------
@@ -956,8 +1049,9 @@ window.LootTableEditor = (function () {
         row.appendChild(el('span', 'lt-leaf-indent', ''));
         row.appendChild(entryBadge(node.kind));
         const title = el('span', 'lt-leaf-title');
-        if (node.kind === 'item') title.textContent = node.raw.name || '(未命名物品)';
-        else if (node.kind === 'ref') title.textContent = '→ ' + (node.raw.value || '(空引用)');
+        const fmt = (s) => (window.IdDisplay ? window.IdDisplay.formatId(s) : s);
+        if (node.kind === 'item') { title.textContent = fmt(node.raw.name || '(未命名物品)'); title.title = node.raw.name || ''; }
+        else if (node.kind === 'ref') { title.textContent = '→ ' + fmt(node.raw.value || '(空引用)'); title.title = node.raw.value || ''; }
         else if (node.kind === 'empty') title.textContent = t('lts.tree.emptyEntry');
         else if (node.kind === 'dynamic') title.textContent = 'dynamic:' + (node.raw.name || '?');
         else if (node.kind === 'tag') title.textContent = 'tag:' + (node.raw.name || '?') + (node.raw.expand ? ' (expand)' : '');
@@ -1238,6 +1332,8 @@ window.LootTableEditor = (function () {
             if (node.kind === 'item') {
                 const name = textInput(node.raw.name || '', 'item id', 'dtItems');
                 name.addEventListener('change', () => { node.raw.name = name.value.trim(); commitTreeQuiet(); });
+                name.addEventListener('input', () => validateItemId(name));
+                validateItemId(name);
                 card.appendChild(field(t('lts.tree.item'), name));
                 card.appendChild(field(t('lts.tree.count'), countEditor(node)));
                 if (topLevelKey(node)) {
@@ -1507,8 +1603,9 @@ window.LootTableEditor = (function () {
         const td = el('td');
         if (e.type === 'minecraft:item') {
             const name = textInput(e.name, 'item id', 'dtItems');
-            name.addEventListener('input', () => { e.name = name.value; });
+            name.addEventListener('input', () => { e.name = name.value; validateItemId(name); });
             name.addEventListener('change', () => render());
+            validateItemId(name);
             td.appendChild(name);
             return td;
         }
