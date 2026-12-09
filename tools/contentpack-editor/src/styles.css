@@ -664,6 +664,9 @@ code { background: #45475a; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .lt-ref-preview { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: 28px; padding: 3px 6px 6px; font-size: 11px; color: var(--fg-dim); background: rgba(203, 166, 247, .06); border-radius: var(--r); }
 .lt-ref-preview .btn { padding: 0 5px; font-size: 10px; line-height: 16px; }
 .lt-ref-file { font-family: ui-monospace, Consolas, monospace; color: #cba6f7; }
+.lt-ref-nested { flex-basis: 100%; display: flex; flex-direction: column; gap: 3px; padding: 4px 0 0 10px; border-left: 1px solid var(--border); }
+.lt-ref-nested-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lt-ref-preview-nested { flex-basis: 100%; margin: 2px 0 2px 10px; background: rgba(203, 166, 247, .04); }
 
 /* 3D 预览工具条 + 布局 */
 .struct-toolbar { padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 10px; }

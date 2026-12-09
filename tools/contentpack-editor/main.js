@@ -1740,6 +1740,33 @@ ipcMain.handle('lootTable:save', (event, packDir, rel, content) => {
     }
 });
 
+// 删除当前掉落表。只允许 loot_table/ 下的普通文件；不自动清理其它表对它的引用
+// （渲染端确认框会明确警告；清理引用需要用户自己决定，避免误删共享子池）。
+ipcMain.handle('lootTable:delete', (event, packDir, rel) => {
+    try {
+        const r = lootTableResolve(packDir, rel);
+        if (r.error) return { ok: false, error: r.error };
+        if (!fs.existsSync(r.abs)) return { ok: false, error: '文件不存在: ' + rel };
+        if (!fs.statSync(r.abs).isFile()) return { ok: false, error: '不是普通文件: ' + rel };
+        fs.unlinkSync(r.abs);
+        // 顺手清掉搬空的分级目录，但停在 data/ 之上，绝不碰包根。
+        const dataDir = path.join(r.packDir, 'data');
+        let dir = path.dirname(r.abs);
+        while (dir.startsWith(dataDir + path.sep)) {
+            try {
+                if (fs.readdirSync(dir).length > 0) break;
+                fs.rmdirSync(dir);
+            } catch { break; }
+            dir = path.dirname(dir);
+        }
+        Logger.info('loot-table', '删除: ' + r.abs);
+        return { ok: true, data: { path: r.abs } };
+    } catch (e) {
+        Logger.error('loot-table', 'delete 失败: ' + String(e.message || e));
+        return { ok: false, error: String(e.message || e) };
+    }
+});
+
 // 画布布局 sidecar：存编辑器状态目录（<root>/.contentpack-editor/tape-layouts/），不进包、不打进 jar
 function tapeLayoutPath(pack) {
     const safe = String(pack).replace(/[^A-Za-z0-9_.-]/g, '_');
