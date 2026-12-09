@@ -12,32 +12,32 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "simplyswords:brimstone_claymore",
+     "name": "sagittarius:unrepaired_brimstone_claymore",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:emberblade",
+     "name": "sagittarius:unrepaired_emberblade",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:hearthflame",
+     "name": "sagittarius:unrepaired_hearthflame",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:molten_edge",
+     "name": "sagittarius:unrepaired_molten_edge",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:emberlash",
+     "name": "sagittarius:unrepaired_emberlash",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:flamewind",
+     "name": "sagittarius:unrepaired_flamewind",
      "weight": 10
     }
    ]

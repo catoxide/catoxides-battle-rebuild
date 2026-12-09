@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_sword_on_a_stick",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Sword On A Stick",
+    "zh_cn": "破损的绑棍的长剑"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_soulpyre",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Soulpyre",
+    "zh_cn": "破损的葬魂"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

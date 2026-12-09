@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:diamond_axe"
+    },
+    "B": {
+      "item": "cataclysm:crystallized_coral"
+    },
+    "C": {
+      "item": "minecraft:prismarine_shard"
+    },
+    "D": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "E": {
+      "item": "minecraft:trident"
+    },
+    "F": {
+      "item": "endrem:guardian_eye"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_livyatan"
+    }
+  },
+  "pattern": [
+    "BCFDA",
+    "D   C",
+    "E   E",
+    "C   D",
+    "XDFCB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:livyatan"
+  },
+  "show_notification": false
+}

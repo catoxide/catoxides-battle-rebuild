@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_waxweaver",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Waxweaver",
+    "zh_cn": "破损的织蜡"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

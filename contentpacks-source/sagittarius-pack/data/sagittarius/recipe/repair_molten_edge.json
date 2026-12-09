@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "B": {
+      "item": "minecraft:blaze_rod"
+    },
+    "C": {
+      "item": "minecraft:netherite_axe"
+    },
+    "D": {
+      "item": "endrem:nether_eye"
+    },
+    "E": {
+      "item": "cataclysm:ignitium_ingot"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_molten_edge"
+    }
+  },
+  "pattern": [
+    "AFEBC",
+    "B   F",
+    "D   D",
+    "F   B",
+    "XBEFA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:molten_edge"
+  },
+  "show_notification": false
+}

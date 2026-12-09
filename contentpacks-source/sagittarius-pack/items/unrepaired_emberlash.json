@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_emberlash",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Emberlash",
+    "zh_cn": "破损的余烬鞭挞"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

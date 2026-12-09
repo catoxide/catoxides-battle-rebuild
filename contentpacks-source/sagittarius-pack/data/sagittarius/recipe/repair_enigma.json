@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:breeze_rod"
+    },
+    "B": {
+      "item": "iceandfire:dread_shard"
+    },
+    "C": {
+      "item": "iceandfire:dragonsteel_lightning_ingot"
+    },
+    "D": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "E": {
+      "item": "cataclysm:sandstorm_in_a_bottle"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_enigma"
+    }
+  },
+  "pattern": [
+    "CBDAE",
+    "A   B",
+    "D   D",
+    "B   A",
+    "XADBC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:enigma"
+  },
+  "show_notification": false
+}

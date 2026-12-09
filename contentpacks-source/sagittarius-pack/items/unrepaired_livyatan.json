@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_livyatan",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Livyatan",
+    "zh_cn": "破损的利维坦"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

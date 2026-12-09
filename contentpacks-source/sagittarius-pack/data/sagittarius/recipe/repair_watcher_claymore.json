@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "B": {
+      "item": "cataclysm:black_steel_ingot"
+    },
+    "C": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "D": {
+      "item": "cataclysm:cursium_ingot"
+    },
+    "E": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "F": {
+      "item": "simplyswords:netherite_claymore"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_watcher_claymore"
+    }
+  },
+  "pattern": [
+    "DACBF",
+    "B   A",
+    "E   E",
+    "A   B",
+    "XBCAD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:watcher_claymore"
+  },
+  "show_notification": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_toxic_longsword",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Toxic Longsword",
+    "zh_cn": "破损的瘟疫长剑"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_shadowsting",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Shadowsting",
+    "zh_cn": "破损的影刺"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

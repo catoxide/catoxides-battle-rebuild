@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_molten_edge",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Molten Edge",
+    "zh_cn": "破损的熔火"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

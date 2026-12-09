@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:breeze_rod"
+    },
+    "B": {
+      "item": "simplyswords:iron_claymore"
+    },
+    "C": {
+      "item": "iceandfire:silver_ingot"
+    },
+    "D": {
+      "item": "cataclysm:lava_power_cell"
+    },
+    "E": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "F": {
+      "item": "endrem:lost_eye"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_twisted_blade"
+    }
+  },
+  "pattern": [
+    "FDCEB",
+    "E   A",
+    "C   C",
+    "A   E",
+    "XECDF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:twisted_blade"
+  },
+  "show_notification": false
+}

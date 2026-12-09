@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:end_crystal"
+    },
+    "B": {
+      "item": "iceandfire:dread_shard"
+    },
+    "C": {
+      "item": "simplyswords:iron_halberd"
+    },
+    "D": {
+      "item": "iceandfire:dragonsteel_lightning_ingot"
+    },
+    "E": {
+      "item": "cataclysm:essence_of_the_storm"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_thunderbrand"
+    }
+  },
+  "pattern": [
+    "EAFBC",
+    "B   D",
+    "F   F",
+    "D   B",
+    "XBFAE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:thunderbrand"
+  },
+  "show_notification": false
+}

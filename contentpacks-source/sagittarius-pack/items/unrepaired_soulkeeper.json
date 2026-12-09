@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_soulkeeper",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Soulkeeper",
+    "zh_cn": "破损的聚魂"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

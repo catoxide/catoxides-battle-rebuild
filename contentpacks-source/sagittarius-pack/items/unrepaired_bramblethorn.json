@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_bramblethorn",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Bramblethorn",
+    "zh_cn": "破损的棘刺"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

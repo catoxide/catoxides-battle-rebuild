@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_stars_edge",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Stars Edge",
+    "zh_cn": "破损的星芒"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

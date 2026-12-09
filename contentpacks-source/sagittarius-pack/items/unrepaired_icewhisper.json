@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_icewhisper",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Icewhisper",
+    "zh_cn": "破损的冰语"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

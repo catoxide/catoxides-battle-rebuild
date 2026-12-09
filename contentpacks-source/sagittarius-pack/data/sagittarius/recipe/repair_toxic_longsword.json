@@ -1,0 +1,46 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simplyswords:iron_longsword"
+    },
+    "B": {
+      "item": "minecraft:gunpowder"
+    },
+    "C": {
+      "item": "endrem:witch_eye"
+    },
+    "D": {
+      "item": "minecraft:sugar"
+    },
+    "E": {
+      "item": "minecraft:redstone"
+    },
+    "F": {
+      "item": "cataclysm:blessed_amethyst_crab_meat"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "H": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_toxic_longsword"
+    }
+  },
+  "pattern": [
+    "FECHA",
+    "H   G",
+    "C   C",
+    "D   H",
+    "XHCBF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:toxic_longsword"
+  },
+  "show_notification": false
+}

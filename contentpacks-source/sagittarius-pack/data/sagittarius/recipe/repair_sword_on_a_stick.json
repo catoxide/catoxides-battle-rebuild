@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simulated:rope_coupling"
+    },
+    "B": {
+      "item": "simplyswords:iron_longsword"
+    },
+    "C": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_sword_on_a_stick"
+    }
+  },
+  "pattern": [
+    "    B",
+    "    A",
+    "    X",
+    "    C",
+    "    C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:sword_on_a_stick"
+  },
+  "show_notification": false
+}

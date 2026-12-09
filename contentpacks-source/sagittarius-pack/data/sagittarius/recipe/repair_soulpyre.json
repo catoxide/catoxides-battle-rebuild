@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "quark:soul_bead"
+    },
+    "B": {
+      "item": "simplyswords:runic_greataxe"
+    },
+    "C": {
+      "item": "cataclysm:cursium_ingot"
+    },
+    "D": {
+      "item": "iceandfire:ectoplasm"
+    },
+    "E": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_soulpyre"
+    }
+  },
+  "pattern": [
+    "CEDAB",
+    "A   E",
+    "D   D",
+    "E   A",
+    "XADEC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:soulpyre"
+  },
+  "show_notification": false
+}

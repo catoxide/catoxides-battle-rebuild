@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "cataclysm:koboleton_bone"
+    },
+    "B": {
+      "item": "minecraft:wooden_sword"
+    },
+    "C": {
+      "item": "iceandfire:hydra_fang"
+    },
+    "D": {
+      "item": "iceandfire:hydra_heart"
+    },
+    "E": {
+      "item": "minecraft:poisonous_potato"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_bramblethorn"
+    }
+  },
+  "pattern": [
+    "FABCD",
+    "E   A",
+    "B   B",
+    "A   E",
+    "XCBAF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:bramblethorn"
+  },
+  "show_notification": false
+}

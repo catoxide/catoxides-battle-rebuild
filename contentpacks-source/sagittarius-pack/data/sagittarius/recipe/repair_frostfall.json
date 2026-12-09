@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "legendarysurvivaloverhaul:cold_string"
+    },
+    "B": {
+      "item": "simplyswords:diamond_greathammer"
+    },
+    "C": {
+      "item": "minecraft:blue_ice"
+    },
+    "D": {
+      "item": "endrem:cold_eye"
+    },
+    "E": {
+      "item": "iceandfire:dragonsteel_ice_ingot"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_frostfall"
+    }
+  },
+  "pattern": [
+    "EFACB",
+    "C   D",
+    "A   A",
+    "D   C",
+    "XCAFE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:frostfall"
+  },
+  "show_notification": false
+}

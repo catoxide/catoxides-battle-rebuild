@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_flamewind",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Flamewind",
+    "zh_cn": "破损的燎原"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

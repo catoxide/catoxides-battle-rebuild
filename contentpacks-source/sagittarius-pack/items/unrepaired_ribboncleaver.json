@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_ribboncleaver",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Ribboncleaver",
+    "zh_cn": "破损的荣缎劈刀"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

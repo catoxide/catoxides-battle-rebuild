@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simplyswords:netherite_longsword"
+    },
+    "B": {
+      "item": "minecraft:prismarine_shard"
+    },
+    "C": {
+      "item": "iceandfire:dragonsteel_lightning_ingot"
+    },
+    "D": {
+      "item": "cataclysm:essence_of_the_storm"
+    },
+    "E": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_stormbringer"
+    }
+  },
+  "pattern": [
+    "DBCFA",
+    "F   E",
+    "C   C",
+    "E   F",
+    "XFCBD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:stormbringer"
+  },
+  "show_notification": false
+}

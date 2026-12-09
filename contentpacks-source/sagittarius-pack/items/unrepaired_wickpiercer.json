@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_wickpiercer",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Wickpiercer",
+    "zh_cn": "破损的穿芯"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

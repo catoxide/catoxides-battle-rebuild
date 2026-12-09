@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_frostfall",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Frostfall",
+    "zh_cn": "破损的霜降"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

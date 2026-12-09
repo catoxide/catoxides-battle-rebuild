@@ -1,0 +1,49 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "cataclysm:ancient_metal_ingot"
+    },
+    "B": {
+      "item": "simplyswords:runic_chakram"
+    },
+    "C": {
+      "item": "simplyswords:diamond_chakram"
+    },
+    "D": {
+      "item": "simplyswords:netherite_chakram"
+    },
+    "E": {
+      "item": "simplyswords:gold_chakram"
+    },
+    "F": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "G": {
+      "item": "iceandfire:dragonsteel_lightning_ingot"
+    },
+    "H": {
+      "item": "iceandfire:dragonsteel_ice_ingot"
+    },
+    "I": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_tempest"
+    }
+  },
+  "pattern": [
+    "FAIBH",
+    "E   A",
+    "I   I",
+    "A   C",
+    "XDIAG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:tempest"
+  },
+  "show_notification": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_enigma",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Enigma",
+    "zh_cn": "破损的谜风"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

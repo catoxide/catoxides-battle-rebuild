@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simplyswords:iron_greathammer"
+    },
+    "B": {
+      "item": "minecraft:lightning_rod"
+    },
+    "C": {
+      "item": "iceandfire:dragonsteel_lightning_ingot"
+    },
+    "D": {
+      "item": "cataclysm:essence_of_the_storm"
+    },
+    "E": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "F": {
+      "item": "supplementaries:bomb_blue"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_mjolnir"
+    }
+  },
+  "pattern": [
+    "DEFBA",
+    "B   E",
+    "C   C",
+    "E   B",
+    "XBFED"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:mjolnir"
+  },
+  "show_notification": false
+}

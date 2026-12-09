@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_watcher_claymore",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Watcher Claymore",
+    "zh_cn": "破损的守望阔剑"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

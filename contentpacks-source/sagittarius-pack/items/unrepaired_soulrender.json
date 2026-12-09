@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_soulrender",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Soulrender",
+    "zh_cn": "破损的裂魂"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

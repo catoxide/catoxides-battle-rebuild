@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simplyswords:runic_halberd"
+    },
+    "B": {
+      "item": "iceandfire:pixie_dust"
+    },
+    "C": {
+      "item": "cataclysm:amethyst_crab_shell"
+    },
+    "D": {
+      "item": "cataclysm:blessed_amethyst_crab_meat"
+    },
+    "E": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_arcanethyst"
+    }
+  },
+  "pattern": [
+    "DBCEA",
+    "E   B",
+    "C   C",
+    "B   E",
+    "XECBD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:arcanethyst"
+  },
+  "show_notification": false
+}

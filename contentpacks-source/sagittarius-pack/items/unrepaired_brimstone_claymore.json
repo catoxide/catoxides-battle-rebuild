@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_brimstone_claymore",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Brimstone Claymore",
+    "zh_cn": "破损的硫磺阔剑"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

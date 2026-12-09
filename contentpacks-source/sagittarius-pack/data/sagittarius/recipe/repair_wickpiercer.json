@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:totem_of_undying"
+    },
+    "B": {
+      "item": "simplyswords:gold_spear"
+    },
+    "C": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "D": {
+      "item": "minecraft:honeycomb"
+    },
+    "E": {
+      "item": "cataclysm:lava_power_cell"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_wickpiercer"
+    }
+  },
+  "pattern": [
+    "CEFDB",
+    "D   E",
+    "A   A",
+    "E   D",
+    "XDFEC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:wickpiercer"
+  },
+  "show_notification": false
+}

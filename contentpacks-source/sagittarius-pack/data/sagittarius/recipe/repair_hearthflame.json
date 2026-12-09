@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "B": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "C": {
+      "item": "simplyswords:gold_greathammer"
+    },
+    "D": {
+      "item": "minecraft:magma_block"
+    },
+    "E": {
+      "item": "cataclysm:ignitium_ingot"
+    },
+    "F": {
+      "item": "mynethersdelight:bullet_pepper"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_hearthflame"
+    }
+  },
+  "pattern": [
+    "AEDBC",
+    "B   F",
+    "D   D",
+    "F   B",
+    "XBDEA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:hearthflame"
+  },
+  "show_notification": false
+}

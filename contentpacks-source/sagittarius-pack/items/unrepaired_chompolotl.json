@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_chompolotl",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Chompolotl",
+    "zh_cn": "破损的Chomp'olotl"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simplyswords:iron_claymore"
+    },
+    "B": {
+      "item": "cataclysm:ancient_metal_ingot"
+    },
+    "C": {
+      "item": "cataclysm:koboleton_bone"
+    },
+    "D": {
+      "item": "iceandfire:dragonsteel_lightning_ingot"
+    },
+    "E": {
+      "item": "iceandfire:cannoli"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_ribboncleaver"
+    }
+  },
+  "pattern": [
+    "DBECA",
+    "C   B",
+    "F   F",
+    "B   C",
+    "XCEBD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:ribboncleaver"
+  },
+  "show_notification": false
+}

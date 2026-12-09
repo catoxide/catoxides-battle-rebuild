@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_whisperwind",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Whisperwind",
+    "zh_cn": "破损的风之低语"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

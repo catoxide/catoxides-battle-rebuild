@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simplyswords:runic_scythe"
+    },
+    "B": {
+      "item": "cataclysm:cursium_ingot"
+    },
+    "C": {
+      "item": "minecraft:soul_torch"
+    },
+    "D": {
+      "item": "iceandfire:ectoplasm"
+    },
+    "E": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_soulrender"
+    }
+  },
+  "pattern": [
+    "BEDCA",
+    "C   E",
+    "D   D",
+    "E   C",
+    "XCDEB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:soulrender"
+  },
+  "show_notification": false
+}

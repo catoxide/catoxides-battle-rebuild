@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_tempest",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Tempest",
+    "zh_cn": "破损的烈风"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

@@ -6,172 +6,172 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "simplyswords:bramblethorn",
+     "name": "sagittarius:unrepaired_bramblethorn",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:toxic_longsword",
+     "name": "sagittarius:unrepaired_toxic_longsword",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:twisted_blade",
+     "name": "sagittarius:unrepaired_twisted_blade",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:arcanethyst",
+     "name": "sagittarius:unrepaired_arcanethyst",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:waxweaver",
+     "name": "sagittarius:unrepaired_waxweaver",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:hiveheart",
+     "name": "sagittarius:unrepaired_hiveheart",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:wickpiercer",
+     "name": "sagittarius:unrepaired_wickpiercer",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:sword_on_a_stick",
+     "name": "sagittarius:unrepaired_sword_on_a_stick",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:brimstone_claymore",
+     "name": "sagittarius:unrepaired_brimstone_claymore",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:emberblade",
+     "name": "sagittarius:unrepaired_emberblade",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:hearthflame",
+     "name": "sagittarius:unrepaired_hearthflame",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:molten_edge",
+     "name": "sagittarius:unrepaired_molten_edge",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:emberlash",
+     "name": "sagittarius:unrepaired_emberlash",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:flamewind",
+     "name": "sagittarius:unrepaired_flamewind",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:stars_edge",
+     "name": "sagittarius:unrepaired_stars_edge",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:caelestis",
+     "name": "sagittarius:unrepaired_caelestis",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:watcher_claymore",
+     "name": "sagittarius:unrepaired_watcher_claymore",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:watching_warglaive",
+     "name": "sagittarius:unrepaired_watching_warglaive",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:soulkeeper",
+     "name": "sagittarius:unrepaired_soulkeeper",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:soulstealer",
+     "name": "sagittarius:unrepaired_soulstealer",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:soulrender",
+     "name": "sagittarius:unrepaired_soulrender",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:soulpyre",
+     "name": "sagittarius:unrepaired_soulpyre",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:frostfall",
+     "name": "sagittarius:unrepaired_frostfall",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:icewhisper",
+     "name": "sagittarius:unrepaired_icewhisper",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:shadowsting",
+     "name": "sagittarius:unrepaired_shadowsting",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:whisperwind",
+     "name": "sagittarius:unrepaired_whisperwind",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:tempest",
+     "name": "sagittarius:unrepaired_tempest",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:ribboncleaver",
+     "name": "sagittarius:unrepaired_ribboncleaver",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:enigma",
+     "name": "sagittarius:unrepaired_enigma",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:storms_edge",
+     "name": "sagittarius:unrepaired_storms_edge",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:stormbringer",
+     "name": "sagittarius:unrepaired_stormbringer",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:livyatan",
+     "name": "sagittarius:unrepaired_livyatan",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:mjolnir",
+     "name": "sagittarius:unrepaired_mjolnir",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:chompolotl",
+     "name": "sagittarius:unrepaired_chompolotl",
      "weight": 10
     }
    ]

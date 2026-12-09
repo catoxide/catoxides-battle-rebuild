@@ -12,42 +12,42 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "simplyswords:bramblethorn",
+     "name": "sagittarius:unrepaired_bramblethorn",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:toxic_longsword",
+     "name": "sagittarius:unrepaired_toxic_longsword",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:twisted_blade",
+     "name": "sagittarius:unrepaired_twisted_blade",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:arcanethyst",
+     "name": "sagittarius:unrepaired_arcanethyst",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:waxweaver",
+     "name": "sagittarius:unrepaired_waxweaver",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:hiveheart",
+     "name": "sagittarius:unrepaired_hiveheart",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:wickpiercer",
+     "name": "sagittarius:unrepaired_wickpiercer",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:sword_on_a_stick",
+     "name": "sagittarius:unrepaired_sword_on_a_stick",
      "weight": 10
     }
    ]

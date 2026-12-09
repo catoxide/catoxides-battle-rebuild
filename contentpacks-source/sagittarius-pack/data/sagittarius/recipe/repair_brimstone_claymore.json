@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "createbigcannons:congealed_nitro"
+    },
+    "B": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "C": {
+      "item": "cataclysm:ignitium_ingot"
+    },
+    "D": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "E": {
+      "item": "simplyswords:netherite_claymore"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_brimstone_claymore"
+    }
+  },
+  "pattern": [
+    "CABDE",
+    "D   A",
+    "B   B",
+    "A   D",
+    "XDBAC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:brimstone_claymore"
+  },
+  "show_notification": false
+}

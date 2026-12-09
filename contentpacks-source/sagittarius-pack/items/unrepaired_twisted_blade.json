@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_twisted_blade",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Twisted Blade",
+    "zh_cn": "破损的扭曲波刃剑"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

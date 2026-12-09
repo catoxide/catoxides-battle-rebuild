@@ -12,12 +12,12 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "simplyswords:stars_edge",
+     "name": "sagittarius:unrepaired_stars_edge",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:caelestis",
+     "name": "sagittarius:unrepaired_caelestis",
      "weight": 10
     },
     {

@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_hiveheart",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Hiveheart",
+    "zh_cn": "破损的群蜂之心"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

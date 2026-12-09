@@ -12,7 +12,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "simplyswords:shadowsting",
+     "name": "sagittarius:unrepaired_shadowsting",
      "weight": 10
     },
     {
@@ -22,22 +22,22 @@
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:whisperwind",
+     "name": "sagittarius:unrepaired_whisperwind",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:tempest",
+     "name": "sagittarius:unrepaired_tempest",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:ribboncleaver",
+     "name": "sagittarius:unrepaired_ribboncleaver",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:enigma",
+     "name": "sagittarius:unrepaired_enigma",
      "weight": 10
     }
    ]

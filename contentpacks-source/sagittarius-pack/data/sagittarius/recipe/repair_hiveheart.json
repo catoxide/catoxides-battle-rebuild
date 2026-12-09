@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "cataclysm:witherite_ingot"
+    },
+    "B": {
+      "item": "minecraft:bee_nest"
+    },
+    "C": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "D": {
+      "item": "minecraft:honeycomb"
+    },
+    "E": {
+      "item": "simplyswords:gold_greathammer"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_hiveheart"
+    }
+  },
+  "pattern": [
+    "CBFDE",
+    "D   B",
+    "A   A",
+    "B   D",
+    "XDFBC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:hiveheart"
+  },
+  "show_notification": false
+}

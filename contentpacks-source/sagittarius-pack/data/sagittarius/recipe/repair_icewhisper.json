@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "legendarysurvivaloverhaul:cold_string"
+    },
+    "B": {
+      "item": "minecraft:blue_ice"
+    },
+    "C": {
+      "item": "cataclysm:black_steel_ingot"
+    },
+    "D": {
+      "item": "simplyswords:diamond_halberd"
+    },
+    "E": {
+      "item": "iceandfire:dragonsteel_ice_ingot"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_icewhisper"
+    }
+  },
+  "pattern": [
+    "ECAFD",
+    "F   C",
+    "B   B",
+    "C   F",
+    "XFACE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:icewhisper"
+  },
+  "show_notification": false
+}

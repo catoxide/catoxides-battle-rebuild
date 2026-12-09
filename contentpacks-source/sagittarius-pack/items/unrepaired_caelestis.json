@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_caelestis",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Caelestis",
+    "zh_cn": "破损的星阙"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

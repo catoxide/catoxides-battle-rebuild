@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "B": {
+      "item": "cataclysm:black_steel_ingot"
+    },
+    "C": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "D": {
+      "item": "cataclysm:cursium_ingot"
+    },
+    "E": {
+      "item": "simplyswords:netherite_warglaive"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_watching_warglaive"
+    }
+  },
+  "pattern": [
+    "DACBE",
+    "B   A",
+    "F   F",
+    "A   B",
+    "XBCAD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:watching_warglaive"
+  },
+  "show_notification": false
+}

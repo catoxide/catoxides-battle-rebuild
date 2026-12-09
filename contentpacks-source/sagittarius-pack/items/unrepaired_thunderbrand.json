@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_thunderbrand",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Thunderbrand",
+    "zh_cn": "破损的纵雷"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

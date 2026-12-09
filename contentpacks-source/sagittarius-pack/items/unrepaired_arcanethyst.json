@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_arcanethyst",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Arcanethyst",
+    "zh_cn": "破损的奥术紫晶戟"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

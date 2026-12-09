@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_watching_warglaive",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Watching Warglaive",
+    "zh_cn": "破损的守望战刃"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

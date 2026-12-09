@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "cataclysm:dying_ember"
+    },
+    "B": {
+      "item": "supplementaries:ash_brick"
+    },
+    "C": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "D": {
+      "item": "simplyswords:netherite_glaive"
+    },
+    "E": {
+      "item": "cataclysm:ignitium_ingot"
+    },
+    "F": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_flamewind"
+    }
+  },
+  "pattern": [
+    "EBCAD",
+    "A   B",
+    "F   F",
+    "B   A",
+    "XACBE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:flamewind"
+  },
+  "show_notification": false
+}

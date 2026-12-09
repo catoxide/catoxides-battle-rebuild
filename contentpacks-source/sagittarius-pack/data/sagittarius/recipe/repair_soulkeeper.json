@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simplyswords:runic_greathammer"
+    },
+    "B": {
+      "item": "minecraft:soul_sand"
+    },
+    "C": {
+      "item": "cataclysm:cursium_ingot"
+    },
+    "D": {
+      "item": "iceandfire:ectoplasm"
+    },
+    "E": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_soulkeeper"
+    }
+  },
+  "pattern": [
+    "CEDBA",
+    "B   E",
+    "D   D",
+    "E   B",
+    "XBDEC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:soulkeeper"
+  },
+  "show_notification": false
+}

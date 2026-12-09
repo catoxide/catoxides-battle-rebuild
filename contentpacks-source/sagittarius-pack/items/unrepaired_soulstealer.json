@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_soulstealer",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Soulstealer",
+    "zh_cn": "破损的窃魂"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

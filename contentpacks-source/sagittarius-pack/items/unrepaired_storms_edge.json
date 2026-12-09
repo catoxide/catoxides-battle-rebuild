@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_storms_edge",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Storms Edge",
+    "zh_cn": "破损的风暴之刃"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

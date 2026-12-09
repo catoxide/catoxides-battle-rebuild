@@ -1,0 +1,12 @@
+{
+  "id": "unrepaired_stormbringer",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Unrepaired Stormbringer",
+    "zh_cn": "破损的风暴使者"
+  },
+  "stackSize": 1,
+  "rarity": "rare",
+  "creative": false,
+  "fireResistant": false
+}

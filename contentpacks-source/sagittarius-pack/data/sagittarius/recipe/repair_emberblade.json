@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "simplyswords:gold_longsword"
+    },
+    "B": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "C": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "D": {
+      "item": "minecraft:magma_block"
+    },
+    "E": {
+      "item": "cataclysm:ignitium_ingot"
+    },
+    "F": {
+      "item": "mynethersdelight:bullet_pepper"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_emberblade"
+    }
+  },
+  "pattern": [
+    "BEDCA",
+    "C   F",
+    "D   D",
+    "F   C",
+    "XCDEB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:emberblade"
+  },
+  "show_notification": false
+}

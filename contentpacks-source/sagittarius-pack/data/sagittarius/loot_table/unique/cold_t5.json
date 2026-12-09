@@ -12,42 +12,42 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "simplyswords:watcher_claymore",
+     "name": "sagittarius:unrepaired_watcher_claymore",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:watching_warglaive",
+     "name": "sagittarius:unrepaired_watching_warglaive",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:soulkeeper",
+     "name": "sagittarius:unrepaired_soulkeeper",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:soulstealer",
+     "name": "sagittarius:unrepaired_soulstealer",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:soulrender",
+     "name": "sagittarius:unrepaired_soulrender",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:soulpyre",
+     "name": "sagittarius:unrepaired_soulpyre",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:frostfall",
+     "name": "sagittarius:unrepaired_frostfall",
      "weight": 10
     },
     {
      "type": "minecraft:item",
-     "name": "simplyswords:icewhisper",
+     "name": "sagittarius:unrepaired_icewhisper",
      "weight": 10
     }
    ]

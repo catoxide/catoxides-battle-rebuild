@@ -1,0 +1,49 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:soul_lantern"
+    },
+    "B": {
+      "item": "minecraft:lantern"
+    },
+    "C": {
+      "item": "minecraft:enchanted_golden_apple"
+    },
+    "D": {
+      "item": "cataclysm:witherite_ingot"
+    },
+    "E": {
+      "item": "iceandfire:dragonsteel_fire_ingot"
+    },
+    "F": {
+      "item": "iceandfire:dragonsteel_lightning_ingot"
+    },
+    "G": {
+      "item": "simplyswords:runic_twinblade"
+    },
+    "H": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "I": {
+      "item": "supplementaries:bomb_blue"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_stars_edge"
+    }
+  },
+  "pattern": [
+    "EIHDG",
+    "D   B",
+    "H   H",
+    "A   D",
+    "XDHCF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:stars_edge"
+  },
+  "show_notification": false
+}

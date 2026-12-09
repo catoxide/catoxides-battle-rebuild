@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:breeze_rod"
+    },
+    "B": {
+      "item": "cataclysm:ancient_metal_ingot"
+    },
+    "C": {
+      "item": "simplyswords:iron_katana"
+    },
+    "D": {
+      "item": "simplyswords:runic_tablet"
+    },
+    "E": {
+      "item": "cataclysm:sandstorm_in_a_bottle"
+    },
+    "X": {
+      "item": "sagittarius:unrepaired_whisperwind"
+    }
+  },
+  "pattern": [
+    "CABDE",
+    "D   A",
+    "B   B",
+    "A   D",
+    "XDBAC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "simplyswords:whisperwind"
+  },
+  "show_notification": false
+}
