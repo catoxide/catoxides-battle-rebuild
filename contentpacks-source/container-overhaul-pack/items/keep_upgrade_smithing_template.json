@@ -1,0 +1,9 @@
+{
+  "id": "keep_upgrade_smithing_template",
+  "namespace": "sagittarius",
+  "lang": { "en_us": "Keep Upgrade Smithing Template", "zh_cn": "保留升级锻造模板" },
+  "stackSize": 64,
+  "rarity": "rare",
+  "creative": true,
+  "fireResistant": false
+}

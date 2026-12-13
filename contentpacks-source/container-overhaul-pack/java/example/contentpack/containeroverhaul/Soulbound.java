@@ -49,6 +49,10 @@ public final class Soulbound {
     public static final ResourceLocation KEEP_ID =
             ResourceLocation.fromNamespaceAndPath(ContainerOverhaulPack.ID, "keep");
 
+    /** 附魔注册键（锻造配方写入组件、开服自检都用它）。 */
+    public static final ResourceKey<Enchantment> KEEP_KEY =
+            ResourceKey.create(Registries.ENCHANTMENT, KEEP_ID);
+
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ContainerOverhaulPack.ID);
 
@@ -149,7 +153,8 @@ public final class Soulbound {
         }
     }
 
-    private static boolean hasKeep(ItemStack stack) {
+    /** 物品是否带「保留」（锻造配方也用它判断「已经打过」）。 */
+    static boolean hasKeep(ItemStack stack) {
         ItemEnchantments enchantments =
                 stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         for (Holder<Enchantment> holder : enchantments.keySet()) {

@@ -1,0 +1,14 @@
+{
+  "type": "container-overhaul-pack:keep_smithing",
+  "template": { "item": "sagittarius:keep_upgrade_smithing_template" },
+  "costs": [
+    {
+      "base": { "tag": "container-overhaul-pack:keep_cost/high" },
+      "addition": { "item": "minecraft:netherite_ingot" }
+    },
+    {
+      "base": { "tag": "minecraft:enchantable/durability" },
+      "addition": { "item": "minecraft:diamond" }
+    }
+  ]
+}

@@ -50,7 +50,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * <ul>
  *   <li>战利品箱不可拆卸/不可置入 + 掉落物 45s 消失；</li>
  *   <li>「保留」附魔（灵魂绑定）：带附魔的物品死亡不掉落，保留时清掉其它附魔
- *       （{@link Soulbound}）；</li>
+ *       （{@link Soulbound}）；附魔不可直接获取，只能拿「保留升级锻造模板」在锻造台
+ *       按物品价值消耗材料打上去（{@link KeepSmithing}）；</li>
  *   <li>可升级箱子（{@code sagittarius:chest}，HUD 二期容器层）：
  *       产出原版箱子的配方删除、以原版箱子为原料的配方改指它
  *       （{@link RecipeJsonRewrites}）；</li>
@@ -96,6 +97,8 @@ public final class ContainerOverhaulPack implements ContentPack {
         context.registerItemsAndBlocksDeferred();
         LootChests.registerAttachmentType(context.getModEventBus());
         Soulbound.register(context.getModEventBus());
+        // 「保留」附魔的获取途径：锻造模板 + 阶梯材料（配方在 data/.../recipe/keep_upgrade_smithing.json）
+        KeepSmithing.register(context.getModEventBus());
         // 可升级箱子（命名空间 sagittarius）：方块 / 物品 / 方块实体 / 自定义菜单（0 格起 + 升级槽）
         UpgradableChests.register(context.getModEventBus());
         // 合成接管：产出原版箱子的配方全删，用原版箱子作原料的配方全换成我们的箱子。
@@ -151,6 +154,7 @@ public final class ContainerOverhaulPack implements ContentPack {
         LootChests.installEventListeners();
         DroppedItemLifetime.install();
         Soulbound.install();
+        KeepSmithingSelfTest.install();
         InventoryMigration.install();
         SidePanelCommands.install();
         SidePanelSelfTest.run();
