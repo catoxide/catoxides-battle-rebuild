@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -22,7 +23,8 @@ import java.util.UUID;
  *
  * <p>进度按<b>研究台</b>存储（{@link TechTableKey} = 维度 + 坐标）：已解锁节点、研究点余额、
  * 解锁时刻（可重置解锁）、研究项上次提交时刻。触发器与已完成任务属于玩家知识而非台子进度，
- * 仍按玩家 UUID 存储。
+ * 仍按玩家 UUID 存储。台子被拆下时整台状态可导出写进物品组件、在新坐标导入（{@link #exportTable} /
+ * {@link #importTable} / {@link #removeTable}）。
  */
 public final class TechSavedData extends SavedData {
 
@@ -273,6 +275,60 @@ public final class TechSavedData extends SavedData {
         setDirty();
     }
 
+    // ==================== 整台状态导出 / 导入 / 移除（物品组件搬台用） ====================
+
+    /** 这张台子有没有任何状态（解锁/点数/时间/进度/当前研究）。 */
+    public boolean hasTable(TechTableKey table) {
+        return table != null && (!unlocked(table).isEmpty()
+                || points(table) != 0
+                || !unlockTimes.getOrDefault(table, Map.of()).isEmpty()
+                || !researchTimes.getOrDefault(table, Map.of()).isEmpty()
+                || !progressOf(table).isEmpty()
+                || !activeNode(table).isEmpty());
+    }
+
+    /**
+     * 导出整张台子的状态（与存档里单条 table 同格式，不含维度/坐标键）。
+     * 空台子返回 {@code null}；返回的是独立副本，之后改动台子不会影响它。
+     */
+    public @Nullable CompoundTag exportTable(TechTableKey table) {
+        if (!hasTable(table)) {
+            return null;
+        }
+        CompoundTag state = new CompoundTag();
+        writeState(table, state);
+        return state;
+    }
+
+    /** 把导出的状态写进目标键（目标原有状态全部替换；{@code state == null} 等于清空）。 */
+    public void importTable(TechTableKey table, @Nullable CompoundTag state) {
+        if (table == null) {
+            return;
+        }
+        removeTable(table);
+        if (state != null) {
+            readState(table, state);
+        }
+        setDirty();
+    }
+
+    /** 清掉这张台子的全部状态（拆台/空白台子落地时用）。返回是否真的有东西被清掉。 */
+    public boolean removeTable(TechTableKey table) {
+        if (table == null) {
+            return false;
+        }
+        boolean removed = unlocked.remove(table) != null;
+        removed |= points.remove(table) != null;
+        removed |= unlockTimes.remove(table) != null;
+        removed |= researchTimes.remove(table) != null;
+        removed |= progress.remove(table) != null;
+        removed |= activeNodes.remove(table) != null;
+        if (removed) {
+            setDirty();
+        }
+        return removed;
+    }
+
     // ==================== 序列化 ====================
 
     @Override
@@ -285,48 +341,11 @@ public final class TechSavedData extends SavedData {
         tableKeys.addAll(progress.keySet());
         tableKeys.addAll(activeNodes.keySet());
         for (TechTableKey table : tableKeys) {
-            if (unlocked(table).isEmpty()
-                    && points(table) == 0
-                    && unlockTimes.getOrDefault(table, Map.of()).isEmpty()
-                    && researchTimes.getOrDefault(table, Map.of()).isEmpty()
-                    && progressOf(table).isEmpty()
-                    && activeNode(table).isEmpty()) {
+            if (!hasTable(table)) {
                 continue;
             }
             CompoundTag tableTag = writeTableKey(table);
-            if (!unlocked(table).isEmpty()) {
-                tableTag.put("nodes", stringList(unlocked(table)));
-            }
-            if (points(table) != 0) {
-                tableTag.putInt("points", points(table));
-            }
-            CompoundTag unlockTag = new CompoundTag();
-            for (Map.Entry<String, Long> entry : unlockTimes.getOrDefault(table, Map.of()).entrySet()) {
-                unlockTag.putLong(entry.getKey(), entry.getValue());
-            }
-            if (!unlockTag.isEmpty()) {
-                tableTag.put("unlock_times", unlockTag);
-            }
-            CompoundTag researchTag = new CompoundTag();
-            for (Map.Entry<String, Long> entry : researchTimes.getOrDefault(table, Map.of()).entrySet()) {
-                researchTag.putLong(entry.getKey(), entry.getValue());
-            }
-            if (!researchTag.isEmpty()) {
-                tableTag.put("research_times", researchTag);
-            }
-            CompoundTag progressTag = new CompoundTag();
-            for (Map.Entry<String, NodeProgress> entry : progressOf(table).entrySet()) {
-                CompoundTag nodeTag = new CompoundTag();
-                nodeTag.putInt("auto", entry.getValue().auto());
-                nodeTag.putInt("manual", entry.getValue().manual());
-                progressTag.put(entry.getKey(), nodeTag);
-            }
-            if (!progressTag.isEmpty()) {
-                tableTag.put("research_progress", progressTag);
-            }
-            if (!activeNode(table).isEmpty()) {
-                tableTag.putString("active_research", activeNode(table));
-            }
+            writeState(table, tableTag);
             tables.add(tableTag);
         }
         tag.put("tables", tables);
@@ -359,46 +378,7 @@ public final class TechSavedData extends SavedData {
             if (table == null) {
                 continue;
             }
-            Set<String> nodes = readStrings(tableTag, "nodes");
-            if (!nodes.isEmpty()) {
-                data.unlocked.put(table, nodes);
-            }
-            int balance = tableTag.getInt("points");
-            if (balance != 0) {
-                data.points.put(table, balance);
-            }
-            CompoundTag unlockTag = tableTag.getCompound("unlock_times");
-            if (!unlockTag.isEmpty()) {
-                Map<String, Long> times = new HashMap<>();
-                for (String key : unlockTag.getAllKeys()) {
-                    times.put(key, unlockTag.getLong(key));
-                }
-                data.unlockTimes.put(table, times);
-            }
-            CompoundTag researchTag = tableTag.getCompound("research_times");
-            if (!researchTag.isEmpty()) {
-                Map<String, Long> times = new HashMap<>();
-                for (String key : researchTag.getAllKeys()) {
-                    times.put(key, researchTag.getLong(key));
-                }
-                data.researchTimes.put(table, times);
-            }
-            CompoundTag progressTag = tableTag.getCompound("research_progress");
-            if (!progressTag.isEmpty()) {
-                Map<String, NodeProgress> values = new HashMap<>();
-                for (String key : progressTag.getAllKeys()) {
-                    CompoundTag nodeTag = progressTag.getCompound(key);
-                    values.put(key, new NodeProgress(
-                            nodeTag.getInt("auto"), nodeTag.getInt("manual")));
-                }
-                if (!values.isEmpty()) {
-                    data.progress.put(table, values);
-                }
-            }
-            String active = tableTag.getString("active_research");
-            if (!active.isEmpty()) {
-                data.activeNodes.put(table, active);
-            }
+            data.readState(table, tableTag);
         }
 
         ListTag players = tag.getList("players", Tag.TAG_COMPOUND);
@@ -415,6 +395,87 @@ public final class TechSavedData extends SavedData {
             }
         }
         return data;
+    }
+
+    /** 状态字段（nodes/points/unlock_times/research_times/research_progress/active_research）写入 tag。 */
+    private void writeState(TechTableKey table, CompoundTag tag) {
+        if (!unlocked(table).isEmpty()) {
+            tag.put("nodes", stringList(unlocked(table)));
+        }
+        if (points(table) != 0) {
+            tag.putInt("points", points(table));
+        }
+        CompoundTag unlockTag = new CompoundTag();
+        for (Map.Entry<String, Long> entry : unlockTimes.getOrDefault(table, Map.of()).entrySet()) {
+            unlockTag.putLong(entry.getKey(), entry.getValue());
+        }
+        if (!unlockTag.isEmpty()) {
+            tag.put("unlock_times", unlockTag);
+        }
+        CompoundTag researchTag = new CompoundTag();
+        for (Map.Entry<String, Long> entry : researchTimes.getOrDefault(table, Map.of()).entrySet()) {
+            researchTag.putLong(entry.getKey(), entry.getValue());
+        }
+        if (!researchTag.isEmpty()) {
+            tag.put("research_times", researchTag);
+        }
+        CompoundTag progressTag = new CompoundTag();
+        for (Map.Entry<String, NodeProgress> entry : progressOf(table).entrySet()) {
+            CompoundTag nodeTag = new CompoundTag();
+            nodeTag.putInt("auto", entry.getValue().auto());
+            nodeTag.putInt("manual", entry.getValue().manual());
+            progressTag.put(entry.getKey(), nodeTag);
+        }
+        if (!progressTag.isEmpty()) {
+            tag.put("research_progress", progressTag);
+        }
+        if (!activeNode(table).isEmpty()) {
+            tag.putString("active_research", activeNode(table));
+        }
+    }
+
+    /** 从 tag 读取状态字段写进 table（不先清旧值；调用方负责清/新建数据）。 */
+    private void readState(TechTableKey table, CompoundTag tag) {
+        Set<String> nodes = readStrings(tag, "nodes");
+        if (!nodes.isEmpty()) {
+            unlocked.put(table, nodes);
+        }
+        int balance = tag.getInt("points");
+        if (balance != 0) {
+            points.put(table, balance);
+        }
+        CompoundTag unlockTag = tag.getCompound("unlock_times");
+        if (!unlockTag.isEmpty()) {
+            Map<String, Long> times = new HashMap<>();
+            for (String key : unlockTag.getAllKeys()) {
+                times.put(key, unlockTag.getLong(key));
+            }
+            unlockTimes.put(table, times);
+        }
+        CompoundTag researchTag = tag.getCompound("research_times");
+        if (!researchTag.isEmpty()) {
+            Map<String, Long> times = new HashMap<>();
+            for (String key : researchTag.getAllKeys()) {
+                times.put(key, researchTag.getLong(key));
+            }
+            researchTimes.put(table, times);
+        }
+        CompoundTag progressTag = tag.getCompound("research_progress");
+        if (!progressTag.isEmpty()) {
+            Map<String, NodeProgress> values = new HashMap<>();
+            for (String key : progressTag.getAllKeys()) {
+                CompoundTag nodeTag = progressTag.getCompound(key);
+                values.put(key, new NodeProgress(
+                        nodeTag.getInt("auto"), nodeTag.getInt("manual")));
+            }
+            if (!values.isEmpty()) {
+                progress.put(table, values);
+            }
+        }
+        String active = tag.getString("active_research");
+        if (!active.isEmpty()) {
+            activeNodes.put(table, active);
+        }
     }
 
     private static CompoundTag writeTableKey(TechTableKey table) {

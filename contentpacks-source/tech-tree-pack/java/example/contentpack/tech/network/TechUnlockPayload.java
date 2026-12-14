@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** 客户端 → 服务端：请求解锁某个节点（服务端按绑定的研究台重新校验层级与成本）。 */
+/** 客户端 → 服务端：请求解锁某个节点（服务端按绑定的研究台重新校验条件与成本）。 */
 public record TechUnlockPayload(String nodeId, BlockPos pos) implements CustomPacketPayload {
 
     public static final Type<TechUnlockPayload> TYPE = new Type<>(

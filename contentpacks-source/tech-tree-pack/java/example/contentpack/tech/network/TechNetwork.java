@@ -28,17 +28,12 @@ public final class TechNetwork {
                             payload.unlocked(), payload.points(), payload.visible(),
                             payload.met(), payload.research(),
                             payload.activeNode(), payload.progress())));
-            registrar.playToClient(TechTableSyncPayload.TYPE, TechTableSyncPayload.CODEC,
-                    (payload, context) -> context.enqueueWork(
-                            () -> TechClientState.updateTable(payload.pos(), payload.tier())));
             registrar.playToServer(TechStateRequestPayload.TYPE, TechStateRequestPayload.CODEC,
                     TechNetwork::handleStateRequest);
             registrar.playToServer(TechUnlockPayload.TYPE, TechUnlockPayload.CODEC,
                     TechNetwork::handleUnlock);
             registrar.playToServer(TechSubmitPayload.TYPE, TechSubmitPayload.CODEC,
                     TechNetwork::handleSubmit);
-            registrar.playToServer(TechUpgradePayload.TYPE, TechUpgradePayload.CODEC,
-                    TechNetwork::handleUpgrade);
             registrar.playToServer(TechResearchTargetPayload.TYPE, TechResearchTargetPayload.CODEC,
                     TechNetwork::handleResearchTarget);
         });
@@ -117,23 +112,6 @@ public final class TechNetwork {
                 case MISSING_REQUIREMENT -> message(player, "tech_tree_pack.msg.missing_requirement");
                 case NOT_AT_TABLE -> message(player, "tech_tree_pack.msg.not_table");
                 case TOO_FAR -> message(player, "tech_tree_pack.msg.too_far");
-            }
-        });
-    }
-
-    private static void handleUpgrade(TechUpgradePayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
-                return;
-            }
-            TechService.UpgradeResult result = TechService.upgradeTable(player, payload.pos());
-            switch (result) {
-                case OK -> message(player, "tech_tree_pack.msg.upgraded");
-                case INSUFFICIENT_RESOURCES -> message(player, "tech_tree_pack.msg.upgrade_insufficient");
-                case MAX_TIER -> message(player, "tech_tree_pack.msg.upgrade_max");
-                case NOT_AT_TABLE -> message(player, "tech_tree_pack.msg.not_table");
-                case TOO_FAR -> message(player, "tech_tree_pack.msg.too_far");
-                case NO_TREE -> message(player, "tech_tree_pack.msg.no_tree");
             }
         });
     }

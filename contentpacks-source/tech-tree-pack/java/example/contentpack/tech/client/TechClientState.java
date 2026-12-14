@@ -19,7 +19,6 @@ public final class TechClientState {
     private static volatile boolean synced;
     private static volatile int points;
     private static volatile BlockPos boundPos;
-    private static volatile int boundTier = 1;
 
     private TechClientState() {
     }
@@ -90,20 +89,8 @@ public final class TechClientState {
         return boundPos;
     }
 
-    public static int boundTier() {
-        return boundTier;
-    }
-
-    /** 容器屏构造时绑定研究台身份（坐标/层级随菜单开屏口令下发）。 */
-    public static void bind(BlockPos pos, int tier) {
+    /** 容器屏构造时绑定研究台身份（坐标随菜单开屏口令下发）。 */
+    public static void bind(BlockPos pos) {
         boundPos = pos;
-        boundTier = tier;
-    }
-
-    /** 升级成功后只刷新层级，不重开界面。 */
-    public static void updateTable(BlockPos pos, int tier) {
-        if (boundPos != null && boundPos.equals(pos)) {
-            boundTier = tier;
-        }
     }
 }

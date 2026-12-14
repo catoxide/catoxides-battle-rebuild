@@ -4,7 +4,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import example.contentpack.tech.TechBlocks;
 import example.contentpack.tech.TechNode;
 import example.contentpack.tech.TechService;
 import example.contentpack.tech.TechTree;
@@ -15,8 +14,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
-import example.contentpack.tech.network.TechTableSyncPayload;
 
 /**
  * 科技树调试/管理命令（包内自定义，暂无全局命令规范）。
@@ -31,7 +28,6 @@ import example.contentpack.tech.network.TechTableSyncPayload;
  * /techtree trigger &lt;name&gt; [target]        写入自定义触发器
  * /techtree untrigger &lt;name&gt; [target]      清除自定义触发器
  * /techtree submit &lt;research&gt; [target]     提交研究项（需先打开过研究台）
- * /techtree tier &lt;n&gt;                       把附近的研究台层级设为 n
  * </pre>
  * 权限：2（op）。target 缺省 = 执行者。
  */
@@ -127,10 +123,6 @@ public final class TechCommand {
                                         .executes(ctx -> submit(ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "research"),
                                                 EntityArgument.getPlayer(ctx, "target"))))))
-                .then(Commands.literal("tier")
-                        .then(Commands.argument("value", IntegerArgumentType.integer(1))
-                                .executes(ctx -> setTier(ctx.getSource(),
-                                        IntegerArgumentType.getInteger(ctx, "value")))))
         );
     }
 
@@ -247,47 +239,6 @@ public final class TechCommand {
         source.sendSuccess(() -> Component.literal("已提交 " + researchId
                 + "（" + target.getScoreboardName() + "）"), true);
         return 1;
-    }
-
-    private static int setTier(CommandSourceStack source, int tier) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        BlockPos pos = findTable(player, 8);
-        if (pos == null) {
-            source.sendFailure(Component.literal("附近 8 格内没有研究台"));
-            return 0;
-        }
-        if (!TechService.setTableTier(player, pos, tier)) {
-            source.sendFailure(Component.literal("设置层级失败（该层级不存在或已是该层级）"));
-            return 0;
-        }
-        source.sendSuccess(() -> Component.literal("研究台 " + pos.toShortString()
-                + " 已设为 " + TechBlocks.tierAt(player.serverLevel(), pos) + " 级"), true);
-        return 1;
-    }
-
-    // ==================== 工具 ====================
-
-    private static BlockPos findTable(ServerPlayer player, int radius) {
-        BlockPos origin = player.blockPosition();
-        BlockPos best = null;
-        double bestDist = Double.MAX_VALUE;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius; dy <= radius; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    cursor.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
-                    if (TechBlocks.tierAt(player.serverLevel(), cursor) <= 0) {
-                        continue;
-                    }
-                    double dist = cursor.distSqr(origin);
-                    if (dist < bestDist) {
-                        bestDist = dist;
-                        best = cursor.immutable();
-                    }
-                }
-            }
-        }
-        return best;
     }
 
     private record ListSnapshot(int total, int visible, int met, int unlocked,

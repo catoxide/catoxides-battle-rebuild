@@ -23,7 +23,6 @@ import example.contentpack.tech.network.TechStateRequestPayload;
 import example.contentpack.tech.network.TechSubmitPayload;
 import example.contentpack.tech.network.TechSyncPayload;
 import example.contentpack.tech.network.TechUnlockPayload;
-import example.contentpack.tech.network.TechUpgradePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -81,7 +80,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
 
     private static final int BUTTON_INSET = 6;
     private static final int TARGET_BUTTON_H = 12;
-    private static final int UPGRADE_BUTTON_H = 14;
     private static final int UNLOCK_BUTTON_H = 20;
 
     private static final int BACKGROUND = 0xF0121212;
@@ -182,7 +180,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     private UiRect inventory;
     private UiRect delivery;
     private UiRect targetButton;
-    private UiRect upgradeButton;
     private UiRect unlockButton;
 
     /** 当前求解用的树；拖拽期间用 {@link #layoutOverride} 覆盖 store。 */
@@ -212,7 +209,7 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         super(menu, inventory, title);
         this.tree = TechTreeLoader.load();
         this.currentPage = tree.pages().get(0).id();
-        TechClientState.bind(menu.tablePos(), menu.tier());
+        TechClientState.bind(menu.tablePos());
         if (Minecraft.getInstance().getConnection() != null) {
             PacketDistributor.sendToServer(new TechStateRequestPayload());
         }
@@ -275,10 +272,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         targetButton = target == null ? null
                 : new UiRect(target.x() + BUTTON_INSET, target.y() + target.height() - TARGET_BUTTON_H - 3,
                         Math.max(0, target.width() - BUTTON_INSET * 2), TARGET_BUTTON_H);
-        // 研究台升级暂关（tree.table 无升级项时整块不出现）：没有下一级就不留按钮、不留空顶栏。
-        upgradeButton = progress == null || nextUpgrade() == null ? null
-                : new UiRect(progress.x() + BUTTON_INSET, progress.y() + 3,
-                        Math.max(0, progress.width() - BUTTON_INSET * 2), UPGRADE_BUTTON_H);
         unlockButton = progress == null ? null
                 : new UiRect(progress.x() + BUTTON_INSET,
                         progress.y() + Math.max(22, progress.height() - UNLOCK_BUTTON_H - 4),
@@ -1170,11 +1163,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             return;
         }
         fillPanel(graphics, panel);
-        if (upgradeButton != null) {
-            drawUpgradeButton(graphics, upgradeButton);
-            int dividerY = Math.min(panel.y() + panel.height() - 1, panel.y() + progressTopInset() - 2);
-            graphics.fill(panel.x() + 1, dividerY, panel.x() + panel.width() - 1, dividerY + 1, PANEL_DARK);
-        }
 
         int contentTop = progressContentTop();
         int contentBottom = progressContentBottom();
@@ -1186,17 +1174,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
                 Math.max(panel.x() + 1, panel.x() + panel.width() - 1), contentBottom);
         int y = contentTop - panelScroll;
         int contentStart = y;
-
-        TechTree.TableSpec.Upgrade upgrade = nextUpgrade();
-        if (upgrade != null) {
-            graphics.drawString(font, tr("tech_tree_pack.ui.upgrade_costs", roman(upgrade.to())),
-                    ix, y, TEXT, false);
-            y += 12;
-            for (TechCost cost : upgrade.costs()) {
-                y = drawCostRow(graphics, cost, ix, y, innerW);
-            }
-            y += 4;
-        }
 
         if (selected == null) {
             graphics.drawString(font, tr("tech_tree_pack.ui.no_selection"),
@@ -1248,9 +1225,9 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         }
     }
 
-    /** 顶栏只为升级按钮留位；升级关闭时不留空条。 */
+    /** 进度面板顶部留白（固定 3px；研究台层级已删除）。 */
     private int progressTopInset() {
-        return upgradeButton != null ? 22 : 3;
+        return 3;
     }
 
     private int progressContentTop() {
@@ -1266,20 +1243,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             bottom = Math.min(bottom, unlockButton.y() - 3);
         }
         return Math.max(progress.y() + progressTopInset(), bottom);
-    }
-
-    /** 研究台升级按钮：按 table.upgrades 逐级升级（无下一级时按钮整块不出现）。 */
-    private void drawUpgradeButton(GuiGraphics graphics, UiRect rect) {
-        TechTree.TableSpec.Upgrade upgrade = nextUpgrade();
-        if (upgrade == null) {
-            return;
-        }
-        boolean ok = canAfford(upgrade.costs());
-        String label = tr("tech_tree_pack.ui.upgrade_table", roman(upgrade.to()));
-        boolean enabled = ok && TechClientState.boundPos() != null;
-        int color = enabled ? BUTTON_ENABLED : ok ? BUTTON_DISABLED : BUTTON_BAD;
-        drawButton(graphics, rect.x(), rect.y(), rect.width(), rect.height(), color,
-                label, enabled ? 0xFFFFFFFF : TEXT);
     }
 
     /** 两段式进度条：蓝色 = 自动研究（转换机），金色 = 手动（提交物品 / 任务）；已解锁整条变绿。 */
@@ -1681,12 +1644,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             }
             return true;
         }
-        if (upgradeButton != null && upgradeButton.contains(mouseX, mouseY)) {
-            if (canUpgrade()) {
-                PacketDistributor.sendToServer(new TechUpgradePayload(TechClientState.boundPos()));
-            }
-            return true;
-        }
         TechTree.Research researchEntry = researchButtonAt(mouseX, mouseY);
         if (researchEntry != null) {
             if (canSubmit(researchEntry)) {
@@ -1886,17 +1843,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         return player != null && cost.canPay(player, null);
     }
 
-    private boolean canUpgrade() {
-        TechTree.TableSpec.Upgrade upgrade = nextUpgrade();
-        return upgrade != null
-                && TechClientState.boundPos() != null
-                && canAfford(upgrade.costs());
-    }
-
-    private TechTree.TableSpec.Upgrade nextUpgrade() {
-        return tree.table().upgradeFrom(TechClientState.boundTier());
-    }
-
     private static List<String> prereqIds(TechNode node) {
         List<String> out = new ArrayList<>();
         for (TechRequirement requirement : node.requirements()) {
@@ -1924,16 +1870,6 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             builder.append(cost.describePlain());
         }
         return builder.toString();
-    }
-
-    private static String roman(int tier) {
-        return switch (tier) {
-            case 1 -> "I";
-            case 2 -> "II";
-            case 3 -> "III";
-            case 4 -> "IV";
-            default -> String.valueOf(tier);
-        };
     }
 
     private static LocalPlayer player() {

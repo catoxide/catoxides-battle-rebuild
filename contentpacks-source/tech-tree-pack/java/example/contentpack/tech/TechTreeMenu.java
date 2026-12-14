@@ -16,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 研究界面的容器菜单：1 个交付槽 + 玩家 45 物品格 + 护甲 4 + 副手 1。
  *
- * <p>研究台是纯数据方块（没有 BlockEntity），菜单不挂容器，台子身份靠 {@link #tablePos()} /
- * {@link #tier()} 随开屏口令带过来。交付槽内容只活在这份菜单里：关屏时退回玩家，
+ * <p>研究台是纯数据方块（没有 BlockEntity），菜单不挂容器，台子身份靠 {@link #tablePos()}
+ * 随开屏口令带过来。交付槽内容只活在这份菜单里：关屏时退回玩家，
  * 不写存档、也不跨屏保留。
  *
  * <p>槽位坐标由屏按分栏引擎逐帧写（布局会变），这里只保证槽序与下标稳定：
@@ -38,16 +38,14 @@ public final class TechTreeMenu extends AbstractContainerMenu {
     private final SimpleContainer delivery = new SimpleContainer(1);
     private final Player player;
     private final BlockPos tablePos;
-    private final int tier;
     /** 开屏时服务端读到的解锁格数：客户端的策略表不一定与服务端一致，按这里显示。 */
     private final int unlockedSlots;
 
-    public TechTreeMenu(int containerId, Inventory inventory, BlockPos tablePos, int tier,
+    public TechTreeMenu(int containerId, Inventory inventory, BlockPos tablePos,
                         int unlockedSlots) {
         super(TechMenus.type(), containerId);
         this.player = inventory.player;
         this.tablePos = tablePos;
-        this.tier = tier;
         this.unlockedSlots = unlockedSlots;
 
         addSlot(new DeliverySlot(delivery, 0, HIDDEN_SLOT, HIDDEN_SLOT));
@@ -62,10 +60,6 @@ public final class TechTreeMenu extends AbstractContainerMenu {
 
     public BlockPos tablePos() {
         return tablePos;
-    }
-
-    public int tier() {
-        return tier;
     }
 
     /** 屏据此决定物品栏显示几行；锁住的格不摆出来，避免玩家往格子上放东西才被拒。 */

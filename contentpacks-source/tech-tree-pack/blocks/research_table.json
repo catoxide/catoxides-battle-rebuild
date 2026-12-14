@@ -17,7 +17,6 @@
     "solid": true
   },
   "properties": [
-    { "name": "tier", "type": "enum", "values": ["1", "2", "3"], "default": "1", "labelZh": "层级" },
     { "name": "facing", "type": "direction", "values": ["north", "south", "west", "east"], "default": "north", "labelZh": "朝向" }
   ],
   "blockEntity": { "type": "generic" },

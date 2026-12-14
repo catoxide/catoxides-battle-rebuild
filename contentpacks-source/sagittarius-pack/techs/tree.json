@@ -39,10 +39,6 @@
       }
     }
   ],
-  "table": {
-    "maxTier": 1,
-    "upgrades": []
-  },
   "research": [],
   "nodes": [
     {

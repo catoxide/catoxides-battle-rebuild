@@ -61,11 +61,10 @@ public final class TechTreeLoader {
             String title = root.has("title") ? root.get("title").getAsString() : "Tech Tree";
             if (!root.has("nodes") || !root.get("nodes").isJsonArray()) {
                 LogManager.serverError(TAG, "%s 缺少 nodes 数组", PATH);
-                return new TechTree(title, TechTree.TableSpec.DEFAULT, TechTree.PointsSpec.DEFAULT,
+                return new TechTree(title, TechTree.PointsSpec.DEFAULT,
                         List.of(TechTree.DEFAULT_PAGE), List.of(), List.of(), Map.of());
             }
 
-            TechTree.TableSpec table = parseTable(root.get("table"));
             TechTree.PointsSpec points = parsePoints(root.get("points"));
             Map<Integer, List<ResourceLocation>> researchItems = parseResearchItems(root.get("researchItems"));
             List<TechTree.Page> pages = parsePages(root.get("pages"));
@@ -90,15 +89,15 @@ public final class TechTreeLoader {
             }
             pages = completePages(pages, nodes, research);
 
-            List<String> problems = validate(nodes, research, table, pages);
+            List<String> problems = validate(nodes, research, pages);
             for (String problem : problems) {
                 LogManager.serverError(TAG, "%s", problem);
             }
             LogManager.serverInfo(TAG, "loaded %d node(s), %d research item(s), %d page(s) "
-                            + "from %s (table maxTier=%d, questReward=%d, %d problem(s))",
+                            + "from %s (questReward=%d, %d problem(s))",
                     nodes.size(), research.size(), pages.size(), PATH,
-                    table.maxTier(), points.questReward(), problems.size());
-            return new TechTree(title, table, points, pages, research, nodes, researchItems);
+                    points.questReward(), problems.size());
+            return new TechTree(title, points, pages, research, nodes, researchItems);
         } catch (Exception e) {
             LogManager.serverError(TAG, "解析 " + PATH + " 失败: " + e.getMessage(), e);
             return TechTree.EMPTY;
@@ -236,7 +235,7 @@ public final class TechTreeLoader {
         CompoundTag iconCustomData = readIconCustomData(json);
 
         List<TechRequirement> requirements = parseRequirements(json.get("requirements"));
-        // 旧字段兼容：requires 合并为条件（tableTier 已弃用，不再生成台子层级门槛）
+        // 旧字段兼容：requires 合并为 tech 条件
         List<String> legacyRequires = strings(json, "requires");
         if (!legacyRequires.isEmpty()) {
             requirements.add(0, techRequirement(legacyRequires));
@@ -324,24 +323,6 @@ public final class TechTreeLoader {
 
     // ==================== 研究台 / 成本 ====================
 
-    private static TechTree.TableSpec parseTable(JsonElement element) {
-        if (element == null || element.isJsonNull()) {
-            return TechTree.TableSpec.DEFAULT;
-        }
-        JsonObject json = element.getAsJsonObject();
-        int maxTier = json.has("maxTier") ? json.get("maxTier").getAsInt() : 1;
-        List<TechTree.TableSpec.Upgrade> upgrades = new ArrayList<>();
-        if (json.has("upgrades")) {
-            for (JsonElement entry : json.getAsJsonArray("upgrades")) {
-                JsonObject upgrade = entry.getAsJsonObject();
-                upgrades.add(new TechTree.TableSpec.Upgrade(
-                        upgrade.get("to").getAsInt(),
-                        parseCosts(upgrade.get("costs"))));
-            }
-        }
-        return new TechTree.TableSpec(maxTier, upgrades);
-    }
-
     private static TechTree.PointsSpec parsePoints(JsonElement element) {
         if (element == null || element.isJsonNull()) {
             return TechTree.PointsSpec.DEFAULT;
@@ -378,7 +359,7 @@ public final class TechTreeLoader {
     // ==================== 自检 ====================
 
     private static List<String> validate(List<TechNode> nodes, List<TechTree.Research> research,
-                                         TechTree.TableSpec table, List<TechTree.Page> pages) {
+                                         List<TechTree.Page> pages) {
         List<String> problems = new ArrayList<>();
         Set<String> pageIds = new HashSet<>();
         for (TechTree.Page page : pages) {
@@ -455,29 +436,6 @@ public final class TechTreeLoader {
             }
         }
 
-        Set<Integer> targetTiers = new HashSet<>();
-        for (TechTree.TableSpec.Upgrade upgrade : table.upgrades()) {
-            if (upgrade.to() < 2 || upgrade.to() > table.maxTier()) {
-                problems.add("研究台升级目标层级越界: " + upgrade.to());
-            }
-            if (!targetTiers.add(upgrade.to())) {
-                problems.add("研究台升级目标层级重复: " + upgrade.to());
-            }
-            if (upgrade.costs().isEmpty()) {
-                problems.add("研究台升级到 " + upgrade.to() + " 缺少成本");
-            }
-            for (TechCost cost : upgrade.costs()) {
-                if (cost.amount() <= 0) {
-                    problems.add("研究台升级到 " + upgrade.to() + " 的成本必须 > 0");
-                }
-            }
-        }
-        for (int tier = 1; tier < table.maxTier(); tier++) {
-            if (table.upgradeFrom(tier) == null) {
-                problems.add("研究台缺少 " + tier + " → " + (tier + 1) + " 的升级项");
-            }
-        }
-
         Set<String> visiting = new HashSet<>();
         Set<String> done = new HashSet<>();
         for (TechNode node : nodes) {
@@ -513,11 +471,6 @@ public final class TechTreeLoader {
                 ResourceLocation id = ResourceLocation.tryParse(raw);
                 if (id == null || TechItems.resolve(id) == null) {
                     problems.add(owner + " 的物品条件解析失败: " + raw);
-                }
-            }
-            case "table_tier" -> {
-                if (requirement.integer("min", 1) < 1) {
-                    problems.add(owner + " 的 table_tier 必须 ≥ 1");
                 }
             }
             case "tech_points" -> {

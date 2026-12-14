@@ -5,7 +5,6 @@ import com.catoxide.catoxidesbattlerebuild.core.quest.QuestInstance;
 import com.catoxide.catoxidesbattlerebuild.core.quest.QuestSystem;
 import com.catoxide.catoxidesbattlerebuild.util.LogManager;
 import example.contentpack.tech.network.TechSyncPayload;
-import example.contentpack.tech.network.TechTableSyncPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -15,8 +14,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -28,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** 科技树服务端逻辑：条件判定、解锁、可重置、研究提交、升级研究台、同步客户端。 */
+/** 科技树服务端逻辑：条件判定、解锁、可重置、研究提交、同步客户端。 */
 public final class TechService {
 
     private static final String TAG = "TechTree";
@@ -146,8 +143,7 @@ public final class TechService {
         }
         TechTableKey tableKey = TechTableKey.of(player.serverLevel(), tablePos);
         TechRequirementEngine.Context context =
-                new TechRequirementEngine.Context(tablePos, TechBlocks.tierAt(player.serverLevel(), tablePos),
-                        tableKey.dimension());
+                new TechRequirementEngine.Context(tablePos, tableKey.dimension());
         TechSavedData data = data(player);
         if (nodeId == null || nodeId.isEmpty()) {
             data.setActiveNode(tableKey, "");
@@ -243,8 +239,8 @@ public final class TechService {
         if (accepted <= 0) {
             return 0;
         }
-        TechRequirementEngine.Context context = new TechRequirementEngine.Context(
-                tablePos, TechBlocks.tierAt(level, tablePos), table.dimension());
+        TechRequirementEngine.Context context =
+                new TechRequirementEngine.Context(tablePos, table.dimension());
         lastTable.put(player.getUUID(), context);
         sync(player, context);
         return Math.min(consume, (accepted + value - 1) / value);
@@ -509,8 +505,7 @@ public final class TechService {
         }
         TechTableKey tableKey = TechTableKey.of(player.serverLevel(), tablePos);
         TechRequirementEngine.Context context =
-                new TechRequirementEngine.Context(tablePos, TechBlocks.tierAt(player.serverLevel(), tablePos),
-                        tableKey.dimension());
+                new TechRequirementEngine.Context(tablePos, tableKey.dimension());
 
         if (isUnlocked(player, tableKey, nodeId)) {
             return UnlockResult.ALREADY_UNLOCKED;
@@ -618,8 +613,7 @@ public final class TechService {
         }
         TechTableKey tableKey = TechTableKey.of(player.serverLevel(), tablePos);
         TechRequirementEngine.Context context =
-                new TechRequirementEngine.Context(tablePos, TechBlocks.tierAt(player.serverLevel(), tablePos),
-                        tableKey.dimension());
+                new TechRequirementEngine.Context(tablePos, tableKey.dimension());
         if (!requirementsMet(player, entry.visibleWhen(), context)
                 || !requirementsMet(player, entry.requirements(), context)) {
             return SubmitResult.MISSING_REQUIREMENT;
@@ -709,73 +703,6 @@ public final class TechService {
         }
     }
 
-    // ==================== 研究台升级 ====================
-    public static UpgradeResult upgradeTable(ServerPlayer player, BlockPos pos) {
-        TechTree current = tree;
-        if (current == TechTree.EMPTY) {
-            return UpgradeResult.NO_TREE;
-        }
-        TableCheck table = checkTable(player, pos);
-        if (table == TableCheck.NOT_A_TABLE) {
-            return UpgradeResult.NOT_AT_TABLE;
-        }
-        if (table == TableCheck.TOO_FAR) {
-            return UpgradeResult.TOO_FAR;
-        }
-        int tier = TechBlocks.tierAt(player.serverLevel(), pos);
-        if (tier >= current.table().maxTier()) {
-            return UpgradeResult.MAX_TIER;
-        }
-        TechTree.TableSpec.Upgrade upgrade = current.table().upgradeFrom(tier);
-        if (upgrade == null) {
-            return UpgradeResult.MAX_TIER;
-        }
-        TechTableKey tableKey = TechTableKey.of(player.serverLevel(), pos);
-        for (TechCost cost : upgrade.costs()) {
-            if (!cost.canPay(player, tableKey)) {
-                return UpgradeResult.INSUFFICIENT_RESOURCES;
-            }
-        }
-        for (TechCost cost : upgrade.costs()) {
-            cost.pay(player, tableKey);
-        }
-        BlockState state = player.serverLevel().getBlockState(pos);
-        player.serverLevel().setBlock(pos, TechBlocks.withTier(state, upgrade.to()), Block.UPDATE_ALL);
-        PacketDistributor.sendToPlayer(player, new TechTableSyncPayload(pos, upgrade.to()));
-        TechRequirementEngine.Context context =
-                new TechRequirementEngine.Context(pos, upgrade.to(), tableKey.dimension());
-        lastTable.put(player.getUUID(), context);
-        sync(player, context);
-        LogManager.serverInfo(TAG, "table at %s upgraded %d -> %d for %s",
-                pos, tier, upgrade.to(), player.getName().getString());
-        return UpgradeResult.OK;
-    }
-
-    // ==================== 指令：直接改台子层级 ====================
-
-    /** 指令/调试：直接把研究台层级设为 tier（不收费、不校验升级路径）。 */
-    public static boolean setTableTier(ServerPlayer player, BlockPos pos, int tier) {
-        if (player.getServer() == null || pos == null || tier < 1) {
-            return false;
-        }
-        if (TechBlocks.tierAt(player.serverLevel(), pos) <= 0) {
-            return false;
-        }
-        BlockState state = player.serverLevel().getBlockState(pos);
-        BlockState updated = TechBlocks.withTier(state, tier);
-        if (updated.equals(state)) {
-            return false;
-        }
-        player.serverLevel().setBlock(pos, updated, Block.UPDATE_ALL);
-        int actual = TechBlocks.tier(updated);
-        bindTable(player, pos, actual);
-        PacketDistributor.sendToPlayer(player, new TechTableSyncPayload(pos, actual));
-        sync(player);
-        LogManager.serverInfo(TAG, "table at %s forced to tier %d for %s",
-                pos, actual, player.getName().getString());
-        return true;
-    }
-
     // ==================== 同步 ====================
 
     public static void sync(ServerPlayer player) {
@@ -808,10 +735,25 @@ public final class TechService {
                 progress));
     }
 
-    /** 记下玩家正在使用的台子（打开界面时调用，保证后续同步使用正确层级）。 */
-    public static void bindTable(ServerPlayer player, BlockPos pos, int tier) {
+    /** 记下玩家正在使用的台子（打开界面时调用，保证后续同步使用正确坐标）。 */
+    public static void bindTable(ServerPlayer player, BlockPos pos) {
         lastTable.put(player.getUUID(), new TechRequirementEngine.Context(
-                pos, tier, player.serverLevel().dimension().location()));
+                pos, player.serverLevel().dimension().location()));
+    }
+
+    /** 台子被拆走/搬走：解除所有玩家对这张台子的绑定（旧坐标的台子已经不在了）。 */
+    public static void forgetTable(TechTableKey table) {
+        if (table == null) {
+            return;
+        }
+        lastTable.entrySet().removeIf(entry -> {
+            TechRequirementEngine.Context context = entry.getValue();
+            return context != null
+                    && context.tablePos() != null
+                    && context.dimension() != null
+                    && context.tablePos().equals(table.pos())
+                    && context.dimension().equals(table.dimension());
+        });
     }
 
     // ==================== 内部 ====================
@@ -823,7 +765,7 @@ public final class TechService {
     }
 
     private static TableCheck checkTable(ServerPlayer player, BlockPos pos) {
-        if (pos == null || TechBlocks.tierAt(player.serverLevel(), pos) <= 0) {
+        if (pos == null || !TechBlocks.isResearchTable(player.serverLevel().getBlockState(pos))) {
             return TableCheck.NOT_A_TABLE;
         }
         if (player.distanceToSqr(Vec3.atCenterOf(pos)) > TABLE_REACH_SQR) {
@@ -860,15 +802,6 @@ public final class TechService {
         TOO_FAR,
         ALREADY_UNLOCKED,
         MISSING_REQUIREMENT,
-        INSUFFICIENT_RESOURCES
-    }
-
-    public enum UpgradeResult {
-        OK,
-        NO_TREE,
-        NOT_AT_TABLE,
-        TOO_FAR,
-        MAX_TIER,
         INSUFFICIENT_RESOURCES
     }
 

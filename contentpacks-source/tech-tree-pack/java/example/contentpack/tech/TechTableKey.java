@@ -5,9 +5,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 /**
- * 研究台身份 = 维度 + 方块坐标。
- * <p>研究点、已解锁节点、解锁时刻与研究冷却都以它为键；台子被拆除后原地重放会继承这些数据，
- * 换位置则是另一张台子。
+ * 研究台在存档里的存放键 = 维度 + 方块坐标。
+ * <p>研究点、已解锁节点、解锁时刻与研究冷却都以它为键。台子的完整状态会随物品组件移动：
+ * 拆掉时快照写进掉落的物品并清掉旧键，放下时从组件导入到新坐标；空白台子放下是新台子。
  */
 public record TechTableKey(ResourceLocation dimension, BlockPos pos) {
 

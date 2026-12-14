@@ -18,7 +18,6 @@ import java.util.Map;
  *
  * <p>内置类型：
  * <ul>
- *   <li>{@code table_tier} {@code {"min":2}} —— 当前研究台层级 ≥ min</li>
  *   <li>{@code tech} {@code {"nodes":["a","b"]}} —— 这些节点均已解锁</li>
  *   <li>{@code quest} {@code {"quests":["pack:id"]}} —— 这些任务已完成</li>
  *   <li>{@code item} {@code {"item":"minecraft:x","count":8,"consume":false}} —— 持有数量</li>
@@ -36,13 +35,9 @@ public final class TechRequirementEngine {
     private TechRequirementEngine() {
     }
 
-    /** 解锁判定上下文（研究台位置、层级与所在维度）。 */
-    public record Context(BlockPos tablePos, int tableTier, ResourceLocation dimension) {
-        public static final Context NONE = new Context(null, 1, null);
-
-        public Context(BlockPos tablePos, int tableTier) {
-            this(tablePos, tableTier, null);
-        }
+    /** 解锁判定上下文（研究台位置与所在维度）。 */
+    public record Context(BlockPos tablePos, ResourceLocation dimension) {
+        public static final Context NONE = new Context(null, null);
     }
 
     /** capability 注册器：其它包注册自定义条件类型。 */
@@ -77,7 +72,6 @@ public final class TechRequirementEngine {
                 }
                 yield any;
             }
-            case "table_tier" -> context.tableTier() >= requirement.integer("min", 1);
             case "tech" -> {
                 boolean all = true;
                 for (String node : requirement.strings("nodes")) {
@@ -127,8 +121,6 @@ public final class TechRequirementEngine {
                 }
                 yield Component.literal(text.toString());
             }
-            case "table_tier" -> Component.translatable("tech_tree_pack.req.table_tier",
-                    requirement.integer("min", 1));
             case "tech" -> Component.translatable("tech_tree_pack.req.tech",
                     joinTitles(requirement.strings("nodes")));
             case "quest" -> Component.translatable("tech_tree_pack.req.quest",

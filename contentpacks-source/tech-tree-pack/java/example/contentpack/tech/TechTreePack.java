@@ -17,6 +17,7 @@ import example.contentpack.tech.client.ResearchTableItemRenderer;
 import example.contentpack.tech.client.ResearchTableRenderer;
 import example.contentpack.tech.client.StressConverterRenderer;
 import example.contentpack.tech.client.TechClientScreens;
+import example.contentpack.tech.client.TechTableTooltips;
 import example.contentpack.tech.client.layout.TechLayoutSelfTest;
 import example.contentpack.tech.command.TechCommand;
 import example.contentpack.tech.compat.CreateStressCompat;
@@ -46,8 +47,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * <p>玩法入口是研究台的右键交互（不是按键）：交互时绑定「哪一张台子」，
  * 节点的条件（{@code requirements}）、可见性（{@code visibleWhen}）与可重置解锁
  * 全部由 {@code techs/tree.json} 声明，条件类型可通过 {@link TechHooks} 扩展。
- * 科技点与解锁进度归属于具体的研究台（维度 + 坐标），界面里按钮提交研究项
- * 会计入玩家最近打开的那张台子；玩家自身只保留触发器与任务完成记录。
+ * 科技点与解锁进度归属于具体的研究台（维度 + 坐标），但整台状态会随掉落的物品组件移动
+ * （{@code tech_tree_pack:table_state}）：拆台时写入物品并清掉旧坐标，放下时导入新坐标；
+ * 空白台子放下不继承旧坐标的残留数据。玩家自身只保留触发器与任务完成记录。
  * 任务完成发研究点与节点任务自动注册由 {@link #QUEST_RESEARCH_LINE} 暂停。
  * <p>可选适配 Create：装了 Create 6.0 才注册应力 → 研究点转换机（接触点收敛在
  * {@code compat/CreateStressCompat}，缺失时本包其余功能不受影响）。
@@ -79,6 +81,9 @@ public class TechTreePack implements ContentPack {
 
     @Override
     public void register(ContentPackContext context) {
+        // 0. 物品组件（研究台搬台状态）先登记；方块/物品注册紧随其后
+        TechTableComponents.register(context.getModEventBus());
+
         // 1. 物品与方块（研究点 / 研究台）
         BatchContentRegistrar.Result items = context.registerItemsAndBlocksFromJar();
         LogManager.serverInfo(TAG, "items/blocks registered: items={}, blocks={}",
@@ -87,13 +92,15 @@ public class TechTreePack implements ContentPack {
             LogManager.serverError(TAG, "item/block registration problems: {}", items.problems());
         }
 
-        // 2. 树数据：解析 + 自检（重复 id / 缺前置 / 成环 / 非法成本 / 台子层级均打 ERROR）
+        // 2. 树数据：解析 + 自检（重复 id / 缺前置 / 成环 / 非法成本均打 ERROR）
         TechTree tree = TechTreeLoader.load();
         TechService.install(tree);
+        // 研究台可移动：拆台写组件、放下导入、旧坐标清理
+        ResearchTableMove.install();
+        TechTableMoveSelfTest.install();
         LogManager.serverInfo(TAG, "tech tree loaded: {} node(s), {} research item(s), "
-                        + "{} page(s), table maxTier={}",
-                tree.nodes().size(), tree.research().size(), tree.pages().size(),
-                tree.table().maxTier());
+                        + "{} page(s)",
+                tree.nodes().size(), tree.research().size(), tree.pages().size());
 
         // 2.1 条件扩展：其它包消费该 capability 注册自定义条件类型
         context.provide(TechHooks.REQUIREMENTS, TechRequirementEngine::registerExtension);
@@ -111,13 +118,14 @@ public class TechTreePack implements ContentPack {
         // 3.1 完成任务 → 研究点计入当前研究目标（没有目标时丢弃，不设通用余额）
         NeoForge.EVENT_BUS.addListener(TechTreePack::onQuestCompleted);
 
-        // 4. 网络（S2C 状态/台子层级；C2S 请求/解锁/提交/升级）
+        // 4. 网络（S2C 状态；C2S 请求/解锁/提交）
         TechNetwork.register(context.getModEventBus());
 
         // 4.1 容器菜单（开屏走 MenuType；交付槽在菜单里）+ 屏注册与布局自检只走客户端
         TechMenus.register(context.getModEventBus());
         if (CatoxidesBattleRebuildConstants.CLIENT) {
             TechClientScreens.register(context.getModEventBus());
+            TechTableTooltips.install();
             TechLayoutSelfTest.run();
         }
 
@@ -213,22 +221,20 @@ public class TechTreePack implements ContentPack {
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
 
-        if (event.getLevel() instanceof ServerLevel
+        if (event.getLevel() instanceof ServerLevel level
                 && event.getEntity() instanceof ServerPlayer player) {
-            int tier = TechBlocks.tier(state);
             TechRequirementEngine.Context context =
-                    new TechRequirementEngine.Context(event.getPos(), tier);
-            TechService.bindTable(player, event.getPos(), tier);
+                    new TechRequirementEngine.Context(event.getPos(), level.dimension().location());
+            TechService.bindTable(player, event.getPos());
             TechService.sync(player, context);
             // 解锁数在服务端读取：客户端的策略表在非侧栏菜单里拿不到服务端升级档。
             int unlockedSlots = PlayerInventoryPolicies.unlockedItemSlots(player);
             player.openMenu(new SimpleMenuProvider(
-                            (id, inventory, p) -> new TechTreeMenu(id, inventory, event.getPos(), tier,
+                            (id, inventory, p) -> new TechTreeMenu(id, inventory, event.getPos(),
                                     unlockedSlots),
                             net.minecraft.network.chat.Component.translatable("tech_tree_pack.ui.title")),
                     buf -> {
                         buf.writeBlockPos(event.getPos());
-                        buf.writeVarInt(tier);
                         buf.writeVarInt(unlockedSlots);
                     });
         }
