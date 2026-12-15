@@ -26,8 +26,16 @@ public abstract class SlotInsertGuardMixin {
     @Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)
     private void catoxides$guardInsertion(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         Slot self = (Slot) (Object) this;
+        // 锁定格是无条件门槛，不给「搬运」豁免。
+        if (PlayerInventoryRules.isLocked(self.container, self.getContainerSlot())) {
+            cir.setReturnValue(false);
+            return;
+        }
+        // 插入被拦的容器：从这类容器里出来的物品（带来源标记，由内容包策略判定）
+        // 放行，从背包拿来的新物品仍然拦。排序 mod（IPN）与战利品箱「只能拿出」
+        // 的冲突修复，2026-12-15 v2 来源标记法。
         if (ContainerPolicies.blocksInsertion(self.container, self.getContainerSlot(), stack)
-                || PlayerInventoryRules.isLocked(self.container, self.getContainerSlot())) {
+                && !ContainerPolicies.permitsBlockedInsertion(self.container, self.getContainerSlot(), stack)) {
             cir.setReturnValue(false);
         }
     }

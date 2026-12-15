@@ -39,4 +39,43 @@ public final class ContainerPolicies {
         }
         return false;
     }
+
+    /**
+     * 「插入被拦」的容器上，这次 GUI 移动是否放行——由各策略自己判定
+     * （见 {@link IContainerPolicy#permitsBlockedInsertion}），core 只做遍历。
+     *
+     * <p>2026-12-15（v2，来源标记法）：替代早先的「同类物品豁免」。现在的语义是
+     * 「从这类容器里出来的东西可以放回去，从背包拿来的东西放不进去」——策略在
+     * 战利品生成/容器首次打开时给物品打来源标记，这里只查 stack 是否带标记。
+     * 排序 mod（Inventory Profiles Next）与战利品箱「只能拿出」的冲突由此解决，
+     * 且没有「背包物品碰巧与箱内同类就放行」的灰色地带。
+     *
+     * <p>只对 GUI 路径（{@code Slot#mayPlace}）查询；自动化路径（{@code canPlaceItem}，
+     * 漏斗/管道）保持全拦，语义见 {@code LootChests} 的类注释。
+     * 空物品/空注册表返回 {@code false}（全拦 = 原语义）。
+     */
+    public static boolean permitsBlockedInsertion(Container container, int slot, ItemStack stack) {
+        if (container == null || stack == null || stack.isEmpty() || POLICIES.isEmpty()) {
+            return false;
+        }
+        for (IContainerPolicy policy : POLICIES) {
+            if (policy.permitsBlockedInsertion(container, slot, stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 战利品生成完毕的通知（core 在 {@code unpackLootTable} 之后调用）：
+     * 各策略给容器内物品打来源标记等后续处理。R3：无策略时无操作。
+     */
+    public static void notifyLootGenerated(Container container) {
+        if (container == null || POLICIES.isEmpty()) {
+            return;
+        }
+        for (IContainerPolicy policy : POLICIES) {
+            policy.onLootGenerated(container);
+        }
+    }
 }

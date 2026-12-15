@@ -95,7 +95,7 @@ public final class ContainerOverhaulPack implements ContentPack {
                 (props, ctx) -> new UpgradableChestBlock(props, ctx.blockEntityType()));
         // 数据驱动内容（本包 jar 里的 items/*.json + blocks/*.json）：两阶段注册的延迟阶段执行。
         context.registerItemsAndBlocksDeferred();
-        LootChests.registerAttachmentType(context.getModEventBus());
+        LootChests.registerRegistries(context.getModEventBus());
         Soulbound.register(context.getModEventBus());
         // 「保留」附魔的获取途径：锻造模板 + 阶梯材料（配方在 data/.../recipe/keep_upgrade_smithing.json）
         KeepSmithing.register(context.getModEventBus());
