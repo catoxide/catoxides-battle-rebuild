@@ -2,6 +2,7 @@ package example.contentpack.biomepreview.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import example.contentpack.biomepreview.network.BiomePreviewNetwork;
 import example.contentpack.biomepreview.preview.PreviewAccuracy;
@@ -27,7 +28,11 @@ import java.util.List;
  * /biomepreview cancel                        取消当前后台任务
  * /biomepreview bench &lt;radius&gt; [step]        网格吞吐基准（异步跑，默认 step=4）
  * /biomepreview compare &lt;chunks&gt; [step]      与已生成区块的实际群系对照（会强制加载区块）
+ * /biomepreview mode                          查看当前加载模式
+ * /biomepreview mode &lt;ondemand|fullmap&gt;      切换加载模式并广播（全图模式按
+ *                                             fullMapRadiusBlocks 半径后台预载缺失区域）
  * <p>radius 单位方块、chunks 单位区块；biome/job/bench 不写世界，compare 只读已生成区块数据。
+ * <p>整棵树 requires hasPermission(2)：管理员以上。
  */
 public final class BiomePreviewCommand {
 
@@ -41,7 +46,8 @@ public final class BiomePreviewCommand {
                 .then(job())
                 .then(cancel())
                 .then(bench())
-                .then(compare()));
+                .then(compare())
+                .then(mode()));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> biome() {
@@ -90,6 +96,38 @@ public final class BiomePreviewCommand {
                                 .executes(ctx -> compare(ctx.getSource(),
                                         IntegerArgumentType.getInteger(ctx, "chunks"),
                                         IntegerArgumentType.getInteger(ctx, "step")))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> mode() {
+        return Commands.literal("mode")
+                .executes(ctx -> mode(ctx.getSource(), null))
+                .then(Commands.argument("target", StringArgumentType.word())
+                        .executes(ctx -> mode(ctx.getSource(),
+                                StringArgumentType.getString(ctx, "target"))));
+    }
+
+    private static int mode(CommandSourceStack source, String target) {
+        if (target == null) {
+            source.sendSuccess(() -> Component.literal("[biomepreview] load mode = "
+                    + (BiomePreviewNetwork.fullMap()
+                            ? "fullmap (preload radius=" + PreviewSettings.fullMapRadiusBlocks() + " blocks)"
+                            : "ondemand")), false);
+            return 1;
+        }
+        boolean full;
+        switch (target.toLowerCase(java.util.Locale.ROOT)) {
+            case "ondemand", "on-demand", "按需" -> full = false;
+            case "fullmap", "full", "全图" -> full = true;
+            default -> {
+                source.sendFailure(Component.literal(
+                        "[biomepreview] mode must be ondemand or fullmap"));
+                return 0;
+            }
+        }
+        BiomePreviewNetwork.setFullMap(full, source.getServer());
+        source.sendSuccess(() -> Component.literal("[biomepreview] load mode = "
+                + (full ? "fullmap" : "ondemand") + " (broadcast to all players)"), false);
+        return 1;
     }
 
     private static int job(CommandSourceStack source, int radius) {

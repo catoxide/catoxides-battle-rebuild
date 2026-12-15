@@ -53,6 +53,17 @@ public final class PreviewSettings {
         return Math.max(256, Math.min(8192, configured));
     }
 
+    /**
+     * 全图模式（{@code /biomepreview mode fullmap}）的预载半径（方块）：
+     * 客户端以视口中心为该半径、向服务端逐个要缺失的预测区域。
+     * 只影响请求范围，不影响单区域半径（{@link #radiusBlocks()}）。
+     */
+    public static int fullMapRadiusBlocks() {
+        PackConfig local = config;
+        int configured = local == null ? 4096 : local.getInt("fullMapRadiusBlocks");
+        return Math.max(1024, Math.min(16384, configured));
+    }
+
     /** 单块区域每轴最多采样点数；步长会按它自动放大。 */
     public static int maxCellsPerAxis() {
         PackConfig local = config;

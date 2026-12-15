@@ -30,7 +30,33 @@ public final class BiomePreviewNetwork {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int FALLBACK_GRASS = 0x79C05A;
 
+    /** 全图预载模式（{@code /biomepreview mode} 切换）；服务器全局，客户端经 payload 同步。 */
+    private static volatile boolean fullMap;
+
     private BiomePreviewNetwork() {
+    }
+
+    public static boolean fullMap() {
+        return fullMap;
+    }
+
+    /** 切换模式并广播给所有在线玩家（命令入口）。 */
+    public static void setFullMap(boolean value, net.minecraft.server.MinecraftServer server) {
+        fullMap = value;
+        broadcastMode(server);
+    }
+
+    /** 把当前模式发给单个玩家（登录钩子用）。 */
+    public static void sendMode(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new BiomePreviewModePayload(fullMap));
+    }
+
+    private static void broadcastMode(net.minecraft.server.MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            sendMode(player);
+        }
+        LOGGER.info("[BiomePreview] load mode = {} (broadcast to {} player(s))",
+                fullMap ? "fullmap" : "ondemand", server.getPlayerList().getPlayers().size());
     }
 
     public static void register(IEventBus modBus) {
@@ -42,7 +68,9 @@ public final class BiomePreviewNetwork {
                     BiomePreviewRequestPayload.CODEC, BiomePreviewNetwork::handleRequest);
             registrar.playToClient(BiomePreviewResultPayload.TYPE,
                     BiomePreviewResultPayload.CODEC, BiomePreviewNetwork::handleResult);
-            LOGGER.info("[BiomePreview] payload handlers registered (request C2S, result S2C)");
+            registrar.playToClient(BiomePreviewModePayload.TYPE,
+                    BiomePreviewModePayload.CODEC, BiomePreviewNetwork::handleMode);
+            LOGGER.info("[BiomePreview] payload handlers registered (request C2S, result/mode S2C)");
         });
     }
 
@@ -127,6 +155,10 @@ public final class BiomePreviewNetwork {
 
     private static void handleResult(BiomePreviewResultPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> MapBiomeClientSource.receive(payload));
+    }
+
+    private static void handleMode(BiomePreviewModePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> MapBiomeClientSource.setFullMap(payload.fullMap()));
     }
 
     /** 群系 → 地图色：优先固定草色，没有则用默认草绿。 */

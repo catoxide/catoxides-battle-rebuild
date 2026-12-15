@@ -547,6 +547,20 @@
                 "Store received biome regions on disk per world.",
                 "Revisiting an area (or reopening the world) reuses them instead of asking the server again."
               ]
+            },
+            {
+              "key": "fullMapRadiusBlocks",
+              "type": "int",
+              "default": 4096,
+              "tier": "HOT",
+              "min": 1024,
+              "max": 16384,
+              "comment": [
+                "Preload radius (blocks) for fullmap mode (/biomepreview mode fullmap).",
+                "The client requests every missing region whose centre falls inside this radius around the viewport.",
+                "Only widens the request scope; single-region radius stays radiusBlocks.",
+                "Sampling stays one-at-a-time and background; expect a long warm-up for large radii."
+              ]
             }
           ]
         }

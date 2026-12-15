@@ -62,8 +62,18 @@ public final class MapBiomeClientSource implements IMapBiomeSource {
     private static int serverStep;
     /** 重采样时绝大多数像素落在同一个 region，避免每次都遍历列表。 */
     private static BiomeRegion cachedRegion;
+    /** 全图预载模式（服务端 {@code /biomepreview mode} 切换，经 payload 同步）；false = 按需。 */
+    private static volatile boolean fullMapMode;
 
     private MapBiomeClientSource() {
+    }
+
+    /** 由网络层在主线程调用。 */
+    public static void setFullMap(boolean value) {
+        if (fullMapMode != value) {
+            fullMapMode = value;
+            LOGGER.info("[BiomePreview] load mode = {}", value ? "fullmap" : "ondemand");
+        }
     }
 
     @Override
@@ -96,8 +106,16 @@ public final class MapBiomeClientSource implements IMapBiomeSource {
         int requestCenterX = 0;
         int requestCenterZ = 0;
         long nearest = Long.MAX_VALUE;
-        for (int dz = -NODE_RADIUS; dz <= NODE_RADIUS; dz++) {
-            for (int dx = -NODE_RADIUS; dx <= NODE_RADIUS; dx++) {
+        // 请求范围：按需模式只看视口周围 3×3 节点；fullmap 模式扫 fullMapRadiusBlocks
+        // 半径的整片圆盘——已缓存节点会被下面的命中检查跳过，范围跟着视口移动。
+        // 两种模式都遵守「一次在飞一个请求」的节流（服务端采样器是单任务）。
+        int scanRadius = NODE_RADIUS;
+        if (fullMapMode) {
+            scanRadius = Math.max(NODE_RADIUS,
+                    (int) Math.ceil((double) PreviewSettings.fullMapRadiusBlocks() / spacing));
+        }
+        for (int dz = -scanRadius; dz <= scanRadius; dz++) {
+            for (int dx = -scanRadius; dx <= scanRadius; dx++) {
                 int nodeX = BiomeRegionGrid.gridCenter(baseX + dx, spacing);
                 int nodeZ = BiomeRegionGrid.gridCenter(baseZ + dz, spacing);
                 RegionKey key = new RegionKey(dimension, nodeX, nodeZ, radius, step);

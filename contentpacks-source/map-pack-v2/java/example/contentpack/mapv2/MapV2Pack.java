@@ -35,7 +35,9 @@ import example.contentpack.mapv2.structure.StructureVerdicts;
 import example.contentpack.mapv2.transfer.ServerBlobService;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * 小地图 + 世界地图 + 罗盘 + 标记 + 群系预测（重写版）。
@@ -77,6 +79,12 @@ public final class MapV2Pack implements ContentPack {
         BiomePreviewNetwork.register(context.getModEventBus());
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
                 BiomePreviewCommand.register(event.getDispatcher()));
+        // 登录即同步群系预览加载模式：切换之后才加入的玩家也知道当前是 fullmap 还是 ondemand
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                BiomePreviewNetwork.sendMode(player);
+            }
+        });
         PreviewAutoTest.register();
         // 标记服务端逻辑在集成服务器（单机）里也必须跑：CLIENT 是 JVM 级常量，
         // 不能用来区分「这一侧是不是服务端」，否则单机没有 TTL 清理/死亡点/登录同步/实体发光。
