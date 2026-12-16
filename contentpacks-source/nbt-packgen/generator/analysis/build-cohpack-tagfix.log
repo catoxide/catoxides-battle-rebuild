@@ -1,0 +1,74 @@
+﻿Calculating task graph as configuration cache cannot be reused because file 'contentpacks-source\container-overhaul-pack\.gradle\repositories\ng_dummy_ng\net\minecraft\client\1.21.1\client-1.21.1-client-extra.jar' has changed.
+> Task :packs:container-overhaul-pack:processResources NO-SOURCE
+> Task :packs:container-overhaul-pack:generateBlockTags UP-TO-DATE
+> Task :packs:container-overhaul-pack:cacheVersionManifest1.21.1 UP-TO-DATE
+> Task :cacheVersionManifest1.21.1 UP-TO-DATE
+> Task :neoFormListLibraries UP-TO-DATE
+> Task :packs:container-overhaul-pack:cacheVersionMappingsClient1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableServer1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableClient1.21.1 UP-TO-DATE
+> Task :cacheVersionMappingsClient1.21.1 UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormListLibraries UP-TO-DATE
+> Task :packs:container-overhaul-pack:cacheVersionExecutableClient1.21.1 UP-TO-DATE
+> Task :packs:container-overhaul-pack:cacheVersionExecutableServer1.21.1 UP-TO-DATE
+> Task :cacheVersionExtractedServer1.21.1 UP-TO-DATE
+> Task :packs:container-overhaul-pack:cacheVersionExtractedServer1.21.1 UP-TO-DATE
+> Task :neoFormStripClient UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormStripClient UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormStripServer UP-TO-DATE
+> Task :packs:container-overhaul-pack:create1.21.1ClientExtraJar UP-TO-DATE
+> Task :create1.21.1ClientExtraJar UP-TO-DATE
+> Task :neoFormStripServer UP-TO-DATE
+> Task :neoFormMergeMappings UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormMergeMappings UP-TO-DATE
+> Task :packs:container-overhaul-pack:selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra UP-TO-DATE
+> Task :neoFormMerge UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormMerge UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormListTransformLibraries UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormRename UP-TO-DATE
+> Task :neoFormListTransformLibraries UP-TO-DATE
+> Task :neoFormRename UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormDecompile UP-TO-DATE
+> Task :neoFormDecompile UP-TO-DATE
+> Task :packs:container-overhaul-pack:validateAttachments
+> Task :packs:container-overhaul-pack:neoFormInject UP-TO-DATE
+> Task :neoFormInject UP-TO-DATE
+> Task :neoFormPatch UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormPatch UP-TO-DATE
+> Task :neoFormPatchUserDev UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormPatchUserDev UP-TO-DATE
+> Task :neoFormTransformSource UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormTransformSource UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormRecompile UP-TO-DATE
+> Task :neoFormRecompile UP-TO-DATE
+> Task :packs:container-overhaul-pack:supplyRawJarForneoFormJoined1.21.1-20240808.144430 UP-TO-DATE
+> Task :supplyRawJarForneoFormJoined1.21.1-20240808.144430 UP-TO-DATE
+> Task :packs:container-overhaul-pack:selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.241 UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.241 UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+
+> Task :packs:container-overhaul-pack:compileJava
+
+.\gradlew.bat : 注: 某些输入文件使用或覆盖了已过时的 API。
+所在位置 行:1 字符: 334
++ ... agfix.log"; .\gradlew.bat -PwithContentPacks :packs:container-overhau ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (注: 某些输入文件使用或覆盖了已过时的 API。:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+注: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+> Task :packs:container-overhaul-pack:classes
+> Task :packs:container-overhaul-pack:contentpackJar
+
+[Incubating] Problems report is available at: file:///D:/Software/MC%20develop%20pack/Neoforge/_worktrees/wt-ee7ff8/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5m 58s
+49 actionable tasks: 3 executed, 46 up-to-date
+Configuration cache entry stored.

@@ -1,0 +1,170 @@
+﻿Reusing configuration cache.
+> Task :cacheVersionManifest1.21.1 UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :neoFormListLibraries UP-TO-DATE
+> Task :cacheVersionMappingsClient1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableClient1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableServer1.21.1 UP-TO-DATE
+> Task :cacheVersionExtractedServer1.21.1 UP-TO-DATE
+> Task :neoFormStripClient UP-TO-DATE
+> Task :create1.21.1ClientExtraJar UP-TO-DATE
+> Task :neoFormMergeMappings UP-TO-DATE
+> Task :neoFormStripServer UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra UP-TO-DATE
+> Task :neoFormMerge UP-TO-DATE
+> Task :neoFormListTransformLibraries UP-TO-DATE
+> Task :neoFormRename UP-TO-DATE
+> Task :neoFormDecompile UP-TO-DATE
+> Task :neoFormInject UP-TO-DATE
+> Task :neoFormPatch UP-TO-DATE
+> Task :neoFormPatchUserDev UP-TO-DATE
+> Task :neoFormTransformSource UP-TO-DATE
+> Task :neoFormRecompile UP-TO-DATE
+> Task :supplyRawJarForneoFormJoined1.21.1-20240808.144430 UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.241 UP-TO-DATE
+> Task :compileJava
+> Task :classes
+> Task :jar
+
+BUILD SUCCESSFUL in 23s
+25 actionable tasks: 2 executed, 23 up-to-date
+Configuration cache entry reused.
+Calculating task graph as no cached configuration is available for tasks: :packs:container-overhaul-pack:contentpackJar
+> Task :cacheVersionManifest1.21.1 UP-TO-DATE
+> Task :neoFormListLibraries UP-TO-DATE
+> Task :cacheVersionMappingsClient1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableServer1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableClient1.21.1 UP-TO-DATE
+> Task :cacheVersionExtractedServer1.21.1 UP-TO-DATE
+> Task :neoFormStripClient UP-TO-DATE
+> Task :neoFormStripServer UP-TO-DATE
+> Task :create1.21.1ClientExtraJar UP-TO-DATE
+> Task :neoFormMergeMappings UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra UP-TO-DATE
+> Task :neoFormMerge UP-TO-DATE
+> Task :neoFormRename UP-TO-DATE
+> Task :neoFormDecompile UP-TO-DATE
+> Task :packs:container-overhaul-pack:processResources NO-SOURCE
+> Task :packs:container-overhaul-pack:cacheVersionManifest1.21.1 FROM-CACHE
+> Task :packs:container-overhaul-pack:validateAttachments
+> Task :packs:container-overhaul-pack:cacheVersionMappingsClient1.21.1 FROM-CACHE
+> Task :neoFormInject UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormMergeMappings FROM-CACHE
+> Task :packs:container-overhaul-pack:generateBlockTags
+> Task :neoFormPatch UP-TO-DATE
+> Task :neoFormPatchUserDev UP-TO-DATE
+> Task :packs:container-overhaul-pack:cacheVersionExecutableClient1.21.1 FROM-CACHE
+> Task :packs:container-overhaul-pack:cacheVersionExecutableServer1.21.1 FROM-CACHE
+> Task :packs:container-overhaul-pack:neoFormListLibraries UP-TO-DATE
+> Task :neoFormListTransformLibraries UP-TO-DATE
+> Task :neoFormTransformSource UP-TO-DATE
+> Task :neoFormRecompile UP-TO-DATE
+> Task :supplyRawJarForneoFormJoined1.21.1-20240808.144430 UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.241 UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :packs:container-overhaul-pack:cacheVersionExtractedServer1.21.1 FROM-CACHE
+> Task :packs:container-overhaul-pack:create1.21.1ClientExtraJar FROM-CACHE
+> Task :packs:container-overhaul-pack:selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra
+> Task :packs:container-overhaul-pack:neoFormStripClient UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormListTransformLibraries UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormStripServer UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormMerge FROM-CACHE
+> Task :packs:container-overhaul-pack:neoFormRename FROM-CACHE
+> Task :packs:container-overhaul-pack:neoFormDecompile FROM-CACHE
+> Task :packs:container-overhaul-pack:neoFormInject UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormPatch UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormPatchUserDev UP-TO-DATE
+> Task :packs:container-overhaul-pack:neoFormTransformSource
+> Task :packs:container-overhaul-pack:neoFormTransformSource FROM-CACHE
+> Task :packs:container-overhaul-pack:neoFormRecompile
+> Task :packs:container-overhaul-pack:neoFormRecompile FROM-CACHE
+> Task :packs:container-overhaul-pack:supplyRawJarForneoFormJoined1.21.1-20240808.144430
+> Task :packs:container-overhaul-pack:selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.241
+
+> Task :packs:container-overhaul-pack:compileJava
+.\gradlew.bat : D:\Software\MC develop pack\Neoforge\_worktrees\wt-ee7ff8\contentpacks-source\container-overhaul-pack\j
+ava\example\contentpack\containeroverhaul\LootChests.java:133: 错误: 不兼容的类型: BlockEntity无法转换为Container
+所在位置 行:1 字符: 417
++ ... TEXITCODE"; .\gradlew.bat -PwithContentPacks :packs:container-overhau ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\Software\MC ...y无法转换为Container:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+            tagLootContents(be);
+                            ^
+D:\Software\MC develop pack\Neoforge\_worktrees\wt-ee7ff8\contentpacks-source\container-overhaul-pack\java\example\cont
+entpack\containeroverhaul\LootChests.java:171: 错误: 不兼容的类型: 推论变量 T 具有不兼容的上限
+                container.setItem(i, stack.set(LOOT_ORIGIN.get(), Boolean.TRUE));
+                         ^
+    上限：ItemStack,Boolean,Object
+    下限：Boolean
+  其中, T是类型变量:
+    T扩展已在方法 <T>set(DataComponentType<? super T>,T)中声明的Object
+D:\Software\MC develop pack\Neoforge\_worktrees\wt-ee7ff8\contentpacks-source\container-overhaul-pack\java\example\cont
+entpack\containeroverhaul\LootChests.java:180: 错误: 找不到符号
+        DoubleBlockHalf half = state.getValue(ChestBlock.HALF);
+                                                        ^
+  符号:   变量 HALF
+  位置: 类 ChestBlock
+D:\Software\MC develop pack\Neoforge\_worktrees\wt-ee7ff8\contentpacks-source\container-overhaul-pack\java\example\cont
+entpack\containeroverhaul\LootChests.java:186: 错误: 找不到符号
+                        && otherState.getValue(ChestBlock.HALF) != half) {
+                                                         ^
+  符号:   变量 HALF
+  位置: 类 ChestBlock
+注: 某些输入文件使用或覆盖了已过时的 API。
+注: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+注: 某些消息已经过简化; 请使用 -Xdiags:verbose 重新编译以获得完整输出
+4 个错误
+
+> Task :packs:container-overhaul-pack:compileJava FAILED
+
+[Incubating] Problems report is available at: file:///D:/Software/MC%20develop%20pack/Neoforge/_worktrees/wt-ee7ff8/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':packs:container-overhaul-pack:compileJava'.
+> Compilation failed; see the compiler output below.
+  注: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+  D:\Software\MC develop pack\Neoforge\_worktrees\wt-ee7ff8\contentpacks-source\container-overhaul-pack\java\example\co
+ntentpack\containeroverhaul\LootChests.java:133: 错误: 不兼容的类型: BlockEntity无法转换为Container
+              tagLootContents(be);
+                              ^
+  D:\Software\MC develop pack\Neoforge\_worktrees\wt-ee7ff8\contentpacks-source\container-overhaul-pack\java\example\co
+ntentpack\containeroverhaul\LootChests.java:171: 错误: 不兼容的类型: 推论变量 T 具有不兼容的上限
+                  container.setItem(i, stack.set(LOOT_ORIGIN.get(), Boolean.TRUE));
+                           ^
+      上限：ItemStack,Boolean,Object
+      下限：Boolean
+    其中, T是类型变量:
+      T扩展已在方法 <T>set(DataComponentType<? super T>,T)中声明的Object
+  D:\Software\MC develop pack\Neoforge\_worktrees\wt-ee7ff8\contentpacks-source\container-overhaul-pack\java\example\co
+ntentpack\containeroverhaul\LootChests.java:180: 错误: 找不到符号
+          DoubleBlockHalf half = state.getValue(ChestBlock.HALF);
+                                                          ^
+    符号:   变量 HALF
+    位置: 类 ChestBlock
+  D:\Software\MC develop pack\Neoforge\_worktrees\wt-ee7ff8\contentpacks-source\container-overhaul-pack\java\example\co
+ntentpack\containeroverhaul\LootChests.java:186: 错误: 找不到符号
+                          && otherState.getValue(ChestBlock.HALF) != half) {
+                                                           ^
+    符号:   变量 HALF
+    位置: 类 ChestBlock
+  注: 某些输入文件使用或覆盖了已过时的 API。
+  注: 某些消息已经过简化; 请使用 -Xdiags:verbose 重新编译以获得完整输出
+  4 个错误
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 9m 35s
+48 actionable tasks: 6 executed, 12 from cache, 30 up-to-date
+Configuration cache entry stored.

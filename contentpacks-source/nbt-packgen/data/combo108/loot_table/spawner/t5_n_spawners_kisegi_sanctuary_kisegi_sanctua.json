@@ -1,0 +1,53 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:material/t5_basic"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "item",
+     "weight": 1,
+     "name": "minecraft:trial_key",
+     "functions": [
+      {
+       "function": "set_count",
+       "count": 1
+      },
+      {
+       "function": "set_components",
+       "components": {
+        "minecraft:custom_model_data": 2341671
+       }
+      },
+      {
+       "function": "set_name",
+       "name": [
+        {
+         "color": "gold",
+         "italic": false,
+         "text": "Kisegi Sanctuary Key"
+        }
+       ]
+      }
+     ],
+     "conditions": [
+      {
+       "condition": "minecraft:random_chance",
+       "chance": 0.1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

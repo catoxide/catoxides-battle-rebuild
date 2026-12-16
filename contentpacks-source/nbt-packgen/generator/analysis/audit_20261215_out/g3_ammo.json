@@ -1,0 +1,326 @@
+{
+ "entities_with_gun": 1921,
+ "guns_used": 45,
+ "unknown_gun_ids": {},
+ "overflow_count_plus_barrel_gt_cap": {},
+ "nonfull_magazine": {},
+ "per_gun_written_values": {
+  "ccrp:ak103": {
+   "30+0": 102
+  },
+  "ccrp:ak74": {
+   "30+0": 31
+  },
+  "ccrp:ak74m": {
+   "30+0": 102
+  },
+  "ccrp:aks74u": {
+   "30+0": 35
+  },
+  "ccrp:aug_a3": {
+   "30+0": 49
+  },
+  "ccrp:camg_m4_sopmod2": {
+   "30+0": 11
+  },
+  "ccrp:dsa_sa58": {
+   "15+0": 7
+  },
+  "ccrp:m110": {
+   "15+0": 8
+  },
+  "ccrp:marlin_1895": {
+   "6+0": 25
+  },
+  "ccrp:mpx": {
+   "25+0": 43
+  },
+  "ccrp:sr25": {
+   "15+0": 6
+  },
+  "ccrp:zenit_ak105": {
+   "30+0": 40
+  },
+  "classicr:ak12": {
+   "30+0": 9
+  },
+  "classicr:m60": {
+   "100+0": 12
+  },
+  "tacz:aa12": {
+   "8+0": 15
+  },
+  "tacz:ai_awp": {
+   "5+0": 14
+  },
+  "tacz:ak47": {
+   "30+0": 25
+  },
+  "tacz:aug": {
+   "30+0": 110
+  },
+  "tacz:db_long": {
+   "2+0": 37
+  },
+  "tacz:db_short": {
+   "2+0": 32
+  },
+  "tacz:deagle": {
+   "7+0": 37
+  },
+  "tacz:deagle_golden": {
+   "9+0": 8
+  },
+  "tacz:fn_evolys": {
+   "75+0": 53
+  },
+  "tacz:fn_fal": {
+   "20+0": 48
+  },
+  "tacz:g36k": {
+   "30+0": 97
+  },
+  "tacz:glock_17": {
+   "17+0": 25
+  },
+  "tacz:hk_g3": {
+   "20+0": 53
+  },
+  "tacz:hk_mp5a5": {
+   "30+0": 94
+  },
+  "tacz:m1014": {
+   "6+0": 104
+  },
+  "tacz:m16a1": {
+   "20+0": 30
+  },
+  "tacz:m16a4": {
+   "30+0": 43
+  },
+  "tacz:m1911": {
+   "7+0": 93
+  },
+  "tacz:m4a1": {
+   "30+0": 40
+  },
+  "tacz:m870": {
+   "5+0": 94
+  },
+  "tacz:mk14": {
+   "10+0": 3
+  },
+  "tacz:p90": {
+   "50+0": 4
+  },
+  "tacz:qbz_95": {
+   "30+0": 93
+  },
+  "tacz:scar_h": {
+   "20+0": 9
+  },
+  "tacz:scar_l": {
+   "30+0": 44
+  },
+  "tacz:spas_12": {
+   "5+0": 42
+  },
+  "tacz:springfield1873": {
+   "1+0": 29
+  },
+  "tacz:type_81": {
+   "30+0": 98
+  },
+  "tacz:ump45": {
+   "25+0": 33
+  },
+  "tacz:uzi": {
+   "20+0": 25
+  },
+  "tacz:vector45": {
+   "20+0": 9
+  }
+ },
+ "gunpack_ammo_table": {
+  "ccrp:ak103": {
+   "ammo": 30,
+   "source": "ccrp:ak103_data"
+  },
+  "ccrp:ak74": {
+   "ammo": 30,
+   "source": "ccrp:ak74_data"
+  },
+  "ccrp:ak74m": {
+   "ammo": 30,
+   "source": "ccrp:ak74m_data"
+  },
+  "ccrp:aks74u": {
+   "ammo": 30,
+   "source": "ccrp:aks74u_data"
+  },
+  "ccrp:aug_a3": {
+   "ammo": 30,
+   "source": "ccrp:aug_a3_data"
+  },
+  "ccrp:camg_m4_sopmod2": {
+   "ammo": 30,
+   "source": "ccrp:camg_m4_sopmod2_data"
+  },
+  "ccrp:dsa_sa58": {
+   "ammo": 15,
+   "source": "ccrp:dsa_sa58_data"
+  },
+  "ccrp:m110": {
+   "ammo": 15,
+   "source": "ccrp:sr25_data"
+  },
+  "ccrp:marlin_1895": {
+   "ammo": 6,
+   "source": "ccrp:marlin_1895_data"
+  },
+  "ccrp:mpx": {
+   "ammo": 25,
+   "source": "ccrp:mpx_data"
+  },
+  "ccrp:sr25": {
+   "ammo": 15,
+   "source": "ccrp:sr25_data"
+  },
+  "ccrp:zenit_ak105": {
+   "ammo": 30,
+   "source": "ccrp:zenit_ak105_data"
+  },
+  "classicr:ak12": {
+   "ammo": 30,
+   "source": "classicr:ak12_data"
+  },
+  "classicr:m60": {
+   "ammo": 100,
+   "source": "classicr:m60_data"
+  },
+  "tacz:aa12": {
+   "ammo": 8,
+   "source": "tacz:aa12_data"
+  },
+  "tacz:ai_awp": {
+   "ammo": 5,
+   "source": "tacz:ai_awp_data"
+  },
+  "tacz:ak47": {
+   "ammo": 30,
+   "source": "tacz:ak47_data"
+  },
+  "tacz:aug": {
+   "ammo": 30,
+   "source": "tacz:aug_data"
+  },
+  "tacz:db_long": {
+   "ammo": 2,
+   "source": "tacz:db_long_data"
+  },
+  "tacz:db_short": {
+   "ammo": 2,
+   "source": "tacz:db_short_data"
+  },
+  "tacz:deagle": {
+   "ammo": 7,
+   "source": "tacz:deagle_data"
+  },
+  "tacz:deagle_golden": {
+   "ammo": 9,
+   "source": "tacz:deagle_golden_data"
+  },
+  "tacz:fn_evolys": {
+   "ammo": 75,
+   "source": "tacz:fn_evolys_data"
+  },
+  "tacz:fn_fal": {
+   "ammo": 20,
+   "source": "tacz:fn_fal_data"
+  },
+  "tacz:g36k": {
+   "ammo": 30,
+   "source": "tacz:g36k_data"
+  },
+  "tacz:glock_17": {
+   "ammo": 17,
+   "source": "tacz:glock_17_data"
+  },
+  "tacz:hk_g3": {
+   "ammo": 20,
+   "source": "tacz:hk_g3_data"
+  },
+  "tacz:hk_mp5a5": {
+   "ammo": 30,
+   "source": "tacz:hk_mp5a5_data"
+  },
+  "tacz:m1014": {
+   "ammo": 6,
+   "source": "tacz:m1014_data"
+  },
+  "tacz:m16a1": {
+   "ammo": 20,
+   "source": "tacz:m16a1_data"
+  },
+  "tacz:m16a4": {
+   "ammo": 30,
+   "source": "tacz:m16a4_data"
+  },
+  "tacz:m1911": {
+   "ammo": 7,
+   "source": "tacz:m1911_data"
+  },
+  "tacz:m4a1": {
+   "ammo": 30,
+   "source": "tacz:m4a1_data"
+  },
+  "tacz:m870": {
+   "ammo": 5,
+   "source": "tacz:m870_data"
+  },
+  "tacz:mk14": {
+   "ammo": 10,
+   "source": "tacz:mk14_data"
+  },
+  "tacz:p90": {
+   "ammo": 50,
+   "source": "tacz:p90_data"
+  },
+  "tacz:qbz_95": {
+   "ammo": 30,
+   "source": "tacz:qbz_95_data"
+  },
+  "tacz:scar_h": {
+   "ammo": 20,
+   "source": "tacz:scar_h_data"
+  },
+  "tacz:scar_l": {
+   "ammo": 30,
+   "source": "tacz:scar_l_data"
+  },
+  "tacz:spas_12": {
+   "ammo": 5,
+   "source": "tacz:spas_12_data"
+  },
+  "tacz:springfield1873": {
+   "ammo": 1,
+   "source": "tacz:springfield1873_data"
+  },
+  "tacz:type_81": {
+   "ammo": 30,
+   "source": "tacz:type_81_data"
+  },
+  "tacz:ump45": {
+   "ammo": 25,
+   "source": "tacz:ump45_data"
+  },
+  "tacz:uzi": {
+   "ammo": 20,
+   "source": "tacz:uzi_data"
+  },
+  "tacz:vector45": {
+   "ammo": 20,
+   "source": "tacz:vector45_data"
+  }
+ }
+}

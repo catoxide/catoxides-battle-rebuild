@@ -1,0 +1,42 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_storms_edge",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_stormbringer",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_livyatan",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_mjolnir",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_chompolotl",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "lootcombo:unique/sea_t5"
+}

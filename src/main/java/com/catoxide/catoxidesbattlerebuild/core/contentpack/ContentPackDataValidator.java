@@ -73,8 +73,13 @@ public final class ContentPackDataValidator {
 
     private ContentPackDataValidator() {}
 
-    /** NBT 解析配额（字节）：畸形包可以用极高压缩比或超大长度声明把堆吃光，这里给个上限。 */
-    private static final long NBT_QUOTA = 16L * 1024 * 1024;
+    /**
+     * NBT 解析配额（字节，单个文件）：畸形包可以用极高压缩比或超大长度声明把堆吃光，这里给个上限。
+     * 512 MB 是按真实大型结构定的（20261214 实测：idas collectors_museum2 解压 126 MB、
+     * legendary_monsters space_station 217 MB、均为合法 NBT）；16 MB 会把这类结构误判成坏包。
+     * 解析是流式跳过（不把数组读进内存），配额只限制 CPU/流量，不限制堆占用。
+     */
+    private static final long NBT_QUOTA = 512L * 1024 * 1024;
 
     /** NBT 标签类型范围（1 = TAG_Byte … 12 = TAG_LongArray；0 = TAG_End 只在载荷内部合法）。 */
     private static final int TAG_MIN = 1;

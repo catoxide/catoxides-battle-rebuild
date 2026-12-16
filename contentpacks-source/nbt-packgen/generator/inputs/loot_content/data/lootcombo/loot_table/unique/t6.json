@@ -1,0 +1,181 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_bramblethorn",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_toxic_longsword",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_twisted_blade",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_arcanethyst",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_waxweaver",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_hiveheart",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_wickpiercer",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_sword_on_a_stick",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_brimstone_claymore",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_emberblade",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_hearthflame",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_molten_edge",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_emberlash",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_flamewind",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_stars_edge",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_caelestis",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_watcher_claymore",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_watching_warglaive",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_soulkeeper",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_soulstealer",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_soulrender",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_soulpyre",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_frostfall",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_icewhisper",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_shadowsting",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_whisperwind",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_tempest",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_ribboncleaver",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_enigma",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_storms_edge",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_stormbringer",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_livyatan",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_mjolnir",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_chompolotl",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "lootcombo:unique/t6"
+}

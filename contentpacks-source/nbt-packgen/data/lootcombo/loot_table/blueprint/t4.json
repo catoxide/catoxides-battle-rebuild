@@ -1,0 +1,134 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0095
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/bolt/t4"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/bolt/t5"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0095
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/frame/t4"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/frame/t5"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0095
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/drill/t4"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/drill/t5"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0095
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/mold/t4"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/mold/t5"
+    }
+   ]
+  }
+ ],
+ "random_sequence": "lootcombo:blueprint/t4"
+}

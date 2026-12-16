@@ -1,0 +1,797 @@
+{
+ "ambiguous_tables": {
+  "ati_structures:chests/vegetation": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 12,
+    "lootcombo:chests/normal_x_t2_basic": 11,
+    "lootcombo:chests/normal_x_t1_loot": 1,
+    "ati_structures:chests/vegetation": 1,
+    "lootcombo:chests/sand_x_t0_basic": 1,
+    "lootcombo:chests/normal_x_t0_basic": 3,
+    "lootcombo:chests/normal_x_t1_basic": 1,
+    "lootcombo:chests/sea_x_t3_basic": 1
+   }
+  },
+  "ati_structures:chests/potion_storage": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 4,
+    "lootcombo:chests/normal_x_t2_loot": 3,
+    "lootcombo:chests/normal_x_t3_loot": 14,
+    "lootcombo:chests/normal_x_t2_basic": 2,
+    "lootcombo:chests/sea_x_t3_loot": 1,
+    "lootcombo:chests/normal_x_t1_basic": 1
+   }
+  },
+  "minecraft:chests/jungle_temple": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t3_loot": 6,
+    "lootcombo:chests/normal_x_t3_basic": 2,
+    "lootcombo:chests/sea_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t1_treasure": 1,
+    "lootcombo:chests/normal_x_t0_treasure": 1,
+    "lootcombo:chests/normal_x_t4_loot": 2,
+    "lootcombo:chests/normal_x_t0_loot": 3
+   }
+  },
+  "minecraft:chests/simple_dungeon": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_loot": 2,
+    "lootcombo:chests/normal_x_t3_basic": 33,
+    "lootcombo:chests/normal_x_t1_basic": 4,
+    "lootcombo:chests/normal_x_t2_basic": 4,
+    "lootcombo:chests/normal_x_t1_treasure": 3,
+    "lootcombo:chests/normal_x_t0_basic": 2,
+    "lootcombo:chests/sea_x_t3_basic": 2,
+    "lootcombo:chests/normal_x_t1_loot": 1,
+    "lootcombo:chests/normal_x_t0_loot": 3,
+    "minecraft:chests/simple_dungeon": 12
+   }
+  },
+  "ati_structures:chests/library": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t3_treasure": 1,
+    "lootcombo:chests/sea_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t2_treasure": 5,
+    "lootcombo:chests/normal_x_t2_loot": 8,
+    "lootcombo:chests/normal_x_t2_basic": 2,
+    "lootcombo:chests/sand_x_t3_loot": 2,
+    "lootcombo:chests/normal_x_t1_basic": 1,
+    "lootcombo:chests/normal_x_t3_basic": 8,
+    "ati_structures:chests/library": 1,
+    "lootcombo:chests/normal_x_t3_loot": 12,
+    "lootcombo:chests/normal_x_t1_loot": 6,
+    "lootcombo:chests/normal_x_t1_treasure": 1,
+    "lootcombo:chests/sea_x_t3_basic": 2
+   }
+  },
+  "ati_structures:chests/armory": {
+   "majority": "treasure",
+   "all": {
+    "lootcombo:chests/normal_x_t3_treasure": 14,
+    "lootcombo:chests/sea_x_t2_treasure": 1,
+    "lootcombo:chests/normal_x_t2_basic": 3,
+    "lootcombo:chests/normal_x_t2_treasure": 5,
+    "lootcombo:chests/normal_x_t1_loot": 3,
+    "lootcombo:chests/normal_x_t3_basic": 7,
+    "ati_structures:chests/armory": 2,
+    "lootcombo:chests/normal_x_t3_loot": 5,
+    "lootcombo:chests/normal_x_t0_loot": 2,
+    "lootcombo:chests/sea_x_t3_treasure": 1,
+    "lootcombo:chests/normal_x_t1_basic": 1
+   }
+  },
+  "ati_structures:chests/coal_storage": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t2_basic": 2,
+    "lootcombo:chests/normal_x_t3_loot": 11,
+    "lootcombo:chests/normal_x_t1_basic": 1,
+    "lootcombo:chests/normal_x_t2_loot": 1,
+    "lootcombo:chests/normal_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t2_treasure": 2,
+    "lootcombo:chests/sea_x_t3_loot": 2,
+    "lootcombo:chests/normal_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t0_basic": 2
+   }
+  },
+  "ati_structures:chests/wood_storage": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t2_loot": 1,
+    "lootcombo:chests/normal_x_t3_loot": 15,
+    "lootcombo:chests/normal_x_t1_basic": 8,
+    "lootcombo:chests/sea_x_t0_loot": 1,
+    "lootcombo:chests/normal_x_t2_loot": 2,
+    "lootcombo:chests/normal_x_t3_basic": 2,
+    "lootcombo:chests/normal_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t0_basic": 1
+   }
+  },
+  "ati_structures:chests/minerals": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t3_basic": 11,
+    "lootcombo:chests/normal_x_t2_basic": 3,
+    "lootcombo:chests/sand_x_t3_basic": 2,
+    "ati_structures:chests/minerals": 1,
+    "lootcombo:chests/normal_x_t3_loot": 6,
+    "lootcombo:chests/normal_x_t1_loot": 2,
+    "lootcombo:chests/normal_x_t1_basic": 4,
+    "lootcombo:chests/normal_x_t0_basic": 1,
+    "lootcombo:chests/sea_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t0_treasure": 1
+   }
+  },
+  "ati_structures:chests/resources": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t2_basic": 5,
+    "lootcombo:chests/normal_x_t3_basic": 17,
+    "lootcombo:chests/sand_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t3_loot": 4,
+    "lootcombo:chests/normal_x_t1_treasure": 1,
+    "lootcombo:chests/normal_x_t1_basic": 1
+   }
+  },
+  "ati_structures:chests/gold_storage": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t2_loot": 11,
+    "lootcombo:chests/normal_x_t2_treasure": 1,
+    "lootcombo:chests/sand_x_t3_basic": 2,
+    "lootcombo:chests/normal_x_t3_loot": 4,
+    "lootcombo:chests/normal_x_t2_basic": 2,
+    "lootcombo:chests/sea_x_t3_treasure": 1,
+    "lootcombo:chests/normal_x_t3_treasure": 5
+   }
+  },
+  "ati_structures:chests/iron_storage": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t2_loot": 6,
+    "lootcombo:chests/normal_x_t3_loot": 18,
+    "lootcombo:chests/sand_x_t3_basic": 1,
+    "lootcombo:chests/sea_x_t2_treasure": 1,
+    "lootcombo:chests/normal_x_t0_loot": 1,
+    "lootcombo:chests/normal_x_t1_loot": 1
+   }
+  },
+  "ati_structures:chests/aqua": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t3_treasure": 5,
+    "lootcombo:chests/normal_x_t2_basic": 4,
+    "lootcombo:chests/normal_x_t1_loot": 1,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "ati_structures:chests/crafting": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_basic": 6,
+    "lootcombo:chests/normal_x_t2_loot": 1,
+    "lootcombo:chests/normal_x_t0_basic": 1,
+    "lootcombo:chests/normal_x_t3_basic": 28,
+    "lootcombo:chests/sea_x_t0_basic": 1,
+    "lootcombo:chests/normal_x_t1_basic": 2,
+    "lootcombo:chests/sea_x_t3_basic": 2
+   }
+  },
+  "ati_structures:chests/copper_storage": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 5,
+    "lootcombo:chests/normal_x_t3_loot": 7,
+    "lootcombo:chests/sand_x_t3_basic": 2,
+    "ati_structures:chests/copper_storage": 1,
+    "lootcombo:chests/normal_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t2_basic": 1
+   }
+  },
+  "ati_structures:chests/stone_storage": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_loot": 5,
+    "lootcombo:chests/normal_x_t2_basic": 4,
+    "lootcombo:chests/sand_x_t3_basic": 1,
+    "lootcombo:chests/sea_x_t0_loot": 1,
+    "lootcombo:chests/normal_x_t2_loot": 3,
+    "lootcombo:chests/normal_x_t1_basic": 2,
+    "lootcombo:chests/normal_x_t3_basic": 3,
+    "lootcombo:chests/normal_x_t0_basic": 2
+   }
+  },
+  "minecraft:chests/ruined_portal": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 2,
+    "lootcombo:chests/normal_x_t2_loot": 1,
+    "lootcombo:chests/normal_x_t0_basic": 1,
+    "lootcombo:chests/sand_x_t4_loot": 1
+   }
+  },
+  "minecraft:chests/underwater_ruin_big": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 2,
+    "lootcombo:chests/sea_x_t3_loot": 1,
+    "lootcombo:chests/normal_x_t1_loot": 2
+   }
+  },
+  "ati_structures:chests/construction": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 2,
+    "lootcombo:chests/normal_x_t2_basic": 7,
+    "lootcombo:chests/normal_x_t0_basic": 3,
+    "lootcombo:chests/sand_x_t3_loot": 1,
+    "ati_structures:chests/construction": 1,
+    "lootcombo:chests/sea_x_t0_basic": 1
+   }
+  },
+  "ati_structures:chests/archer_chest": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_basic": 4,
+    "lootcombo:chests/normal_x_t2_loot": 3,
+    "lootcombo:chests/normal_x_t2_treasure": 2,
+    "lootcombo:chests/normal_x_t0_loot": 1,
+    "lootcombo:chests/sand_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t3_basic": 9,
+    "ati_structures:chests/archer_chest": 2,
+    "lootcombo:chests/normal_x_t3_loot": 5,
+    "lootcombo:chests/normal_x_t3_treasure": 8,
+    "lootcombo:chests/normal_x_t1_loot": 1,
+    "lootcombo:chests/normal_x_t1_treasure": 2,
+    "lootcombo:chests/sea_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t1_basic": 1
+   }
+  },
+  "minecraft:chests/village/village_toolsmith": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_basic": 4,
+    "lootcombo:chests/sea_x_t0_basic": 1,
+    "lootcombo:chests/normal_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t0_basic": 8,
+    "minecraft:chests/village/village_toolsmith": 1,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "ati_structures:chests/archer_chest2": {
+   "majority": "treasure",
+   "all": {
+    "lootcombo:chests/normal_x_t2_basic": 3,
+    "lootcombo:chests/normal_x_t3_basic": 4,
+    "lootcombo:chests/normal_x_t3_loot": 6,
+    "lootcombo:chests/normal_x_t2_treasure": 5,
+    "lootcombo:chests/normal_x_t1_basic": 2,
+    "lootcombo:chests/normal_x_t3_treasure": 5,
+    "lootcombo:chests/normal_x_t2_loot": 1
+   }
+  },
+  "ati_structures:chests/food_storage": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 6,
+    "lootcombo:chests/normal_x_t1_basic": 16,
+    "lootcombo:chests/normal_x_t3_loot": 23,
+    "ati_structures:chests/food_storage": 3,
+    "lootcombo:chests/sea_x_t3_loot": 3,
+    "lootcombo:chests/normal_x_t3_basic": 7
+   }
+  },
+  "minecraft:chests/pillager_outpost": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_basic": 4,
+    "lootcombo:chests/normal_x_t3_basic": 16,
+    "lootcombo:chests/normal_x_t1_basic": 2,
+    "lootcombo:chests/normal_x_t3_loot": 3,
+    "lootcombo:chests/normal_x_t0_loot": 8
+   }
+  },
+  "ati_structures:chests/mechanism_storage": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t3_loot": 12,
+    "ati_structures:chests/mechanism_storage": 1,
+    "lootcombo:chests/normal_x_t2_loot": 4
+   }
+  },
+  "minecraft:chests/woodland_mansion": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t0_basic": 2,
+    "lootcombo:chests/normal_x_t3_basic": 10,
+    "lootcombo:chests/normal_x_t2_loot": 3,
+    "lootcombo:chests/normal_x_t3_loot": 6
+   }
+  },
+  "minecraft:chests/village/village_butcher": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t1_basic": 1,
+    "lootcombo:chests/normal_x_t3_basic": 2,
+    "minecraft:chests/village/village_butcher": 20,
+    "lootcombo:chests/normal_x_t0_loot": 2
+   }
+  },
+  "minecraft:chests/village/village_weaponsmith": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t1_treasure": 1,
+    "lootcombo:chests/normal_x_t3_basic": 4,
+    "lootcombo:chests/normal_x_t0_basic": 3,
+    "lootcombo:chests/normal_x_t0_loot": 7
+   }
+  },
+  "minecraft:chests/shipwreck_treasure": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 4,
+    "lootcombo:chests/normal_x_t3_loot": 3,
+    "lootcombo:chests/normal_x_t3_treasure": 3,
+    "lootcombo:chests/normal_x_t1_loot": 1,
+    "minecraft:chests/shipwreck_treasure": 1
+   }
+  },
+  "minecraft:chests/shipwreck_supply": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 7,
+    "lootcombo:chests/normal_x_t1_loot": 3,
+    "lootcombo:chests/normal_x_t2_loot": 12,
+    "lootcombo:chests/normal_x_t1_basic": 2,
+    "lootcombo:chests/sea_x_t2_loot": 2,
+    "minecraft:chests/shipwreck_supply": 1
+   }
+  },
+  "minecraft:chests/village/village_cartographer": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 7,
+    "lootcombo:chests/sea_x_t0_basic": 2,
+    "lootcombo:chests/normal_x_t1_basic": 1,
+    "lootcombo:chests/normal_x_t0_basic": 4,
+    "minecraft:chests/village/village_cartographer": 1,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "minecraft:chests/buried_treasure": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 4,
+    "lootcombo:chests/normal_x_t3_treasure": 2,
+    "lootcombo:chests/normal_x_t1_treasure": 2
+   }
+  },
+  "minecraft:chests/desert_pyramid": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 6,
+    "lootcombo:chests/sand_x_t0_treasure": 2,
+    "minecraft:chests/desert_pyramid": 15
+   }
+  },
+  "minecraft:chests/village/village_fisher": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t2_basic": 7,
+    "lootcombo:chests/normal_x_t0_basic": 5,
+    "minecraft:chests/village/village_fisher": 15,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "minecraft:chests/village/village_fletcher": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 5,
+    "lootcombo:chests/sea_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t0_basic": 4,
+    "minecraft:chests/village/village_fletcher": 2,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "minecraft:chests/village/village_mason": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_basic": 1,
+    "lootcombo:chests/normal_x_t0_basic": 1,
+    "minecraft:chests/village/village_mason": 1,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "minecraft:chests/village/village_tannery": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 6,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "minecraft:chests/village/village_shepherd": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t1_basic": 1,
+    "minecraft:chests/village/village_shepherd": 4,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t5_basic": 6,
+    "lootcombo:chests/normal_x_t5_loot": 10
+   }
+  },
+  "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t5_loot": 1,
+    "lootcombo:chests/normal_x_t5_basic": 2
+   }
+  },
+  "dungeons_arise_seven_seas:chests/corsair_corvette/corsair_corvette_barrels": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t3_basic": 11,
+    "lootcombo:chests/sea_x_t3_treasure": 5
+   }
+  },
+  "dungeons_arise_seven_seas:chests/pirate_junk/pirate_junk_normal": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t3_loot": 5,
+    "lootcombo:chests/sea_x_t3_basic": 2
+   }
+  },
+  "dungeons_arise_seven_seas:chests/pirate_junk/pirate_junk_barrels": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t3_loot": 11,
+    "lootcombo:chests/sea_x_t3_basic": 4,
+    "lootcombo:chests/sea_x_t3_treasure": 1
+   }
+  },
+  "dungeons_arise_seven_seas:chests/pirate_junk/pirate_junk_supply": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t3_loot": 9,
+    "lootcombo:chests/sea_x_t3_basic": 7,
+    "lootcombo:chests/sea_x_t3_treasure": 1
+   }
+  },
+  "dungeons_arise_seven_seas:chests/small_yacht/small_yacht_barrels": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t1_basic": 7,
+    "lootcombo:chests/sea_x_t1_loot": 2
+   }
+  },
+  "dungeons_arise_seven_seas:chests/small_yacht/small_yacht_normal": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t1_basic": 1,
+    "lootcombo:chests/sea_x_t1_treasure": 1
+   }
+  },
+  "dungeons_arise_seven_seas:chests/unicorn_galleon/unicorn_galleon_barrels": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t3_basic": 6,
+    "lootcombo:chests/sea_x_t3_loot": 4,
+    "lootcombo:chests/sea_x_t3_treasure": 1
+   }
+  },
+  "dungeons_arise_seven_seas:chests/unicorn_galleon/unicorn_galleon_supply": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/sea_x_t3_loot": 4,
+    "lootcombo:chests/sea_x_t3_basic": 7,
+    "lootcombo:chests/sea_x_t3_treasure": 2
+   }
+  },
+  "dungeons_arise_seven_seas:chests/unicorn_galleon/unicorn_galleon_treasure": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t3_loot": 1,
+    "lootcombo:chests/sea_x_t3_treasure": 1
+   }
+  },
+  "dungeons_arise_seven_seas:chests/unicorn_galleon/unicorn_galleon_normal": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sea_x_t3_loot": 1,
+    "lootcombo:chests/sea_x_t3_basic": 1
+   }
+  },
+  "minecraft:chests/bastion_hoglin_stable": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/nether_x_t0_loot": 14,
+    "lootcombo:chests/nether_x_t0_basic": 5,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "minecraft:chests/bastion_bridge": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/nether_x_t0_basic": 2,
+    "lootcombo:chests/normal_x_t0_loot": 2
+   }
+  },
+  "hollowmarch:chests/attic_cache_t2": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 6,
+    "lootcombo:chests/normal_x_t3_basic": 6,
+    "lootcombo:chests/normal_x_t0_loot": 25
+   }
+  },
+  "hollowmarch:chests/attic_cache": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 4,
+    "lootcombo:chests/normal_x_t3_basic": 5,
+    "lootcombo:chests/normal_x_t0_basic": 6,
+    "hollowmarch:chests/attic_cache": 27,
+    "lootcombo:chests/normal_x_t3_treasure": 10
+   }
+  },
+  "hollowmarch:chests/living_room_t3": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 2,
+    "lootcombo:chests/normal_x_t3_basic": 2,
+    "lootcombo:chests/normal_x_t0_basic": 4
+   }
+  },
+  "hollowmarch:chests/living_room_t1": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 2,
+    "lootcombo:chests/normal_x_t0_treasure": 1
+   }
+  },
+  "hollowmarch:chests/living_room_t2": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 2,
+    "lootcombo:chests/normal_x_t0_loot": 1,
+    "lootcombo:chests/normal_x_t0_basic": 1
+   }
+  },
+  "hollowmarch:chests/living_room_pillager": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 5,
+    "lootcombo:chests/normal_x_t3_basic": 9,
+    "lootcombo:chests/normal_x_t0_treasure": 1
+   }
+  },
+  "hollowmarch:chests/kitchen_cache_t3": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 1,
+    "lootcombo:chests/normal_x_t3_basic": 4,
+    "lootcombo:chests/normal_x_t0_basic": 9
+   }
+  },
+  "hollowmarch:chests/raid_camp": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 3,
+    "lootcombo:chests/normal_x_t0_basic": 6,
+    "lootcombo:chests/normal_x_t3_basic": 3
+   }
+  },
+  "hollowmarch:chests/living_room_pillager_t2": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t2_loot": 4,
+    "lootcombo:chests/normal_x_t3_basic": 2,
+    "lootcombo:chests/normal_x_t3_loot": 6,
+    "lootcombo:chests/normal_x_t0_basic": 1
+   }
+  },
+  "hollowmarch:chests/living_room_pillager_t1": {
+   "majority": "treasure",
+   "all": {
+    "lootcombo:chests/normal_x_t3_treasure": 2,
+    "lootcombo:chests/normal_x_t0_loot": 1
+   }
+  },
+  "hollowmarch:chests/phantom_nest_in": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 6,
+    "lootcombo:chests/normal_x_t3_loot": 26
+   }
+  },
+  "hollowmarch:chests/library_cache_t2": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 1,
+    "lootcombo:chests/normal_x_t0_loot": 2,
+    "lootcombo:chests/normal_x_t0_basic": 1,
+    "lootcombo:chests/normal_x_t3_loot": 4
+   }
+  },
+  "hollowmarch:chests/kitchen_cache_t2": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t0_loot": 8,
+    "lootcombo:chests/normal_x_t0_basic": 1,
+    "lootcombo:chests/normal_x_t3_loot": 5
+   }
+  },
+  "hollowmarch:chests/kitchen_cache_t1": {
+   "majority": "treasure",
+   "all": {
+    "lootcombo:chests/normal_x_t0_treasure": 9,
+    "lootcombo:chests/normal_x_t0_loot": 2,
+    "lootcombo:chests/normal_x_t3_loot": 2
+   }
+  },
+  "hollowmarch:chests/stone_spire_upgraded": {
+   "majority": "treasure",
+   "all": {
+    "lootcombo:chests/normal_x_t3_basic": 7,
+    "lootcombo:chests/normal_x_t0_treasure": 8
+   }
+  },
+  "hollowmarch:chests/library_cache_t1": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t0_treasure": 2,
+    "lootcombo:chests/normal_x_t0_loot": 1,
+    "lootcombo:chests/normal_x_t3_loot": 4
+   }
+  },
+  "idas:chests/idasbasic": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t1_basic": 1,
+    "lootcombo:chests/normal_x_t3_loot": 1
+   }
+  },
+  "idas:chests/idaslibrary": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t1_basic": 2,
+    "lootcombo:chests/normal_x_t2_loot": 2
+   }
+  },
+  "idas:chests/redhorn_guild/redhorn_guild": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t0_loot": 1,
+    "lootcombo:chests/normal_x_t0_basic": 1
+   }
+  },
+  "idas:chests/bazaar/bazaar": {
+   "majority": "treasure",
+   "all": {
+    "lootcombo:chests/sand_x_t1_treasure": 28,
+    "lootcombo:chests/normal_x_t0_loot": 9
+   }
+  },
+  "idas:chests/witches_treestump/witches_treestump": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t0_basic": 2,
+    "lootcombo:chests/normal_x_t0_loot": 2
+   }
+  },
+  "idas:chests/desert_pyramid/desert_pyramid_tomb": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t4_treasure": 1,
+    "lootcombo:chests/sand_x_t3_loot": 4
+   }
+  },
+  "idas:chests/sunken_ship/sunken_ship_supply": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t4_loot": 1,
+    "lootcombo:chests/normal_x_t0_basic": 19
+   }
+  },
+  "integrated_stronghold:chests/storage": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t0_loot": 1,
+    "lootcombo:chests/normal_x_t0_basic": 55
+   }
+  },
+  "integrated_stronghold:chests/treasure": {
+   "majority": "treasure",
+   "all": {
+    "lootcombo:chests/normal_x_t0_loot": 1,
+    "lootcombo:chests/normal_x_t0_treasure": 2
+   }
+  },
+  "mns:chests/uncommon": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/nether_x_t0_loot": 7,
+    "lootcombo:chests/nether_x_t0_basic": 2,
+    "lootcombo:chests/normal_x_t0_loot": 8,
+    "mns:chests/uncommon": 8
+   }
+  },
+  "mns:chests/houses": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/nether_x_t0_loot": 6,
+    "lootcombo:chests/nether_x_t0_basic": 16,
+    "mns:chests/houses": 11,
+    "lootcombo:chests/normal_x_t0_basic": 38,
+    "lootcombo:chests/normal_x_t0_loot": 3
+   }
+  },
+  "mns:chests/treasure": {
+   "majority": "treasure",
+   "all": {
+    "lootcombo:chests/nether_x_t0_loot": 1,
+    "lootcombo:chests/nether_x_t0_treasure": 1,
+    "mns:chests/treasure": 10,
+    "lootcombo:chests/normal_x_t0_treasure": 5
+   }
+  },
+  "mns:chests/empty": {
+   "majority": "loot",
+   "all": {
+    "mns:chests/empty": 8,
+    "lootcombo:chests/normal_x_t0_basic": 6,
+    "lootcombo:chests/nether_x_t5_loot": 247
+   }
+  },
+  "nova_structures:chests/dungeon_2": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/sand_x_t3_loot": 2,
+    "lootcombo:chests/normal_x_t0_loot": 41,
+    "lootcombo:chests/normal_x_t0_basic": 3
+   }
+  },
+  "nova_structures:chests/undead_crypts_grave": {
+   "majority": "loot",
+   "all": {
+    "lootcombo:chests/normal_x_t0_loot": 53,
+    "lootcombo:chests/normal_x_t0_treasure": 70,
+    "lootcombo:chests/normal_x_t2_loot": 183
+   }
+  },
+  "nova_structures:chests/desert_ruins/desert_ruin_house": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t0_basic": 13,
+    "lootcombo:chests/normal_x_t0_loot": 2
+   }
+  },
+  "nova_structures:chests/desert_ruins/desert_ruin_lesser_treasure": {
+   "majority": "basic",
+   "all": {
+    "lootcombo:chests/normal_x_t0_basic": 77,
+    "lootcombo:chests/normal_x_t0_loot": 2
+   }
+  }
+ },
+ "unparsed_targets": [],
+ "stats": {
+  "pairs": 8272,
+  "len_mismatch_files": 21
+ }
+}

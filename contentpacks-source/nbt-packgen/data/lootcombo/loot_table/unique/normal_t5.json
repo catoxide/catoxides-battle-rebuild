@@ -1,0 +1,57 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_bramblethorn",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_toxic_longsword",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_twisted_blade",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_arcanethyst",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_waxweaver",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_hiveheart",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_wickpiercer",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_sword_on_a_stick",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "lootcombo:unique/normal_t5"
+}

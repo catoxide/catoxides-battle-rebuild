@@ -1,0 +1,57 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.0015
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_watcher_claymore",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_watching_warglaive",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_soulkeeper",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_soulstealer",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_soulrender",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_soulpyre",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_frostfall",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_icewhisper",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "lootcombo:unique/cold_t3"
+}

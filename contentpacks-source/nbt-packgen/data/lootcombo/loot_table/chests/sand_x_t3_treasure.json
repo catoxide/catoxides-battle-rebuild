@@ -1,0 +1,61 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:material/t3_treasure"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:blueprint/t3"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:unique/sand_t3"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.08
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "weight": 1,
+     "value": "lootcombo:standard/template",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "min": 2,
+        "max": 4,
+        "type": "minecraft:uniform"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

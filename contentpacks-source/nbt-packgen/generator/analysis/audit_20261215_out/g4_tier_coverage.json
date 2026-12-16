@@ -1,0 +1,2842 @@
+{
+ "files_with_entities_by_tier": {
+  "T3": 879,
+  "T2": 304,
+  "T0": 2744,
+  "T1": 226,
+  "T4": 766,
+  "T5": 886
+ },
+ "structure_dirs_with_entities": 624,
+ "dirs_no_csv_key": {},
+ "dirs_matched_T0_by_design": {
+  "ati_structures:deepslate_keep": {
+   "files": 1,
+   "keys": {
+    "ati_structures:deepslate_keep": 1
+   }
+  },
+  "ati_structures:haunted_ruin": {
+   "files": 3,
+   "keys": {
+    "ati_structures:haunted_ruin": 3
+   }
+  },
+  "ati_structures:ice_tribe": {
+   "files": 1,
+   "keys": {
+    "ati_structures:ice_tribe": 1
+   }
+  },
+  "ati_structures:mosque": {
+   "files": 1,
+   "keys": {
+    "ati_structures:mosque": 1
+   }
+  },
+  "ati_structures:pufferfish_cave": {
+   "files": 1,
+   "keys": {
+    "ati_structures:pufferfish_cave": 1
+   }
+  },
+  "ati_structures:rotten_log": {
+   "files": 1,
+   "keys": {
+    "ati_structures:rotten_log": 1
+   }
+  },
+  "ati_structures:stray_ruins": {
+   "files": 1,
+   "keys": {
+    "ati_structures:stray_ruins": 1
+   }
+  },
+  "ati_structures:terrain_large": {
+   "files": 2,
+   "keys": {
+    "ati_structures:terrain_large": 2
+   }
+  },
+  "ati_structures:terrain_small": {
+   "files": 1,
+   "keys": {
+    "ati_structures:terrain_small": 1
+   }
+  },
+  "betterendisland:gateway": {
+   "files": 1,
+   "keys": {
+    "betterendisland:gateway": 1
+   }
+  },
+  "betterendisland:pillar_bottom_1": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_1": 1
+   }
+  },
+  "betterendisland:pillar_bottom_2": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_2": 1
+   }
+  },
+  "betterendisland:pillar_bottom_3": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_3": 1
+   }
+  },
+  "betterendisland:pillar_bottom_4": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_4": 1
+   }
+  },
+  "betterendisland:pillar_bottom_5": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_5": 1
+   }
+  },
+  "betterendisland:pillar_bottom_6": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_6": 1
+   }
+  },
+  "betterendisland:pillar_bottom_7": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_7": 1
+   }
+  },
+  "betterendisland:pillar_bottom_8": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_8": 1
+   }
+  },
+  "betterendisland:pillar_bottom_9": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_bottom_9": 1
+   }
+  },
+  "betterendisland:pillar_broken_1": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_1": 1
+   }
+  },
+  "betterendisland:pillar_broken_2": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_2": 1
+   }
+  },
+  "betterendisland:pillar_broken_3": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_3": 1
+   }
+  },
+  "betterendisland:pillar_broken_4": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_4": 1
+   }
+  },
+  "betterendisland:pillar_broken_5": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_5": 1
+   }
+  },
+  "betterendisland:pillar_broken_6": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_6": 1
+   }
+  },
+  "betterendisland:pillar_broken_7": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_7": 1
+   }
+  },
+  "betterendisland:pillar_broken_8": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_8": 1
+   }
+  },
+  "betterendisland:pillar_broken_9": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_broken_9": 1
+   }
+  },
+  "betterendisland:pillar_guarded_1": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_1": 1
+   }
+  },
+  "betterendisland:pillar_guarded_2": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_2": 1
+   }
+  },
+  "betterendisland:pillar_guarded_3": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_3": 1
+   }
+  },
+  "betterendisland:pillar_guarded_4": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_4": 1
+   }
+  },
+  "betterendisland:pillar_guarded_5": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_5": 1
+   }
+  },
+  "betterendisland:pillar_guarded_6": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_6": 1
+   }
+  },
+  "betterendisland:pillar_guarded_7": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_7": 1
+   }
+  },
+  "betterendisland:pillar_guarded_8": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_8": 1
+   }
+  },
+  "betterendisland:pillar_guarded_9": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_guarded_9": 1
+   }
+  },
+  "betterendisland:pillar_initial_1": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_1": 1
+   }
+  },
+  "betterendisland:pillar_initial_2": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_2": 1
+   }
+  },
+  "betterendisland:pillar_initial_3": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_3": 1
+   }
+  },
+  "betterendisland:pillar_initial_4": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_4": 1
+   }
+  },
+  "betterendisland:pillar_initial_5": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_5": 1
+   }
+  },
+  "betterendisland:pillar_initial_6": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_6": 1
+   }
+  },
+  "betterendisland:pillar_initial_7": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_7": 1
+   }
+  },
+  "betterendisland:pillar_initial_8": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_8": 1
+   }
+  },
+  "betterendisland:pillar_initial_9": {
+   "files": 1,
+   "keys": {
+    "betterendisland:pillar_initial_9": 1
+   }
+  },
+  "betterendisland:spawn_platform": {
+   "files": 1,
+   "keys": {
+    "betterendisland:spawn_platform": 1
+   }
+  },
+  "betterendisland:tower_bottom_open": {
+   "files": 1,
+   "keys": {
+    "betterendisland:tower_bottom_open": 1
+   }
+  },
+  "betterendisland:tower_broken": {
+   "files": 1,
+   "keys": {
+    "betterendisland:tower_broken": 1
+   }
+  },
+  "betterendisland:tower_initial": {
+   "files": 1,
+   "keys": {
+    "betterendisland:tower_initial": 1
+   }
+  },
+  "biomeswevegone:abandoned_prairie_house": {
+   "files": 1,
+   "keys": {
+    "biomeswevegone:abandoned_prairie_house": 1
+   }
+  },
+  "biomeswevegone:aspen_manor_1": {
+   "files": 1,
+   "keys": {
+    "biomeswevegone:aspen_manor_1": 1
+   }
+  },
+  "biomeswevegone:aspen_manor_2": {
+   "files": 1,
+   "keys": {
+    "biomeswevegone:aspen_manor_2": 1
+   }
+  },
+  "biomeswevegone:bog_trial": {
+   "files": 1,
+   "keys": {
+    "biomeswevegone:bog_trial": 1
+   }
+  },
+  "biomeswevegone:features": {
+   "files": 295,
+   "keys": {
+    "biomeswevegone:features": 295
+   }
+  },
+  "biomeswevegone:fossils": {
+   "files": 6,
+   "keys": {
+    "biomeswevegone:fossils": 6
+   }
+  },
+  "biomeswevegone:minecraft": {
+   "files": 2,
+   "keys": {
+    "biomeswevegone:minecraft": 2
+   }
+  },
+  "biomeswevegone:prairie_house": {
+   "files": 1,
+   "keys": {
+    "biomeswevegone:prairie_house": 1
+   }
+  },
+  "biomeswevegone:repurposed_structures": {
+   "files": 13,
+   "keys": {
+    "biomeswevegone:repurposed_structures": 13
+   }
+  },
+  "biomeswevegone:village": {
+   "files": 255,
+   "keys": {
+    "biomeswevegone:village": 255
+   }
+  },
+  "cataclysm:abandoned_spire": {
+   "files": 1,
+   "keys": {
+    "cataclysm:abandoned_spire": 1
+   }
+  },
+  "cataclysm:abandoned_temple": {
+   "files": 1,
+   "keys": {
+    "cataclysm:abandoned_temple": 1
+   }
+  },
+  "cataclysm:abandoned_village": {
+   "files": 1,
+   "keys": {
+    "cataclysm:abandoned_village": 1
+   }
+  },
+  "cataclysm:acropolis_1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_1": 1
+   }
+  },
+  "cataclysm:acropolis_10": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_10": 1
+   }
+  },
+  "cataclysm:acropolis_11": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_11": 1
+   }
+  },
+  "cataclysm:acropolis_12": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_12": 1
+   }
+  },
+  "cataclysm:acropolis_13": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_13": 1
+   }
+  },
+  "cataclysm:acropolis_14": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_14": 1
+   }
+  },
+  "cataclysm:acropolis_15": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_15": 1
+   }
+  },
+  "cataclysm:acropolis_16": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_16": 1
+   }
+  },
+  "cataclysm:acropolis_17": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_17": 1
+   }
+  },
+  "cataclysm:acropolis_18": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_18": 1
+   }
+  },
+  "cataclysm:acropolis_19": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_19": 1
+   }
+  },
+  "cataclysm:acropolis_2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_2": 1
+   }
+  },
+  "cataclysm:acropolis_20": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_20": 1
+   }
+  },
+  "cataclysm:acropolis_21": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_21": 1
+   }
+  },
+  "cataclysm:acropolis_22": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_22": 1
+   }
+  },
+  "cataclysm:acropolis_23": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_23": 1
+   }
+  },
+  "cataclysm:acropolis_24": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_24": 1
+   }
+  },
+  "cataclysm:acropolis_25": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_25": 1
+   }
+  },
+  "cataclysm:acropolis_26": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_26": 1
+   }
+  },
+  "cataclysm:acropolis_27": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_27": 1
+   }
+  },
+  "cataclysm:acropolis_28": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_28": 1
+   }
+  },
+  "cataclysm:acropolis_29": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_29": 1
+   }
+  },
+  "cataclysm:acropolis_3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_3": 1
+   }
+  },
+  "cataclysm:acropolis_30": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_30": 1
+   }
+  },
+  "cataclysm:acropolis_31": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_31": 1
+   }
+  },
+  "cataclysm:acropolis_32": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_32": 1
+   }
+  },
+  "cataclysm:acropolis_4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_4": 1
+   }
+  },
+  "cataclysm:acropolis_5": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_5": 1
+   }
+  },
+  "cataclysm:acropolis_6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_6": 1
+   }
+  },
+  "cataclysm:acropolis_7": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_7": 1
+   }
+  },
+  "cataclysm:acropolis_8": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_8": 1
+   }
+  },
+  "cataclysm:acropolis_9": {
+   "files": 1,
+   "keys": {
+    "cataclysm:acropolis_9": 1
+   }
+  },
+  "cataclysm:amethyst_crab": {
+   "files": 1,
+   "keys": {
+    "cataclysm:amethyst_crab": 1
+   }
+  },
+  "cataclysm:amethyst_nest": {
+   "files": 1,
+   "keys": {
+    "cataclysm:amethyst_nest": 1
+   }
+  },
+  "cataclysm:ancient_factory1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory1": 1
+   }
+  },
+  "cataclysm:ancient_factory2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory2": 1
+   }
+  },
+  "cataclysm:ancient_factory3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory3": 1
+   }
+  },
+  "cataclysm:ancient_factory4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory4": 1
+   }
+  },
+  "cataclysm:ancient_factory5": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory5": 1
+   }
+  },
+  "cataclysm:ancient_factory6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory6": 1
+   }
+  },
+  "cataclysm:ancient_factory_a": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory_a": 1
+   }
+  },
+  "cataclysm:ancient_factory_d": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory_d": 1
+   }
+  },
+  "cataclysm:ancient_factory_e": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory_e": 1
+   }
+  },
+  "cataclysm:ancient_factory_q": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory_q": 1
+   }
+  },
+  "cataclysm:ancient_factory_s": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory_s": 1
+   }
+  },
+  "cataclysm:ancient_factory_w": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ancient_factory_w": 1
+   }
+  },
+  "cataclysm:aptrgangr": {
+   "files": 1,
+   "keys": {
+    "cataclysm:aptrgangr": 1
+   }
+  },
+  "cataclysm:burning_arena1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:burning_arena1": 1
+   }
+  },
+  "cataclysm:burning_arena2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:burning_arena2": 1
+   }
+  },
+  "cataclysm:burning_arena3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:burning_arena3": 1
+   }
+  },
+  "cataclysm:burning_arena4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:burning_arena4": 1
+   }
+  },
+  "cataclysm:burning_arena5": {
+   "files": 1,
+   "keys": {
+    "cataclysm:burning_arena5": 1
+   }
+  },
+  "cataclysm:burning_arena6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:burning_arena6": 1
+   }
+  },
+  "cataclysm:burning_arena7": {
+   "files": 1,
+   "keys": {
+    "cataclysm:burning_arena7": 1
+   }
+  },
+  "cataclysm:burning_arena8": {
+   "files": 1,
+   "keys": {
+    "cataclysm:burning_arena8": 1
+   }
+  },
+  "cataclysm:camel_spawn": {
+   "files": 1,
+   "keys": {
+    "cataclysm:camel_spawn": 1
+   }
+  },
+  "cataclysm:chicken": {
+   "files": 1,
+   "keys": {
+    "cataclysm:chicken": 1
+   }
+  },
+  "cataclysm:cindaria": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cindaria": 1
+   }
+  },
+  "cataclysm:clawdian": {
+   "files": 1,
+   "keys": {
+    "cataclysm:clawdian": 1
+   }
+  },
+  "cataclysm:coralssus_blue": {
+   "files": 1,
+   "keys": {
+    "cataclysm:coralssus_blue": 1
+   }
+  },
+  "cataclysm:coralssus_red": {
+   "files": 1,
+   "keys": {
+    "cataclysm:coralssus_red": 1
+   }
+  },
+  "cataclysm:coralssus_yellow": {
+   "files": 1,
+   "keys": {
+    "cataclysm:coralssus_yellow": 1
+   }
+  },
+  "cataclysm:cursed_pyramid1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid1": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_lower1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_lower1": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_lower2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_lower2": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_lower3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_lower3": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_lower4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_lower4": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_obelisk1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_obelisk1": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_obelisk2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_obelisk2": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_upper1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_upper1": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_upper2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_upper2": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_upper3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_upper3": 1
+   }
+  },
+  "cataclysm:cursed_pyramid_upper4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:cursed_pyramid_upper4": 1
+   }
+  },
+  "cataclysm:deepling": {
+   "files": 1,
+   "keys": {
+    "cataclysm:deepling": 1
+   }
+  },
+  "cataclysm:deepling_brute": {
+   "files": 1,
+   "keys": {
+    "cataclysm:deepling_brute": 1
+   }
+  },
+  "cataclysm:deepling_priest": {
+   "files": 1,
+   "keys": {
+    "cataclysm:deepling_priest": 1
+   }
+  },
+  "cataclysm:desert_occupied_village": {
+   "files": 1,
+   "keys": {
+    "cataclysm:desert_occupied_village": 1
+   }
+  },
+  "cataclysm:desert_site": {
+   "files": 1,
+   "keys": {
+    "cataclysm:desert_site": 1
+   }
+  },
+  "cataclysm:desert_temple": {
+   "files": 1,
+   "keys": {
+    "cataclysm:desert_temple": 1
+   }
+  },
+  "cataclysm:draugr_axe": {
+   "files": 1,
+   "keys": {
+    "cataclysm:draugr_axe": 1
+   }
+  },
+  "cataclysm:draugr_sword": {
+   "files": 1,
+   "keys": {
+    "cataclysm:draugr_sword": 1
+   }
+  },
+  "cataclysm:elite_draugr": {
+   "files": 1,
+   "keys": {
+    "cataclysm:elite_draugr": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_1": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_10": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_10": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_11": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_11": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_12": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_12": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_2": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_3": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_4": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_5": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_5": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_6": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_7": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_7": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_8": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_8": 1
+   }
+  },
+  "cataclysm:frosted_prison_bottom_9": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_bottom_9": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_1": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_10": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_10": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_11": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_11": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_2": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_3": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_5": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_5": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_6": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_7": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_7": 1
+   }
+  },
+  "cataclysm:frosted_prison_mid_9": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_mid_9": 1
+   }
+  },
+  "cataclysm:frosted_prison_top_6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_top_6": 1
+   }
+  },
+  "cataclysm:frosted_prison_upper_6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_upper_6": 1
+   }
+  },
+  "cataclysm:frosted_prison_upper_7": {
+   "files": 1,
+   "keys": {
+    "cataclysm:frosted_prison_upper_7": 1
+   }
+  },
+  "cataclysm:hippocamtus": {
+   "files": 1,
+   "keys": {
+    "cataclysm:hippocamtus": 1
+   }
+  },
+  "cataclysm:iron_golem": {
+   "files": 1,
+   "keys": {
+    "cataclysm:iron_golem": 1
+   }
+  },
+  "cataclysm:kobolediator": {
+   "files": 1,
+   "keys": {
+    "cataclysm:kobolediator": 1
+   }
+  },
+  "cataclysm:kobolediator_shrine": {
+   "files": 1,
+   "keys": {
+    "cataclysm:kobolediator_shrine": 1
+   }
+  },
+  "cataclysm:koboleton": {
+   "files": 1,
+   "keys": {
+    "cataclysm:koboleton": 1
+   }
+  },
+  "cataclysm:ministrosity": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ministrosity": 1
+   }
+  },
+  "cataclysm:monstrosity": {
+   "files": 1,
+   "keys": {
+    "cataclysm:monstrosity": 1
+   }
+  },
+  "cataclysm:octohost_sword": {
+   "files": 1,
+   "keys": {
+    "cataclysm:octohost_sword": 1
+   }
+  },
+  "cataclysm:octohost_trident": {
+   "files": 1,
+   "keys": {
+    "cataclysm:octohost_trident": 1
+   }
+  },
+  "cataclysm:revenant": {
+   "files": 1,
+   "keys": {
+    "cataclysm:revenant": 1
+   }
+  },
+  "cataclysm:royal_draugr_axe": {
+   "files": 1,
+   "keys": {
+    "cataclysm:royal_draugr_axe": 1
+   }
+  },
+  "cataclysm:royal_draugr_sword": {
+   "files": 1,
+   "keys": {
+    "cataclysm:royal_draugr_sword": 1
+   }
+  },
+  "cataclysm:ruined_citadel1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel1": 1
+   }
+  },
+  "cataclysm:ruined_citadel10": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel10": 1
+   }
+  },
+  "cataclysm:ruined_citadel11": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel11": 1
+   }
+  },
+  "cataclysm:ruined_citadel12": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel12": 1
+   }
+  },
+  "cataclysm:ruined_citadel13": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel13": 1
+   }
+  },
+  "cataclysm:ruined_citadel14": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel14": 1
+   }
+  },
+  "cataclysm:ruined_citadel15": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel15": 1
+   }
+  },
+  "cataclysm:ruined_citadel16": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel16": 1
+   }
+  },
+  "cataclysm:ruined_citadel17": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel17": 1
+   }
+  },
+  "cataclysm:ruined_citadel18": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel18": 1
+   }
+  },
+  "cataclysm:ruined_citadel2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel2": 1
+   }
+  },
+  "cataclysm:ruined_citadel3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel3": 1
+   }
+  },
+  "cataclysm:ruined_citadel4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel4": 1
+   }
+  },
+  "cataclysm:ruined_citadel5": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel5": 1
+   }
+  },
+  "cataclysm:ruined_citadel6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel6": 1
+   }
+  },
+  "cataclysm:ruined_citadel7": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel7": 1
+   }
+  },
+  "cataclysm:ruined_citadel8": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel8": 1
+   }
+  },
+  "cataclysm:ruined_citadel9": {
+   "files": 1,
+   "keys": {
+    "cataclysm:ruined_citadel9": 1
+   }
+  },
+  "cataclysm:scylla": {
+   "files": 1,
+   "keys": {
+    "cataclysm:scylla": 1
+   }
+  },
+  "cataclysm:soul_black_smith_1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_1": 1
+   }
+  },
+  "cataclysm:soul_black_smith_1_fix": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_1_fix": 1
+   }
+  },
+  "cataclysm:soul_black_smith_2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_2": 1
+   }
+  },
+  "cataclysm:soul_black_smith_2_fix": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_2_fix": 1
+   }
+  },
+  "cataclysm:soul_black_smith_3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_3": 1
+   }
+  },
+  "cataclysm:soul_black_smith_4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_4": 1
+   }
+  },
+  "cataclysm:soul_black_smith_5": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_5": 1
+   }
+  },
+  "cataclysm:soul_black_smith_6": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_6": 1
+   }
+  },
+  "cataclysm:soul_black_smith_7": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_7": 1
+   }
+  },
+  "cataclysm:soul_black_smith_8": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_8": 1
+   }
+  },
+  "cataclysm:soul_black_smith_full": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soul_black_smith_full": 1
+   }
+  },
+  "cataclysm:soulblacksmith": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soulblacksmith": 1
+   }
+  },
+  "cataclysm:soulblacksmith2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:soulblacksmith2": 1
+   }
+  },
+  "cataclysm:sunken_city_entrance1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_entrance1": 1
+   }
+  },
+  "cataclysm:sunken_city_entrance2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_entrance2": 1
+   }
+  },
+  "cataclysm:sunken_city_entrance3": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_entrance3": 1
+   }
+  },
+  "cataclysm:sunken_city_entrance4": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_entrance4": 1
+   }
+  },
+  "cataclysm:sunken_city_lower": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_east": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_east": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_north": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_north": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_northeast": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_northeast": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_northwest": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_northwest": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_prison": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_prison": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_south": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_south": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_southeast": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_southeast": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_southwest": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_southwest": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_treasureroom": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_treasureroom": 1
+   }
+  },
+  "cataclysm:sunken_city_lower_west": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lower_west": 1
+   }
+  },
+  "cataclysm:sunken_city_lowerside_prison": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_lowerside_prison": 1
+   }
+  },
+  "cataclysm:sunken_city_mid": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_east": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_east": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_north": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_north": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_north_side": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_north_side": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_northeast": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_northeast": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_northwest": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_northwest": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_south": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_south": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_southeast": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_southeast": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_southwest": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_southwest": 1
+   }
+  },
+  "cataclysm:sunken_city_mid_west": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_mid_west": 1
+   }
+  },
+  "cataclysm:sunken_city_temple1": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_temple1": 1
+   }
+  },
+  "cataclysm:sunken_city_temple2": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_temple2": 1
+   }
+  },
+  "cataclysm:sunken_city_upper": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_upper": 1
+   }
+  },
+  "cataclysm:sunken_city_upper_prison": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_upper_prison": 1
+   }
+  },
+  "cataclysm:sunken_city_upper_treasureroom": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_upper_treasureroom": 1
+   }
+  },
+  "cataclysm:sunken_city_upperside_prison": {
+   "files": 1,
+   "keys": {
+    "cataclysm:sunken_city_upperside_prison": 1
+   }
+  },
+  "cataclysm:the_harbinger": {
+   "files": 1,
+   "keys": {
+    "cataclysm:the_harbinger": 1
+   }
+  },
+  "cataclysm:the_prowler": {
+   "files": 1,
+   "keys": {
+    "cataclysm:the_prowler": 1
+   }
+  },
+  "cataclysm:the_watcher": {
+   "files": 1,
+   "keys": {
+    "cataclysm:the_watcher": 1
+   }
+  },
+  "cataclysm:unemployed": {
+   "files": 1,
+   "keys": {
+    "cataclysm:unemployed": 1
+   }
+  },
+  "cataclysm:urchinkin": {
+   "files": 1,
+   "keys": {
+    "cataclysm:urchinkin": 1
+   }
+  },
+  "cataclysm:wadjet": {
+   "files": 1,
+   "keys": {
+    "cataclysm:wadjet": 1
+   }
+  },
+  "create:gametest": {
+   "files": 67,
+   "keys": {
+    "create:gametest": 67
+   }
+  },
+  "dungeons_arise:ceryneian_hind": {
+   "files": 3,
+   "keys": {
+    "dungeons_arise:ceryneian_hind": 3
+   }
+  },
+  "dungeons_arise:coliseum": {
+   "files": 6,
+   "keys": {
+    "dungeons_arise:coliseum": 6
+   }
+  },
+  "dungeons_arise:giant_mushroom": {
+   "files": 14,
+   "keys": {
+    "dungeons_arise:giant_mushroom": 14
+   }
+  },
+  "dungeons_arise:greenwood_towers": {
+   "files": 2,
+   "keys": {
+    "dungeons_arise:greenwood_towers": 2
+   }
+  },
+  "dungeons_arise:illager_castle": {
+   "files": 8,
+   "keys": {
+    "dungeons_arise:illager_castle": 8
+   }
+  },
+  "dungeons_arise:illager_hall": {
+   "files": 4,
+   "keys": {
+    "dungeons_arise:illager_hall": 4
+   }
+  },
+  "dungeons_arise:lighthouse": {
+   "files": 2,
+   "keys": {
+    "dungeons_arise:lighthouse": 2
+   }
+  },
+  "dungeons_arise:merchant_campsite": {
+   "files": 12,
+   "keys": {
+    "dungeons_arise:merchant_campsite": 12
+   }
+  },
+  "dungeons_arise:monastery": {
+   "files": 20,
+   "keys": {
+    "dungeons_arise:monastery": 20
+   }
+  },
+  "dungeons_arise:mushroom_house": {
+   "files": 13,
+   "keys": {
+    "dungeons_arise:mushroom_house": 13
+   }
+  },
+  "dungeons_arise:typhon": {
+   "files": 3,
+   "keys": {
+    "dungeons_arise:typhon": 3
+   }
+  },
+  "dungeons_arise:wishing_well": {
+   "files": 7,
+   "keys": {
+    "dungeons_arise:wishing_well": 7
+   }
+  },
+  "eternalnether:catacomb": {
+   "files": 23,
+   "keys": {
+    "eternalnether:catacomb": 23
+   }
+  },
+  "eternalnether:citadel": {
+   "files": 5,
+   "keys": {
+    "eternalnether:citadel": 5
+   }
+  },
+  "eternalnether:piglin_manor": {
+   "files": 2,
+   "keys": {
+    "eternalnether:piglin_manor": 2
+   }
+  },
+  "farmers_structures:aether": {
+   "files": 3,
+   "keys": {
+    "farmers_structures:aether": 3
+   }
+  },
+  "farmers_structures:afterdark_farm": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:afterdark_farm": 1
+   }
+  },
+  "farmers_structures:aquaculture": {
+   "files": 3,
+   "keys": {
+    "farmers_structures:aquaculture": 3
+   }
+  },
+  "farmers_structures:cacao_spawn_1": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:cacao_spawn_1": 1
+   }
+  },
+  "farmers_structures:cacao_spawn_2": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:cacao_spawn_2": 1
+   }
+  },
+  "farmers_structures:cook_aether_berry_spawn": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:cook_aether_berry_spawn": 1
+   }
+  },
+  "farmers_structures:cook_houses": {
+   "files": 76,
+   "keys": {
+    "farmers_structures:cook_houses": 76
+   }
+  },
+  "farmers_structures:cook_moss": {
+   "files": 3,
+   "keys": {
+    "farmers_structures:cook_moss": 3
+   }
+  },
+  "farmers_structures:cook_nether": {
+   "files": 2,
+   "keys": {
+    "farmers_structures:cook_nether": 2
+   }
+  },
+  "farmers_structures:deeper_farm": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:deeper_farm": 1
+   }
+  },
+  "farmers_structures:fish_stew_spawn": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:fish_stew_spawn": 1
+   }
+  },
+  "farmers_structures:flesh_farm": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:flesh_farm": 1
+   }
+  },
+  "farmers_structures:honey_cake_farm": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:honey_cake_farm": 1
+   }
+  },
+  "farmers_structures:ratatouille_spawn": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:ratatouille_spawn": 1
+   }
+  },
+  "farmers_structures:shepherd_farm": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:shepherd_farm": 1
+   }
+  },
+  "farmers_structures:squid_spawn": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:squid_spawn": 1
+   }
+  },
+  "farmers_structures:sushi": {
+   "files": 1,
+   "keys": {
+    "farmers_structures:sushi": 1
+   }
+  },
+  "farmers_structures:undergarden": {
+   "files": 5,
+   "keys": {
+    "farmers_structures:undergarden": 5
+   }
+  },
+  "farmersdelight:village": {
+   "files": 5,
+   "keys": {
+    "farmersdelight:village": 5
+   }
+  },
+  "hollowmarch:ancient_bastion": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:ancient_bastion": 1
+   }
+  },
+  "hollowmarch:desert_obelisk": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:desert_obelisk": 1
+   }
+  },
+  "hollowmarch:frozen_igloo": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:frozen_igloo": 1
+   }
+  },
+  "hollowmarch:jungle_obelisk": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:jungle_obelisk": 1
+   }
+  },
+  "hollowmarch:lighthouse": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:lighthouse": 1
+   }
+  },
+  "hollowmarch:palm_haven": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:palm_haven": 1
+   }
+  },
+  "hollowmarch:raid_camp": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:raid_camp": 1
+   }
+  },
+  "hollowmarch:sea_obelisk": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:sea_obelisk": 1
+   }
+  },
+  "hollowmarch:shell_house": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:shell_house": 1
+   }
+  },
+  "hollowmarch:stone_spire": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:stone_spire": 1
+   }
+  },
+  "hollowmarch:sultans_bazaar": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:sultans_bazaar": 1
+   }
+  },
+  "hollowmarch:traveler_obelisk": {
+   "files": 1,
+   "keys": {
+    "hollowmarch:traveler_obelisk": 1
+   }
+  },
+  "iceandfire:dread_exit_portal": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_exit_portal": 1
+   }
+  },
+  "iceandfire:dread_ruin_0": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_0": 1
+   }
+  },
+  "iceandfire:dread_ruin_1": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_1": 1
+   }
+  },
+  "iceandfire:dread_ruin_10": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_10": 1
+   }
+  },
+  "iceandfire:dread_ruin_11": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_11": 1
+   }
+  },
+  "iceandfire:dread_ruin_12": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_12": 1
+   }
+  },
+  "iceandfire:dread_ruin_2": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_2": 1
+   }
+  },
+  "iceandfire:dread_ruin_3": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_3": 1
+   }
+  },
+  "iceandfire:dread_ruin_4": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_4": 1
+   }
+  },
+  "iceandfire:dread_ruin_5": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_5": 1
+   }
+  },
+  "iceandfire:dread_ruin_6": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_6": 1
+   }
+  },
+  "iceandfire:dread_ruin_7": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_7": 1
+   }
+  },
+  "iceandfire:dread_ruin_8": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_8": 1
+   }
+  },
+  "iceandfire:dread_ruin_9": {
+   "files": 1,
+   "keys": {
+    "iceandfire:dread_ruin_9": 1
+   }
+  },
+  "iceandfire:gorgon_temple": {
+   "files": 3,
+   "keys": {
+    "iceandfire:gorgon_temple": 3
+   }
+  },
+  "iceandfire:graveyard": {
+   "files": 2,
+   "keys": {
+    "iceandfire:graveyard": 2
+   }
+  },
+  "iceandfire:mausoleum": {
+   "files": 1,
+   "keys": {
+    "iceandfire:mausoleum": 1
+   }
+  },
+  "iceandfire:village": {
+   "files": 6,
+   "keys": {
+    "iceandfire:village": 6
+   }
+  },
+  "idas:abandoned_lighthouse": {
+   "files": 1,
+   "keys": {
+    "idas:abandoned_lighthouse": 1
+   }
+  },
+  "idas:abandoned_vineyard": {
+   "files": 2,
+   "keys": {
+    "idas:abandoned_vineyard": 2
+   }
+  },
+  "idas:ancient_statue": {
+   "files": 3,
+   "keys": {
+    "idas:ancient_statue": 3
+   }
+  },
+  "idas:animal_den": {
+   "files": 4,
+   "keys": {
+    "idas:animal_den": 4
+   }
+  },
+  "idas:archmages_tower": {
+   "files": 6,
+   "keys": {
+    "idas:archmages_tower": 6
+   }
+  },
+  "idas:bearclaw_inn": {
+   "files": 3,
+   "keys": {
+    "idas:bearclaw_inn": 3
+   }
+  },
+  "idas:beekeepers_house": {
+   "files": 2,
+   "keys": {
+    "idas:beekeepers_house": 2
+   }
+  },
+  "idas:botanist": {
+   "files": 1,
+   "keys": {
+    "idas:botanist": 1
+   }
+  },
+  "idas:brickhouse": {
+   "files": 3,
+   "keys": {
+    "idas:brickhouse": 3
+   }
+  },
+  "idas:castle": {
+   "files": 10,
+   "keys": {
+    "idas:castle": 10
+   }
+  },
+  "idas:cottage": {
+   "files": 2,
+   "keys": {
+    "idas:cottage": 2
+   }
+  },
+  "idas:desert_camp": {
+   "files": 5,
+   "keys": {
+    "idas:desert_camp": 5
+   }
+  },
+  "idas:desert_market": {
+   "files": 3,
+   "keys": {
+    "idas:desert_market": 3
+   }
+  },
+  "idas:desert_ruins": {
+   "files": 2,
+   "keys": {
+    "idas:desert_ruins": 2
+   }
+  },
+  "idas:dig_site": {
+   "files": 6,
+   "keys": {
+    "idas:dig_site": 6
+   }
+  },
+  "idas:enchantingtowers": {
+   "files": 5,
+   "keys": {
+    "idas:enchantingtowers": 5
+   }
+  },
+  "idas:farmhouse": {
+   "files": 3,
+   "keys": {
+    "idas:farmhouse": 3
+   }
+  },
+  "idas:fishermans_lodge": {
+   "files": 1,
+   "keys": {
+    "idas:fishermans_lodge": 1
+   }
+  },
+  "idas:hermits_hollow": {
+   "files": 1,
+   "keys": {
+    "idas:hermits_hollow": 1
+   }
+  },
+  "idas:lumber_camp": {
+   "files": 10,
+   "keys": {
+    "idas:lumber_camp": 10
+   }
+  },
+  "idas:mason_house": {
+   "files": 1,
+   "keys": {
+    "idas:mason_house": 1
+   }
+  },
+  "idas:nether_pump_camp": {
+   "files": 1,
+   "keys": {
+    "idas:nether_pump_camp": 1
+   }
+  },
+  "idas:pumpkin_cafe": {
+   "files": 1,
+   "keys": {
+    "idas:pumpkin_cafe": 1
+   }
+  },
+  "idas:redhorn_guild": {
+   "files": 1,
+   "keys": {
+    "idas:redhorn_guild": 1
+   }
+  },
+  "idas:ruined_church": {
+   "files": 1,
+   "keys": {
+    "idas:ruined_church": 1
+   }
+  },
+  "idas:ruined_fort": {
+   "files": 1,
+   "keys": {
+    "idas:ruined_fort": 1
+   }
+  },
+  "idas:ruined_well": {
+   "files": 2,
+   "keys": {
+    "idas:ruined_well": 2
+   }
+  },
+  "idas:snifferhenge": {
+   "files": 2,
+   "keys": {
+    "idas:snifferhenge": 2
+   }
+  },
+  "idas:sunken_ship": {
+   "files": 5,
+   "keys": {
+    "idas:sunken_ship": 5
+   }
+  },
+  "idas:the_log": {
+   "files": 1,
+   "keys": {
+    "idas:the_log": 1
+   }
+  },
+  "idas:train_ruins": {
+   "files": 1,
+   "keys": {
+    "idas:train_ruins": 1
+   }
+  },
+  "idas:tree_of_wisdom": {
+   "files": 6,
+   "keys": {
+    "idas:tree_of_wisdom": 6
+   }
+  },
+  "idas:treetop_tavern": {
+   "files": 4,
+   "keys": {
+    "idas:treetop_tavern": 4
+   }
+  },
+  "idas:tudor_pub": {
+   "files": 2,
+   "keys": {
+    "idas:tudor_pub": 2
+   }
+  },
+  "idas:underground_camp": {
+   "files": 4,
+   "keys": {
+    "idas:underground_camp": 4
+   }
+  },
+  "idas:wacky_wares": {
+   "files": 1,
+   "keys": {
+    "idas:wacky_wares": 1
+   }
+  },
+  "idas:washing_camp": {
+   "files": 1,
+   "keys": {
+    "idas:washing_camp": 1
+   }
+  },
+  "idas:windswept_shrine": {
+   "files": 6,
+   "keys": {
+    "idas:windswept_shrine": 6
+   }
+  },
+  "idas:winter_wagon": {
+   "files": 1,
+   "keys": {
+    "idas:winter_wagon": 1
+   }
+  },
+  "idas:witches_treestump": {
+   "files": 1,
+   "keys": {
+    "idas:witches_treestump": 1
+   }
+  },
+  "idas:wizard_tower": {
+   "files": 6,
+   "keys": {
+    "idas:wizard_tower": 6
+   }
+  },
+  "illagerstructures:balloon_tower": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:balloon_tower": 1
+   }
+  },
+  "illagerstructures:herbalist_house": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:herbalist_house": 1
+   }
+  },
+  "illagerstructures:iceberg_medium": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:iceberg_medium": 1
+   }
+  },
+  "illagerstructures:illager_stable": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:illager_stable": 1
+   }
+  },
+  "illagerstructures:illager_tower2": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:illager_tower2": 1
+   }
+  },
+  "illagerstructures:illager_tower3": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:illager_tower3": 1
+   }
+  },
+  "illagerstructures:lone_house": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:lone_house": 1
+   }
+  },
+  "illagerstructures:mohai_illager": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:mohai_illager": 1
+   }
+  },
+  "illagerstructures:monastery": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:monastery": 1
+   }
+  },
+  "illagerstructures:monk_tower": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:monk_tower": 1
+   }
+  },
+  "illagerstructures:ruined_church": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:ruined_church": 1
+   }
+  },
+  "illagerstructures:simple_cart": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:simple_cart": 1
+   }
+  },
+  "illagerstructures:simple_well": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:simple_well": 1
+   }
+  },
+  "illagerstructures:totem": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:totem": 1
+   }
+  },
+  "illagerstructures:tower_ruin": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:tower_ruin": 1
+   }
+  },
+  "illagerstructures:well": {
+   "files": 1,
+   "keys": {
+    "illagerstructures:well": 1
+   }
+  },
+  "integrated_stronghold:dining_hall": {
+   "files": 8,
+   "keys": {
+    "integrated_stronghold:dining_hall": 8
+   }
+  },
+  "integrated_stronghold:elevator": {
+   "files": 3,
+   "keys": {
+    "integrated_stronghold:elevator": 3
+   }
+  },
+  "integrated_stronghold:enchanting": {
+   "files": 2,
+   "keys": {
+    "integrated_stronghold:enchanting": 2
+   }
+  },
+  "integrated_stronghold:fountain": {
+   "files": 5,
+   "keys": {
+    "integrated_stronghold:fountain": 5
+   }
+  },
+  "integrated_stronghold:grand_library": {
+   "files": 4,
+   "keys": {
+    "integrated_stronghold:grand_library": 4
+   }
+  },
+  "integrated_stronghold:maze": {
+   "files": 5,
+   "keys": {
+    "integrated_stronghold:maze": 5
+   }
+  },
+  "integrated_stronghold:nether_portal": {
+   "files": 2,
+   "keys": {
+    "integrated_stronghold:nether_portal": 2
+   }
+  },
+  "integrated_stronghold:portal_room": {
+   "files": 4,
+   "keys": {
+    "integrated_stronghold:portal_room": 4
+   }
+  },
+  "integrated_stronghold:prison": {
+   "files": 4,
+   "keys": {
+    "integrated_stronghold:prison": 4
+   }
+  },
+  "integrated_stronghold:sanctorum": {
+   "files": 6,
+   "keys": {
+    "integrated_stronghold:sanctorum": 6
+   }
+  },
+  "integrated_stronghold:small_room": {
+   "files": 18,
+   "keys": {
+    "integrated_stronghold:small_room": 18
+   }
+  },
+  "irisveil:irisveilgametest.modloaded": {
+   "files": 1,
+   "keys": {
+    "irisveil:irisveilgametest.modloaded": 1
+   }
+  },
+  "joshie:city_ruins": {
+   "files": 8,
+   "keys": {
+    "joshie:city_ruins": 8
+   }
+  },
+  "joshie:colossuem": {
+   "files": 1,
+   "keys": {
+    "joshie:colossuem": 1
+   }
+  },
+  "joshie:conduit_ruins_2": {
+   "files": 1,
+   "keys": {
+    "joshie:conduit_ruins_2": 1
+   }
+  },
+  "joshie:conduit_ruins_3": {
+   "files": 1,
+   "keys": {
+    "joshie:conduit_ruins_3": 1
+   }
+  },
+  "joshie:floating_spikes": {
+   "files": 8,
+   "keys": {
+    "joshie:floating_spikes": 8
+   }
+  },
+  "joshie:ocean_forge": {
+   "files": 1,
+   "keys": {
+    "joshie:ocean_forge": 1
+   }
+  },
+  "joshie:ocean_shrine": {
+   "files": 1,
+   "keys": {
+    "joshie:ocean_shrine": 1
+   }
+  },
+  "joshie:ocean_spires": {
+   "files": 1,
+   "keys": {
+    "joshie:ocean_spires": 1
+   }
+  },
+  "joshie:ocean_spires_top": {
+   "files": 1,
+   "keys": {
+    "joshie:ocean_spires_top": 1
+   }
+  },
+  "joshie:ocean_temple": {
+   "files": 1,
+   "keys": {
+    "joshie:ocean_temple": 1
+   }
+  },
+  "joshie:ocean_temple_bottom": {
+   "files": 1,
+   "keys": {
+    "joshie:ocean_temple_bottom": 1
+   }
+  },
+  "joshie:prismarine_fossil_1": {
+   "files": 1,
+   "keys": {
+    "joshie:prismarine_fossil_1": 1
+   }
+  },
+  "joshie:prismarine_fossil_2": {
+   "files": 1,
+   "keys": {
+    "joshie:prismarine_fossil_2": 1
+   }
+  },
+  "joshie:prismarine_fossil_large": {
+   "files": 1,
+   "keys": {
+    "joshie:prismarine_fossil_large": 1
+   }
+  },
+  "joshie:prismarine_trial_chamber": {
+   "files": 1,
+   "keys": {
+    "joshie:prismarine_trial_chamber": 1
+   }
+  },
+  "joshie:prismarine_trial_chamber_top": {
+   "files": 1,
+   "keys": {
+    "joshie:prismarine_trial_chamber_top": 1
+   }
+  },
+  "ldlib2:empty": {
+   "files": 1,
+   "keys": {
+    "ldlib2:empty": 1
+   }
+  },
+  "lootjs:empty_test_structure": {
+   "files": 1,
+   "keys": {
+    "lootjs:empty_test_structure": 1
+   }
+  },
+  "mes:astral_hideaway": {
+   "files": 1,
+   "keys": {
+    "mes:astral_hideaway": 1
+   }
+  },
+  "mes:decoration": {
+   "files": 11,
+   "keys": {
+    "mes:decoration": 11
+   }
+  },
+  "mes:enderbloom_grove": {
+   "files": 1,
+   "keys": {
+    "mes:enderbloom_grove": 1
+   }
+  },
+  "mes:enderskog": {
+   "files": 1,
+   "keys": {
+    "mes:enderskog": 1
+   }
+  },
+  "mes:enderwatch_tower": {
+   "files": 1,
+   "keys": {
+    "mes:enderwatch_tower": 1
+   }
+  },
+  "mes:manuscript_shrine": {
+   "files": 1,
+   "keys": {
+    "mes:manuscript_shrine": 1
+   }
+  },
+  "mes:monolith": {
+   "files": 3,
+   "keys": {
+    "mes:monolith": 3
+   }
+  },
+  "mes:mystical_archway": {
+   "files": 1,
+   "keys": {
+    "mes:mystical_archway": 1
+   }
+  },
+  "mes:mythic_garden": {
+   "files": 1,
+   "keys": {
+    "mes:mythic_garden": 1
+   }
+  },
+  "mes:phantom_citadel": {
+   "files": 1,
+   "keys": {
+    "mes:phantom_citadel": 1
+   }
+  },
+  "mes:placid_prairie": {
+   "files": 2,
+   "keys": {
+    "mes:placid_prairie": 2
+   }
+  },
+  "mes:starlight_voyager": {
+   "files": 1,
+   "keys": {
+    "mes:starlight_voyager": 1
+   }
+  },
+  "mns:1_21_9": {
+   "files": 4,
+   "keys": {
+    "mns:1_21_9": 4
+   }
+  },
+  "mns:bridges": {
+   "files": 6,
+   "keys": {
+    "mns:bridges": 6
+   }
+  },
+  "mns:copper_tower": {
+   "files": 1,
+   "keys": {
+    "mns:copper_tower": 1
+   }
+  },
+  "mns:crimson_forge": {
+   "files": 1,
+   "keys": {
+    "mns:crimson_forge": 1
+   }
+  },
+  "mns:giant_skull": {
+   "files": 1,
+   "keys": {
+    "mns:giant_skull": 1
+   }
+  },
+  "mns:grave_yard": {
+   "files": 1,
+   "keys": {
+    "mns:grave_yard": 1
+   }
+  },
+  "mns:houses": {
+   "files": 9,
+   "keys": {
+    "mns:houses": 9
+   }
+  },
+  "mns:lava_pool": {
+   "files": 1,
+   "keys": {
+    "mns:lava_pool": 1
+   }
+  },
+  "mns:lava_pool_lower": {
+   "files": 1,
+   "keys": {
+    "mns:lava_pool_lower": 1
+   }
+  },
+  "mns:mega_arenas": {
+   "files": 12,
+   "keys": {
+    "mns:mega_arenas": 12
+   }
+  },
+  "mns:nature": {
+   "files": 4,
+   "keys": {
+    "mns:nature": 4
+   }
+  },
+  "mns:nether_tower": {
+   "files": 1,
+   "keys": {
+    "mns:nether_tower": 1
+   }
+  },
+  "mns:nether_wart_farm": {
+   "files": 1,
+   "keys": {
+    "mns:nether_wart_farm": 1
+   }
+  },
+  "mns:ruins": {
+   "files": 16,
+   "keys": {
+    "mns:ruins": 16
+   }
+  },
+  "mns:sandy_skull": {
+   "files": 1,
+   "keys": {
+    "mns:sandy_skull": 1
+   }
+  },
+  "mns:shrine": {
+   "files": 1,
+   "keys": {
+    "mns:shrine": 1
+   }
+  },
+  "mns:smoking_shrine": {
+   "files": 1,
+   "keys": {
+    "mns:smoking_shrine": 1
+   }
+  },
+  "mns:soul_fire": {
+   "files": 1,
+   "keys": {
+    "mns:soul_fire": 1
+   }
+  },
+  "mns:sword": {
+   "files": 1,
+   "keys": {
+    "mns:sword": 1
+   }
+  },
+  "mns:train": {
+   "files": 1,
+   "keys": {
+    "mns:train": 1
+   }
+  },
+  "mns:v1_21_5": {
+   "files": 2,
+   "keys": {
+    "mns:v1_21_5": 2
+   }
+  },
+  "mns:warped_dome": {
+   "files": 1,
+   "keys": {
+    "mns:warped_dome": 1
+   }
+  },
+  "mns:warped_pool": {
+   "files": 1,
+   "keys": {
+    "mns:warped_pool": 1
+   }
+  },
+  "mns:warped_pool_lower": {
+   "files": 1,
+   "keys": {
+    "mns:warped_pool_lower": 1
+   }
+  },
+  "mns:wells": {
+   "files": 5,
+   "keys": {
+    "mns:wells": 5
+   }
+  },
+  "nova_structures:bunker": {
+   "files": 94,
+   "keys": {
+    "nova_structures:bunker": 94
+   }
+  },
+  "nova_structures:conduit_ruin": {
+   "files": 49,
+   "keys": {
+    "nova_structures:conduit_ruin": 49
+   }
+  },
+  "nova_structures:deepslate_camp": {
+   "files": 1,
+   "keys": {
+    "nova_structures:deepslate_camp": 1
+   }
+  },
+  "nova_structures:end_lighthouse": {
+   "files": 10,
+   "keys": {
+    "nova_structures:end_lighthouse": 10
+   }
+  },
+  "nova_structures:firewatch_tower": {
+   "files": 9,
+   "keys": {
+    "nova_structures:firewatch_tower": 9
+   }
+  },
+  "nova_structures:illager_camp": {
+   "files": 8,
+   "keys": {
+    "nova_structures:illager_camp": 8
+   }
+  },
+  "nova_structures:illager_hideout": {
+   "files": 56,
+   "keys": {
+    "nova_structures:illager_hideout": 56
+   }
+  },
+  "nova_structures:remnant": {
+   "files": 50,
+   "keys": {
+    "nova_structures:remnant": 50
+   }
+  },
+  "nova_structures:ruin_town": {
+   "files": 107,
+   "keys": {
+    "nova_structures:ruin_town": 107
+   }
+  },
+  "nova_structures:shrine": {
+   "files": 113,
+   "keys": {
+    "nova_structures:shrine": 113
+   }
+  },
+  "nova_structures:tavern": {
+   "files": 277,
+   "keys": {
+    "nova_structures:tavern": 277
+   }
+  },
+  "nova_structures:trident_trials_monument": {
+   "files": 344,
+   "keys": {
+    "nova_structures:trident_trials_monument": 344
+   }
+  },
+  "nova_structures:underground_house": {
+   "files": 10,
+   "keys": {
+    "nova_structures:underground_house": 10
+   }
+  },
+  "nova_structures:vanilla_structure_remover": {
+   "files": 1,
+   "keys": {
+    "nova_structures:vanilla_structure_remover": 1
+   }
+  },
+  "nova_structures:village": {
+   "files": 47,
+   "keys": {
+    "nova_structures:village": 47
+   }
+  },
+  "nova_structures:villayan": {
+   "files": 2,
+   "keys": {
+    "nova_structures:villayan": 2
+   }
+  },
+  "nova_structures:well": {
+   "files": 12,
+   "keys": {
+    "nova_structures:well": 12
+   }
+  },
+  "nova_structures:wild_ruin": {
+   "files": 30,
+   "keys": {
+    "nova_structures:wild_ruin": 30
+   }
+  },
+  "ohthetreesyoullgrow:features": {
+   "files": 6,
+   "keys": {
+    "ohthetreesyoullgrow:features": 6
+   }
+  },
+  "sable:assemblytest.allblocks": {
+   "files": 1,
+   "keys": {
+    "sable:assemblytest.allblocks": 1
+   }
+  },
+  "sable:assemblytest.brittlebreak": {
+   "files": 1,
+   "keys": {
+    "sable:assemblytest.brittlebreak": 1
+   }
+  },
+  "sable:physicstest.continuouscollision": {
+   "files": 1,
+   "keys": {
+    "sable:physicstest.continuouscollision": 1
+   }
+  },
+  "sable:physicstest.gravity": {
+   "files": 1,
+   "keys": {
+    "sable:physicstest.gravity": 1
+   }
+  },
+  "sable:physicstest.snag": {
+   "files": 1,
+   "keys": {
+    "sable:physicstest.snag": 1
+   }
+  },
+  "supplementaries:galleon": {
+   "files": 17,
+   "keys": {
+    "supplementaries:galleon": 17
+   }
+  },
+  "supplementaries:road_sign": {
+   "files": 1,
+   "keys": {
+    "supplementaries:road_sign": 1
+   }
+  },
+  "touhou_little_maid:altar_east": {
+   "files": 1,
+   "keys": {
+    "touhou_little_maid:altar_east": 1
+   }
+  },
+  "touhou_little_maid:altar_north": {
+   "files": 1,
+   "keys": {
+    "touhou_little_maid:altar_north": 1
+   }
+  },
+  "touhou_little_maid:altar_south": {
+   "files": 1,
+   "keys": {
+    "touhou_little_maid:altar_south": 1
+   }
+  },
+  "touhou_little_maid:altar_west": {
+   "files": 1,
+   "keys": {
+    "touhou_little_maid:altar_west": 1
+   }
+  },
+  "touhou_little_maid:game_test": {
+   "files": 1,
+   "keys": {
+    "touhou_little_maid:game_test": 1
+   }
+  }
+ },
+ "dirs_no_csv_key_count": 0,
+ "dirs_matched_T0_count": 471
+}

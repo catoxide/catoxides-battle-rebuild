@@ -1,0 +1,11 @@
+{
+ "processors": [
+  {
+   "processor_type": "integrated_api:integrated_block_replace_processor",
+   "input_block": "minecraft:pearlescent_froglight",
+   "required_mod": "alexscaves",
+   "output_block": "alexscaves:radon_lamp_purple",
+   "probability": 1
+  }
+ ]
+}

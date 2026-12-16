@@ -1,0 +1,55 @@
+{
+  "_note": "【仅参考】2026-12-15 续作运行配置（输入 20260714）。与 20260714.json 的差异：输出到独立目录（保留 11-29 基准对账）；箱子映射改用 v8.2 全量反推候选（chest_map-from-v82.json，覆盖 625 张原表 vs bootstrap 的 158 张）。活动配置见 20261214.json。",
+  "instance": "D:/喵喵/PCL/.minecraft/versions/20260714",
+  "mods_dir": "D:/喵喵/PCL/.minecraft/versions/20260714/mods",
+  "output": "D:/喵喵/PCL/.minecraft/versions/20260714/temp/packgen-out-20261215",
+  "tier_csv": "D:/喵喵/PCL/.minecraft/versions/20260714/temp/building_tier.csv",
+  "exclude_namespaces": ["minecraft"],
+  "gunpack_roots": [
+    "D:/喵喵/PCL/.minecraft/versions/20260714/tacz/tacz_default_gun",
+    "D:/喵喵/PCL/.minecraft/versions/20260714/tacz+1.20.1/[TACZ1.1.8+Arcana]ClassicRCCRP 1.1.6_release_hotfix2+1.21.1"
+  ],
+  "gun_tiers_file": "guns-20260714.json",
+  "chests": {
+    "enabled": true,
+    "mapping_file": "../analysis/audit_20261215_out/chest_map-from-v82.json",
+    "reference_pack": "D:/喵喵/PCL/.minecraft/versions/20260714/temp/override_datapack_v8.2-preview2.zip",
+    "workers": 6,
+    "default_theme": "normal",
+    "target_pattern": "lootcombo:chests/{theme}_x_t{tier}_{class}"
+  },
+  "rules": {
+    "trial_spawner": {
+      "spawner_table_ns": "combo108",
+      "basic_table_pattern": "lootcombo:material/t{t}_basic",
+      "t6_pool_table": "combo108:spawner/t6_loot_pool",
+      "key_name_markers": ["trial_key", "_key"]
+    },
+    "vault": {
+      "loot_table_pattern": "lootcombo:material/t{t}_loot",
+      "t6_targets": {
+        "data/dungeons_arise/structure/kisegi_sanctuary/kisegi_sanctuary_vault_2.nbt": "combo108:spawner/t6_loot_pool",
+        "data/dungeons_arise/structure/kisegi_sanctuary/kisegi_sanctuary_vault_3.nbt": "combo108:spawner/t6_loot_pool",
+        "data/nova_structures/structure/lone_citadel/citadel_vault_boss.nbt": "combo108:spawner/t6_loot_pool"
+      }
+    },
+    "arm": {
+      "min_structure_tier": 2,
+      "gun_tier_offset": -1,
+      "preload_barrel": false,
+      "include_mod_mobs": true,
+      "extra_mobs": [],
+      "t2_fire_mode": "SEMI",
+      "fire_mode": "AUTO",
+      "seed": 42
+    },
+    "idas": {
+      "enabled": true,
+      "jar_glob": "*idas*.jar"
+    }
+  },
+  "package": {
+    "pack_format": 48,
+    "description": "Gun Equipment Override (nbt-packgen rebuild 2026-12-15)"
+  }
+}

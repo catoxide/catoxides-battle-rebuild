@@ -1,0 +1,36 @@
+{
+  "_note": "v8 的 GUN_TIER_MAP，已修 Bug#3 的未注册名。tier 只决定候选池；过滤器见 heavy/sniper/lmg。",
+  "tiers": {
+    "T1": [
+      "tacz:ak47", "tacz:glock_17", "tacz:uzi", "tacz:db_short", "tacz:db_long",
+      "tacz:sks_tactical", "tacz:m16a1", "tacz:m16a4", "tacz:ump45",
+      "tacz:springfield1873", "ccrp:marlin_1895", "ccrp:aks74u", "ccrp:ak74"
+    ],
+    "T2": [
+      "tacz:m249", "tacz:hk_mp5a5", "tacz:rpk", "tacz:aug", "tacz:m1911",
+      "tacz:type_81", "tacz:qbz_95", "tacz:m870", "tacz:spr15hb", "tacz:g36k",
+      "tacz:m1014", "ccrp:ak74m", "ccrp:ak103"
+    ],
+    "T3": [
+      "tacz:deagle", "tacz:hk_g3", "tacz:m4a1", "tacz:scar_l", "tacz:m320",
+      "tacz:m700", "tacz:fn_fal", "tacz:fn_evolys", "tacz:spas_12",
+      "ccrp:aug_a3", "ccrp:mpx", "ccrp:hk_g28", "ccrp:zenit_ak105"
+    ],
+    "T4": [
+      "tacz:deagle_golden", "tacz:ai_awp", "tacz:vector45", "tacz:scar_h",
+      "tacz:aa12", "tacz:mk14", "tacz:p90", "ccrp:sr25", "ccrp:m110",
+      "ccrp:camg_m4_sopmod2", "ccrp:dsa_sa58", "classicr:m60", "classicr:ak12"
+    ],
+    "T5": [
+      "tacz:m95", "tacz:rpg7", "tacz:hk416d", "tacz:m107", "tacz:minigun",
+      "tacz:qbz_191", "ccrp:ar57", "ccrp:mk18_mjolnir", "ccrp:am17",
+      "classicr:ngsw_r_renewed", "classicr:mgl_40mm", "classicr:mk47"
+    ]
+  },
+  "heavy": ["tacz:rpg7", "tacz:minigun", "tacz:m320", "classicr:mgl_40mm"],
+  "sniper": [
+    "tacz:ai_awp", "tacz:m95", "tacz:m107", "tacz:m700", "tacz:spr15hb",
+    "ccrp:sr25", "ccrp:m110", "ccrp:hk_g28", "tacz:mk14", "tacz:sks_tactical"
+  ],
+  "lmg": ["tacz:m249", "tacz:rpk", "tacz:fn_evolys", "classicr:m60"]
+}

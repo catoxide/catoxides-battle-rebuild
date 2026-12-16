@@ -1,0 +1,26 @@
+{
+ "stats": {
+  "pairs": 8272,
+  "len_mismatch_files": 21
+ },
+ "distinct_orig_tables": 624,
+ "mapped_tables": 574,
+ "ambiguous_tables": 85,
+ "manifest_tables": 625,
+ "manifest_covered": 574,
+ "manifest_still_unmapped": 51,
+ "themes": {
+  "ati_structures": "normal",
+  "biomeswevegone": "normal",
+  "dungeons_arise": "normal",
+  "dungeons_arise_seven_seas": "sea",
+  "eternalnether": "nether",
+  "hollowmarch": "normal",
+  "idas": "normal",
+  "illagerstructures": "sea",
+  "integrated_stronghold": "normal",
+  "mns": "nether",
+  "nova_structures": "normal",
+  "supplementaries": "normal"
+ }
+}

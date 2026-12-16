@@ -13,6 +13,7 @@
 | `sable-base-pack/` | 防腐层适配（ISubLevelService + PoseData，额外依赖 sable）；客户端地图联动（sub-level 俯视层 + 船上实体 + 标点锚定，可选依赖 map-pack） |
 | `durability-pack/` | 原版物品耐久 + 三机制降级 + toml 配置 |
 | `quest-test-pack/` | 任务系统验证包：Java 任务树 + 事件桥 + HUD/命令/网络，**+ `quests/` 数据驱动示例**（`item_present.json` 持有物品 + **可重复发放样例** `repeatable: true, cooldownTicks: 1200` / `item_submit.json` 提交扣物品 / 历史 `quests.json` 用包私有 `proximity` goal）；入口类调 `registerQuestsFromJar()` |
+| `nbt-packgen/` | **NBT 覆盖纯数据内容包**（20261214 实例专属，MC 1.21.1）：结构 NBT / 试炼笼宝库 / 箱子战利品引用 / 怪物持枪；`data/` 由包内 `generator/`（Python 生成链，全链 7+1 阶段，不进 jar）产出；`Module-Entry` 缺省 = 纯数据包，由加载器自动挂载 `data/` |
 | `structure-example-pack/` | 建筑结构示例（纯数据包）：`structures/*/blueprint.json` 源格式 + 编辑器导出的原版 jigsaw 数据 |
 | `item-block-test-pack/` | **物品/方块批量注册示例**（0.5）：`items/` + `blocks/` JSON（含自定义参数 blockstate、generic 方块实体、multipart）+ 导出的原版模型/blockstate/lang/loot/标签；入口类调 `registerItemsAndBlocksFromJar()` |
 | `hud-layout-pack/` | **HUD 布局（纯客户端）**：F8 拖拽编辑屏；原版具名图层按组平移（hotbar 与血/甲/饥饿/空气/载具/经验同组，见下节联动）；偏移稀疏存 `config/catoxidesbattlerebuild/hud-layout.json`，打包后仍可手改 |

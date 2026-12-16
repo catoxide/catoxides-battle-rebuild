@@ -78,7 +78,10 @@ public final class ContentPackRepositorySource implements RepositorySource {
         // —— 内容包的 assets/ 与 data/ 实际上从未生效过。已用 PackMountProbe 实测确认：
         //   PathPackResources(jar) -> namespaces=[]，resource=null
         //   FilePackResources(jar) -> namespaces=[structure_example]，resource 可读
-        Pack.ResourcesSupplier supplier = new FilePackResources.FileResourcesSupplier(jar);
+        // 资源包装饰器：loot_table JSON 在交给 Minecraft 解析之前清掉引用未注册物品的掉落条目
+        // （缺失物品打 ERROR 日志，不再让整张表解析失败；详见 LootTableItemSanitizer）。
+        Pack.ResourcesSupplier supplier = new LootTableSanitizingPackResources.Supplier(
+                loaded.id(), new FilePackResources.FileResourcesSupplier(jar));
 
         Pack.Metadata metadata = new Pack.Metadata(
                 Component.literal(loaded.displayName()),

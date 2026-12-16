@@ -16,6 +16,7 @@
     "LevelChunkMixin",
     "SlotInsertGuardMixin",
     "RandomizableContainerCanPlaceMixin",
+    "RandomizableContainerLootNotifyMixin",
     "CompoundContainerAccessMixin",
     "DebugLevelSourceMixin",
     "AbstractContainerMenuInvoker",

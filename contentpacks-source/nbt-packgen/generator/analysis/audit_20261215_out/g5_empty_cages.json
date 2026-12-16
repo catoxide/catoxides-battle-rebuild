@@ -1,0 +1,42 @@
+{
+ "empty_cages_by_ns": {
+  "ati_structures": 1,
+  "biomeswevegone": 2,
+  "hollowmarch": 3,
+  "mes": 1,
+  "mns": 192,
+  "nova_structures": 9
+ },
+ "examples": {
+  "ati_structures": [
+   "ati_structures/structure/granite_fort.nbt"
+  ],
+  "biomeswevegone": [
+   "biomeswevegone/structure/bog_trial.nbt",
+   "biomeswevegone/structure/bog_trial.nbt"
+  ],
+  "hollowmarch": [
+   "hollowmarch/structure/cursed_mansion.nbt",
+   "hollowmarch/structure/pirates_fall.nbt",
+   "hollowmarch/structure/twin_keep.nbt"
+  ],
+  "mes": [
+   "mes/structure/mega_ship/mega_ship_crashed_deepslate_middle.nbt"
+  ],
+  "mns": [
+   "mns/structure/dragon_arena/c2.nbt",
+   "mns/structure/dragon_arena/c2.nbt",
+   "mns/structure/dragon_arena/head.nbt",
+   "mns/structure/dragon_arena/head.nbt",
+   "mns/structure/dragon_arena/head.nbt"
+  ],
+  "nova_structures": [
+   "nova_structures/structure/shrine/shrine_combat/room_content/shrine_room_1_blaze.nbt",
+   "nova_structures/structure/shrine/shrine_combat/room_content/shrine_room_2_blaze.nbt",
+   "nova_structures/structure/shrine/shrine_combat/room_content/shrine_room_3_blaze.nbt",
+   "nova_structures/structure/shrine/shrine_combat/room_content/shrine_room_3_blaze.nbt",
+   "nova_structures/structure/shrine/shrine_combat/room_content/shrine_room_4_blaze.nbt"
+  ]
+ },
+ "total": 208
+}

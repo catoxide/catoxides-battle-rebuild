@@ -1,0 +1,47 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "conditions": [
+    {
+     "condition": "minecraft:random_chance",
+     "chance": 0.005
+    }
+   ],
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_shadowsting",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "simplyswords:dormant_relic",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_whisperwind",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_tempest",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_ribboncleaver",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "kubejs:unrepaired_enigma",
+     "weight": 1
+    }
+   ]
+  }
+ ],
+ "random_sequence": "lootcombo:unique/sand_t5"
+}
