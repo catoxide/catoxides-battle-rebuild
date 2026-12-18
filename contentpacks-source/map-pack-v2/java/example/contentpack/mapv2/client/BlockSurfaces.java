@@ -80,10 +80,28 @@ public final class BlockSurfaces {
     /** 四个旋转档位下贴图 +u / +v 在格子里的方向（x 向东、z 向南，90° 顺时针一档）。 */
     private static final float[][] TARGET_U = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
     private static final float[][] TARGET_V = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
-    /** 会持有瓦片贴图的图集：方块 + 实体渲染方块各自的图集。 */
-    private static final ResourceLocation[] ENTITY_ATLASES = {
-            TextureAtlas.LOCATION_BLOCKS, Sheets.BED_SHEET, Sheets.SIGN_SHEET, Sheets.CHEST_SHEET,
-            Sheets.SHULKER_SHEET, Sheets.DECORATED_POT_SHEET};
+    /**
+     * 会持有瓦片贴图的图集：方块 + 实体渲染方块各自的图集。
+     *
+     * <p><b>必须惰性构建</b>：本类会在内容包注册期（modloading-worker 线程）被自检加载，
+     * 静态字段里直接引用 {@link Sheets} 常量会触发 {@code Sheets.<clinit>}，原版随即报
+     * 「Sheets loaded too early, modded registry-based materials may not work correctly」，
+     * mod 注册的 registry-based materials 可能失效（2026-12-18 1214 实例实测）。
+     * {@link #sprite(String)} 只在 {@code level != null} 的渲染期调用，那时资源重载已完成，
+     * 惰性取常量是安全的。
+     */
+    private static ResourceLocation[] entityAtlases;
+
+    private static ResourceLocation[] entityAtlases() {
+        ResourceLocation[] atlases = entityAtlases;
+        if (atlases == null) {
+            atlases = new ResourceLocation[]{
+                    TextureAtlas.LOCATION_BLOCKS, Sheets.BED_SHEET, Sheets.SIGN_SHEET, Sheets.CHEST_SHEET,
+                    Sheets.SHULKER_SHEET, Sheets.DECORATED_POT_SHEET};
+            entityAtlases = atlases;
+        }
+        return atlases;
+    }
 
     public enum Kind {
         /** 从上面看不到东西（无 UP 面 / 全透明 / 不渲染）。 */
@@ -608,7 +626,7 @@ public final class BlockSurfaces {
         if (minecraft.level == null) {
             return null;
         }
-        for (ResourceLocation atlas : ENTITY_ATLASES) {
+        for (ResourceLocation atlas : entityAtlases()) {
             TextureAtlasSprite sprite = minecraft.getTextureAtlas(atlas).apply(id);
             if (sprite != null && id.equals(sprite.contents().name())) {
                 return sprite;
