@@ -17,12 +17,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 注入到基类会报 {@code could not find any targets matching 'unpackLootTable'}（1214 实测
  * 启动崩溃）。因此必须 mixin 接口本身。
  *
- * <p>注意触发方不限于「玩家打开」：任何读取容器的行为（漏斗取物等）都会调用它。
+ * <p>注意触发方不限于「玩家打开」：1.21.1 的 {@code RandomizableContainerBlockEntity#getItem}
+ * <b>每次读取都无条件</b>调一次 {@code unpackLootTable(null)}（javap 实证），而接口的默认方法
+ * 在容器已开箱（无战利品表）时立即 return。因此注入点不能用 {@code TAIL}——TAIL 在每次调用
+ * 都触发（含空转 return），曾导致 container-overhaul 的 tagLootContents（经 getItem 读物品）
+ * 与之互相递归、StackOverflowError（1214 实测 2026-12-17，漏斗 tick 触发）。
+ * 注入到 {@code LootTable#fill} 之后 = 只有真正生成战利品的「已正确打开」路径才通知。
  */
 @Mixin(RandomizableContainer.class)
 public interface RandomizableContainerLootNotifyMixin {
 
-    @Inject(method = "unpackLootTable", at = @At("TAIL"))
+    @Inject(
+            method = "unpackLootTable",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/storage/loot/LootTable;fill(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/storage/loot/LootParams;J)V",
+                    shift = At.Shift.AFTER
+            )
+    )
     private void catoxides$notifyLootGenerated(Player player, CallbackInfo ci) {
         ContainerPolicies.notifyLootGenerated((Container) (Object) this);
     }

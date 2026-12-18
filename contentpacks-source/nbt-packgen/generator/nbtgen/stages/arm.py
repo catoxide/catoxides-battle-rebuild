@@ -2,7 +2,7 @@
 """阶段 4：给怪装枪。
 
 口径（v7.4 + v7.17 + 本轮修正）：
-- 枪 tier = 结构 tier - 1，结构 T0/T1 不武装；
+- 枪 tier = 结构 tier - 1；结构 T0 不武装，结构 T1 起武装（T1→枪 T0）；
 - 重武器永不出现；T2/T3 无狙击/轻机枪；T4 无狙击；
 - T2 强制 SEMI，其余 AUTO；
 - 刷怪笼（普通 + trial 四种路径）+ 结构里直接放置的实体 + Passengers 递归；
@@ -65,7 +65,7 @@ class Armer:
 
     def choices(self, structure_tier):
         g = tier_num(structure_tier) + int(self.rules.get("gun_tier_offset", -1))
-        g = max(1, g)
+        g = max(0, g)
         tier = "T%d" % g
         cand = [gid for gid, t in self.gun_tier.items() if t == tier]
         heavy = set(self.rules.get("heavy", []))
@@ -141,7 +141,7 @@ def run(cfg):
         if ns is None:
             continue
         tier, _, _ = tiers.match(ns, path)
-        if tier_num(tier) < min_tier:
+        if tier is None or tier_num(tier) < min_tier:
             continue
         raw = fp.read_bytes()
         dec, _ = nbtio.decode(raw)

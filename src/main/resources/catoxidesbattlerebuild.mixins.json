@@ -23,7 +23,10 @@
     "SlotPositionAccess",
     "MenuTypeCreateMixin",
     "InventoryMenuMixin",
-    "InventoryMixin"
+    "InventoryMixin",
+    "InventoryItemEnterMixin",
+    "WorldContainerItemEnterMixin",
+    "ItemStackStackingNeutralMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessMixin",

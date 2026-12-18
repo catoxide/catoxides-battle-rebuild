@@ -22,7 +22,7 @@ DEFAULTS = {
             "t6_targets": [],
         },
         "arm": {
-            "min_structure_tier": 2,
+            "min_structure_tier": 1,
             "gun_tier_offset": -1,
             "preload_barrel": False,
             "include_mod_mobs": True,
@@ -66,7 +66,7 @@ def load(path, overrides=None):
         if p is None:
             return None
         p = Path(p)
-        return p if p.is_absolute() else (base / p)
+        return p.resolve() if p.is_absolute() else (base / p).resolve()
 
     for key in ("instance", "mods_dir", "output", "reports_dir", "tier_csv", "gun_tiers_file"):
         if key in cfg:

@@ -16,4 +16,6 @@ tasks.named('contentpackJar') {
     exclude 'README.md'
     exclude '.gitignore'
     exclude 'pack.mcmeta'
+    // 结构审计工具（structure-audit/*.mjs）：源码仓里的审计脚本，不是游戏内容。
+    exclude 'tools/**'
 }

@@ -177,7 +177,9 @@ def run(cfg):
     orig_cache = {}
     report.log("jar loot_table 缓存: %d" % len(loot_tables))
 
-    stats = {"cages": 0, "new_cfg": 0, "legacy": 0, "files": 0, "key_n": 0, "key_o": 0}
+    stats = {"cages": 0, "new_cfg": 0, "legacy": 0, "files": 0, "key_n": 0, "key_o": 0,
+             "unrated_files": 0}
+    unrated_spawner_files = set()
     for fp in data_dir.rglob("*.nbt"):
         raw = fp.read_bytes()
         dec, _ = nbtio.decode(raw)
@@ -188,6 +190,11 @@ def run(cfg):
         if ns is None:
             continue
         tier, _, _ = tiers.match(ns, path)
+        if tier is None:
+            # 未标定：不替换 trial_spawner 表，保留原表
+            stats["unrated_files"] += 1
+            unrated_spawner_files.add(rel)
+            continue
         t = tier_num(tier)
         nf = nbtio.load_bytes(raw)
         dirty = 0
@@ -235,7 +242,9 @@ def run(cfg):
         if k.startswith("data/"):
             k = k[5:]
         t6_targets[k] = v
-    vstats = {"vaults": 0, "rewritten": 0, "filled": 0, "files": 0, "warn": 0}
+    vstats = {"vaults": 0, "rewritten": 0, "filled": 0, "files": 0, "warn": 0,
+              "unrated_files": 0}
+    unrated_vault_files = set()
     for fp in data_dir.rglob("*.nbt"):
         raw = fp.read_bytes()
         dec, _ = nbtio.decode(raw)
@@ -246,6 +255,11 @@ def run(cfg):
         if ns is None:
             continue
         tier, _, _ = tiers.match(ns, path)
+        if tier is None:
+            # 未标定：不替换 vault 的 config.loot_table，保留原表
+            vstats["unrated_files"] += 1
+            unrated_vault_files.add(rel)
+            continue
         t = tier_num(tier)
         nf = nbtio.load_bytes(raw)
         dirty = 0
@@ -288,10 +302,14 @@ def run(cfg):
     report.add("spawner", stats)
     report.add("spawner_tables_created", len(spawner_tables.created))
     report.add("vault", vstats)
+    report.add("unrated_spawner_files", sorted(unrated_spawner_files))
+    report.add("unrated_vault_files", sorted(unrated_vault_files))
     report.log("trial_spawner: %d 笼 / 新格式 %d / 旧格式 %d / 文件 %d / 产钥匙 N=%d O=%d" %
                (stats["cages"], stats["new_cfg"], stats["legacy"], stats["files"],
                 stats["key_n"], stats["key_o"]))
     report.log("spawner 表生成: %d" % len(spawner_tables.created))
     report.log("vault: %d / 改写 %d / 补表 %d / 文件 %d" %
                (vstats["vaults"], vstats["rewritten"], vstats["filled"], vstats["files"]))
+    report.log("未标定（跳过）: trial_spawner 文件 %d / vault 文件 %d" %
+               (stats["unrated_files"], vstats["unrated_files"]))
     return report

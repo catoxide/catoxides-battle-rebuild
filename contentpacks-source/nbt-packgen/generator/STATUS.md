@@ -3,6 +3,43 @@
 > 本文件是跨轮进度台账。每轮工作结束前更新「当前状态 / 下一步」。
 > bug 线索正本：`analysis/QQ_BUG_REPORT.md`（2026-12-15 子代理从 qqexport 私聊语料挖出）。
 
+## 2026-12-17：container-overhaul 两修（SOE 崩溃 + 来源标记语义）
+
+1. **SOE 崩溃修复**：`RandomizableContainerLootNotifyMixin` 原 `@At("TAIL")` 在 `unpackLootTable` 的每次调用都触发——1.21.1 的 `RandomizableContainerBlockEntity#getItem` 每次读取都无条件调一次它（javap 实证），接口默认方法在已开箱时立即 return，但 TAIL 连空转 return 也触发 → container-overhaul `tagLootContents`（经 `getItem` 读物品）与之互相递归。1214「新的世界」进图即崩：`crash-reports\crash-2026-12-17_12.07.14-server.txt`（漏斗 (120,73,56) tick，6 帧循环 ×约 350 圈）。修法：注入点挪到 `INVOKE LootTable#fill(...) shift=AFTER`——只有真生成战利品的「已正确打开」路径才通知（详见 `generator/PITFALLS.md`「通知钩子注入点」节）。
+2. **来源标记语义变更**（用户要求：没拿到物品栏的东西可以往回塞，拿到过的永远不行；旧语义标记常驻导致背包里的旧战利品也能随便塞，锁失效）：
+   - core 新增 `IContainerPolicy#onItemEnteredPlayerInventory(slot, stack)` + `ContainerPolicies` 遍历（R3 空表无操作）；
+   - 新 `InventoryItemEnterMixin` 钩玩家 `Inventory#setItem`——javap 实证是玩家主物品栏唯一写入口（菜单点击/Shift/拖拽经 Slot→Container#setItem；拾取经 `ItemEntity#playerTouch → Inventory#add → addResource → setItem`；护甲/副手槽也经过）；
+   - **无主跳过**：`player == null` 的模拟背包不触发——SidePanelSelfTest 的 `new Inventory(null)` 在 mod 加载期调 setItem 时组件类型尚未注册（DeferredRegister unbound → NPE），第二轮 validate 实测抓到，守卫后第三轮 17/17 通过；
+   - **狭义容器消亡点**（用户追问「不是拿进背包呢」「能不能仅限狭义容器」后定案；白名单最终**只有原版箱子 + 木桶**，潜影盒按用户定案移出）：新 `WorldContainerItemEnterMixin` 钩 `BaseContainerBlockEntity#setItem`（javap 实证 Chest/Barrel/ShulkerBox 均未重写它，漏斗重写了、天然不经过——正好）；包侧白名单 `isNarrowBox` 只认 `ChestBlockEntity`/`BarrelBlockEntity`（instanceof，陷阱箱等箱子家族变体按箱子对待），**写进「不是战利品箱的狭义容器」即摘标记**，堵住「借道普通箱子洗回战利品」。mod 容器（Create 机械等）、潜影盒、漏斗等自动化方块一律忽略——不需要知道 mod 的容器语义，instanceof 不认就忽略。标记存活状态收窄为两个：手上/光标上、战利品箱里；
+   - **旧存档迁移**：`Inventory#load` 直写 NonNullList 不经 setItem，旧语义残留在背包里的带标记堆靠 `PlayerLoggedInEvent` 登录时统一摘掉（items/armor/offhand 全扫）。
+   - **堆叠中性**（用户追问「既要又要：拿在手上保标记 + 与无标记同名物品合并」）：javap 实证 1.21.1「两堆能否合并」的唯一谓词是 `ItemStack#isSameItemSameComponents`（GUI 合并 AbstractContainerMenu 四处调用、掉落物合并 `ItemEntity#areMergable` 都汇聚到它；原版 = 同物品 + 组件映射全等 → 带标记/无标记同名堆合不到一起）。新增 core `core/item/StackingNeutralComponents` 注册表 + `ItemStackStackingNeutralMixin`（RETURN 注入：原版全等失败且差异**只**由登记的中性组件构成时放行；注册表空 = 原版行为，R3）。包侧 `LootChests#ensureStackingNeutral` 把 `LOOT_ORIGIN` 登记为中性——懒注册在打标记（`tagLootContents`）与消费标记（`permitsBlockedInsertion`）两条路径上，保证任何带标记的堆被合并判定看到之前、两侧都已完成登记（且届时必已进世界，组件类型已绑定，无 unbound NPE 风险）。合并结果落在哪、标记生死仍按写入侧规则判（落进背包/普通箱子即摘）；未堵的刻意路径：漏斗里手动把标记堆与无标记堆混成带标记结果再取出塞回奖励箱（需玩家刻意操作，自动化塞不进奖励箱）。
+   - **锁的 GUI/自动化双路径拆分**（javap 实证：doClick 里「双击自动满堆叠/拖拽快放」选槽 = `canItemQuickReplace && mayPlace && canDragTo` 合取门——堆叠中性只放松前者，锁（mayPlace）独立判定，无绕过路径；shift/双击各 ClickType 分支均过 mayPlace，`moveItemStackTo` 亦同）：core 拆 `blocksInsertion`（GUI/mayPlace 专用）与 `blocksAutomationInsertion`（canPlaceItem 专用，默认 false=R3），`RandomizableContainerCanPlaceMixin` 改走后者。
+   - **木桶 = 完全版奖励箱**（2026-12-17 用户定案，先「只锁手动」后升级全锁）：锁规则与奖励箱完全一致——`blocksInsertion`（GUI/mayPlace）与 `blocksAutomationInsertion`（canPlaceItem）都含 `instanceof BarrelBlockEntity`：自动化全拦、GUI 只收带来源标记的（进桶即摘标记）、取出始终允许。代价：漏斗-木桶 farm 会被拦（用户知情选择）。
+3. **部署（1214，当日八版，最终版在案）**：宿主 jar 722,204 B / SHA256 `3AE02F59301F…`（第七版起未变）→ `20261214/mods/catoxidesbattlerebuild-0.2.0-alpha.jar`；`container-overhaul-pack.jar` 246,839 B / SHA256 `E568FD1362C4…`（完全版木桶锁）→ `20261214/contentpacks/`。当日备份链（宿主，旧→新）：`.bak-20261217-soe` → `.bak-20261217-soefix` → `.bak-20261217-pre-guard` → `.bak-20261217-pre-narrowbox` → `.bak-20261217-pre-stackneutral` → `.bak-20261217-pre-whitelist2` → `.bak-20261217-pre-barrellock`；包备份 `.bak-20261217-pre-migration` / `-pre-narrowbox` / `-pre-stackneutral` / `-pre-whitelist2` / `-pre-barrellock` / `-pre-barrelfulllock`。
+4. **验证**：`scripts/validate-game.ps1` 八轮（日志 `tmp/validate-20261217{,-2,-3,-4,-5,-6,-7,-8}.log`）。八轮唯一 FAIL 标记均为**既有**问题：map-pack-v2 的 `preview` 配置因 `fullMapRadiusBlocks` 缺英文显示名被 PackConfig 拒 → 整包隔离（`1848b76` 引入，`config-declarations.json:552` 有声明、en_us/zh_cn 都缺键；待用户定：补两行翻译还是走 CPE）。无 mixin 注入错误、无 SOE、SidePanel 自检 17/17。
+5. **实机待验**（用户）：① 重进「新的世界」不进图崩（漏斗 (120,73,56) 进图即 tick）；② 奖励箱物品拿进背包 → 再塞回箱子应被拦；③ 不经背包、直接塞进普通箱子/木桶 → 标记消亡、也放不回奖励箱；④ 光标/手上搬运、战利品箱之间互搬 → 应放行；⑤ 带标记的堆与无标记同名堆可直接合并（堆叠中性），合并落进背包/普通箱子后标记仍消亡；⑥ **木桶完全版锁：无标记物品手动塞木桶 → 应被拒；带标记的塞木桶 → 放行但标记即摘；漏斗往木桶里放 → 也应被拦（完全版奖励箱）**；⑦ 登录时背包里旧标记堆被摘（旧存档残留自愈）。
+
+## 2026-12-17 下午：未标定 tier 不再默认 T0（不替换）+ 重新生成
+
+- 用户发现未标定新结构 `grim_kingdoms:structure/forest/gnome_tall_tower` 的箱子被改成 `lootcombo:chests/normal_x_t0_loot`，且报告/总集无记录。根因：`TierTable.match()` 未命中 → `("T0", None, 0)`，`building_tier.csv` 只有旧 588 行（无 new-ns），`chests` 就用 t0 改写；`chest_manifest.json` 只记录原始表，没记录目标表。
+- 改动（2026-12-17）：
+  - `nbtgen/tiers.py`：未命中返回 `None`；`无评级`→T0 显式保留；CSV 空白/非法视为未标定；`chests`/`containers`/`arm` 遇 `tier is None` 跳过、保留原表。**结构级键（`structure/...`）走严格全路径匹配**，不再参与旧组件通配（否则 `forest/camp1` 会把同目录所有结构都判成 T1，gnome 又被误改）。
+  - `chests` 报告新增 `stats.unrated_files/unrated_containers` 与 `reports/chest_rewrites.json`（逐文件原始→目标 + 未标定明细）；`containers` 记录 `unrated_spawner_files`/`unrated_vault_files`；`validate` 对未标定结构的原样空 eject/vault 只计数（本次 3 笼）不判错。
+  - 新增 `generator/export_tier_from_excel.py`：标定 Excel「建筑评级」→ `inputs/building_tier.csv`（跳过 Deprecated；未标定行留空）。本次导出 967 行（592 可解析 / 375 空白）；含用户已在 Excel 里调的 `kisegi_sanctuary` T4、`keep_kayra` T4、`grim_kingdoms camp1-3` T1、`terralith:structure/regular/desert_outpost` T1。
+  - `nbtio.save` 改为同目录临时文件 + `os.replace` 原子写 + 12 次瞬时 EINVAL/PermissionError 重试（Windows 杀软/索引占用曾让全链中断两次）；`config.load` 相对路径 `.resolve()`；配置 `workers` 6→12。
+- 生成结果（2026-12-17 最终全链，基于已导出 tier CSV + 严格匹配）：`chests` 改写 7711（原 8744）/ 未映射 1817 / 未标定跳过文件 375、箱子 1033；`containers` 未标定跳过 trial_spawner 文件 5（shellbound ships）；`arm` 1915 实体 / T2 370 / T3 981 / T4 480 / T5 84；`validate` 0 错误（记录未标定无 eject 3）；gnome_tall_tower 保留原 5 张 `minecraft:chests/*` 原表；同目录 `terralith:regular/glacial/interior1` 等未标定邻居仍保留原表；已标定 `grim camp1` / T1、`kisegi` T4 正常改写；显式 `无评级`（如 ati deepslate_keep）仍 T0、T3 结构仍正常。
+- 部署：`contentpacks/nbt-packgen.jar` 69,423,790 B / SHA256 `D3E44A5BFC5C…`（6061 文件：data 6060 + MANIFEST；5826 NBT）→ `20261214/contentpacks/nbt-packgen.jar`；旧包（改前）备份 `.bak-20261217-unrated-skip`（`D62210BA6F0C…`）。
+- 标定 Excel 同日：清理旧 v2 占位（17 tier_N + 1 dispensers/maze）、建筑评级改结构粒度（1523→1117 行，只保留有 loottable 的新结构 493 个 + 旧 624 组）、revampedvillages 有效 114 结构标已审阅-不改、总集 3486→3080 行（公式联动，详见 `generator/analysis/CALIBRATION_FORMULAS_20261217.md`）。注意：Excel 当前仍由用户开着（Saved=True），后续改动需重新 `export_tier_from_excel.py`。
+
+## 2026-12-17 晚：枪表改从枪械科技树导出（含 T0）
+
+- 用户指出新枪已进科技树、现在有 T0。检查：`contentpacks-source/sagittarius-pack/techs/tree.json` 有 81 把枪节点 tier 0..5（T0 4 / T1 6 / T2 21 / T3 18 / T4 18 / T5 14），旧 `inputs/guns.json` 是 v8 GUN_TIER_MAP 的 64 把 T1..T5。
+- 新增 `export_guns_from_tech_tree.py`：tiers 按树节点 tier；heavy = 旧重武器 ∩ 树（`tacz:minigun`）；sniper = 旧狙击/精确射手 ∩ 树 ∪ 树类别「狙击枪」（12 把）；lmg = 旧轻机枪 ∩ 树 ∪ 树类别「机枪」− heavy（7 把）。`inputs/guns.json` 更新为 81 把 T0..T5。
+- `arm`：`min_structure_tier` 2→1，gun tier 下限 `max(0, g)`；结构 T1 起武装（T1→枪 T0、T2→T1 … T5→T4；结构 T0/未标定仍不武装）。
+- 最终全链（2026-12-17 晚）：chests 改写 7711 / 未映射 1817 / 未标定文件 375、箱子 1033（与上轮相同，tier CSV 未变）；arm **2218 实体 / 438 文件**（结构 T1 303 / T2 370 / T3 981 / T4 480 / T5 84；T0 四把都用到了：glock_17 83 / hk_mp5a5 70 / m1911 64 / uzi 86）；validate 0 错误。
+- 部署：`contentpacks/nbt-packgen.jar` 69,434,858 B / SHA256 `09CE5DF324B7…`（6061 文件：data 6060 + MANIFEST；5826 NBT）→ `20261214/contentpacks/nbt-packgen.jar`；上一版备份 `.bak-20261217-pre-techtreeguns`（`D3E44A5BFC5C…`），改标定前原始备份 `.bak-20261217-unrated-skip`（`D62210BA6F0C…`）。
+- 枪表后续重新标定：改 `sagittarius-pack/techs/tree.json` 后跑 `python export_guns_from_tech_tree.py`，再从 extract 全链重跑（已持枪实体会跳过，不能只跑 arm）。
+
 ## 2026-12-16：迁入 ContentPack `nbt-packgen`（1214 全链）
 
 - 位置：`contentpacks-source/nbt-packgen/`（`MANIFEST.MF` + `build.gradle` + `README.md` + `data/` + `generator/`）。生成器从 `catoxides-battle-rebuild-241/.scratch/nbt-packgen` **复制**迁移；**原目录尚未删除**（用户：验证通过后再删）。
