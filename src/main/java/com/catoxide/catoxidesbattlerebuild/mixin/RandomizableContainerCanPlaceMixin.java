@@ -20,6 +20,6 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class RandomizableContainerCanPlaceMixin {
 
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return !ContainerPolicies.blocksInsertion((Container) (Object) this, slot, stack);
+        return !ContainerPolicies.blocksAutomationInsertion((Container) (Object) this, slot, stack);
     }
 }
