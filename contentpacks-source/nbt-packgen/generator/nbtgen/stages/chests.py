@@ -98,27 +98,42 @@ def _work(rel):
 
     mapping = _G["mapping"]
     tier, _, _ = _G["tiers"].match(ns, path)
+    unrated = tier is None
     t = tier_num(tier)
     nf = nbtio.load_bytes(raw)
     orig = _original_tables(_G["index"], ns, path, _G["cache"])
     entries = []
+    details = []
     dirty = 0
     rewritten = 0
     unmapped = 0
     skipped = 0
+    unrated_containers = 0
     for idx, comp in enumerate(_container_compounds(nf)):
         table = orig[idx] if orig and idx < len(orig) else nbtio.sval(comp, "LootTable")
         if not table:
             continue
         entries.append((table, ns))
+        item = {"original": table, "target": table, "status": "unchanged"}
         if table.startswith("lootcombo:"):
             skipped += 1
+            item["status"] = "skipped"
+            details.append(item)
             continue
         if mapping is None:
+            details.append(item)
             continue
         cls = mapping["table_class"].get(table)
         if cls is None:
             unmapped += 1
+            item["status"] = "unmapped"
+            details.append(item)
+            continue
+        if unrated:
+            # 未标定：不替换、保留原表；不按 T0 兜底
+            unrated_containers += 1
+            item["status"] = "unrated"
+            details.append(item)
             continue
         theme = mapping["namespace_theme"].get(ns, mapping["default_theme"])
         target = mapping["target_pattern"].format(theme=theme, tier=t, **{"class": cls})
@@ -126,10 +141,14 @@ def _work(rel):
             comp["LootTable"] = nbtio.nbt.TAG_String(target)
             dirty += 1
             rewritten += 1
+            item["target"] = target
+            item["status"] = "rewritten"
+        details.append(item)
     if dirty:
         nbtio.save(fp, nf)
-    return {"rel": rel, "entries": entries, "rewritten": rewritten,
-            "unmapped": unmapped, "skipped": skipped, "dirty": dirty}
+    return {"rel": rel, "tier": tier, "unrated": unrated, "entries": entries,
+            "rewritten": rewritten, "unmapped": unmapped, "skipped": skipped,
+            "unrated_containers": unrated_containers, "dirty": dirty, "details": details}
 
 
 def run(cfg):
@@ -153,7 +172,11 @@ def run(cfg):
     workers = int(cc.get("workers", cfg.get("workers", 6)))
 
     manifest = defaultdict(lambda: {"count": 0, "namespaces": Counter(), "files": set()})
-    stats = {"tables": 0, "rewritten": 0, "unmapped": 0, "files": 0, "skipped": 0, "read_error": 0}
+    stats = {"tables": 0, "rewritten": 0, "unmapped": 0, "files": 0, "skipped": 0,
+             "read_error": 0, "unrated_files": 0, "unrated_containers": 0}
+    unrated_files = set()
+    unrated_details = []
+    rewrite_files = []
 
     def consume(res):
         if not res:
@@ -164,8 +187,21 @@ def run(cfg):
         stats["rewritten"] += res["rewritten"]
         stats["unmapped"] += res["unmapped"]
         stats["skipped"] += res["skipped"]
+        stats["unrated_containers"] += res.get("unrated_containers", 0)
+        if res.get("unrated"):
+            stats["unrated_files"] += 1
+            unrated_files.add(res["rel"])
         if res["dirty"]:
             stats["files"] += 1
+        details = res.get("details") or []
+        rew = [{"original": d["original"], "target": d["target"]}
+               for d in details if d["status"] == "rewritten"]
+        if rew:
+            rewrite_files.append({"rel": res["rel"], "tier": res.get("tier"), "entries": rew})
+        if res.get("unrated") and details:
+            unrated_details.append({
+                "rel": res["rel"], "tier": None,
+                "entries": [{"original": d["original"], "status": d["status"]} for d in details]})
         for table, ns in res["entries"]:
             e = manifest[table]
             e["count"] += 1
@@ -192,6 +228,12 @@ def run(cfg):
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "chest_manifest.json").write_text(
         json.dumps(dump, ensure_ascii=False, indent=2), encoding="utf-8")
+    (reports_dir / "chest_rewrites.json").write_text(
+        json.dumps({
+            "unrated_files": sorted(unrated_files),
+            "unrated_details": sorted(unrated_details, key=lambda x: x["rel"]),
+            "rewrites": sorted(rewrite_files, key=lambda x: x["rel"]),
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     if mapping is None:
         namespaces = sorted({ns for v in dump.values() for ns in v["namespaces"]})
@@ -211,4 +253,6 @@ def run(cfg):
     report.log("箱子引用: %d 处 / %d 张原表；改写 %d / 未映射 %d / 已是自制表 %d / 文件 %d" %
                (stats["tables"], len(dump), stats["rewritten"], stats["unmapped"],
                 stats["skipped"], stats["files"]))
+    report.log("未标定（跳过 tier 改写）: 文件 %d / 箱子 %d；明细见 chest_rewrites.json" %
+               (stats["unrated_files"], stats["unrated_containers"]))
     return report

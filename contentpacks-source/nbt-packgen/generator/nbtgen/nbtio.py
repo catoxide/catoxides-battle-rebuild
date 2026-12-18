@@ -7,7 +7,9 @@
 """
 import gzip
 import io
+import os
 import struct
+import time
 import zlib
 from pathlib import Path
 
@@ -237,10 +239,34 @@ def dumps(nf):
     return gzip.compress(buf.getvalue(), mtime=0)
 
 
-def save(path, nf):
+def _write_atomic(path, data):
+    """原子写（同目录临时文件 + replace）+ 瞬时 EINVAL/PermissionError 重试。
+
+    Windows 上偶发 OSError 22/13（杀软/索引瞬时占用）；直接覆盖会中途失败。
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(dumps(nf))
+    last = None
+    for attempt in range(12):
+        tmp = path.with_name("%s.tmp%d" % (path.name, os.getpid()))
+        try:
+            tmp.write_bytes(data)
+            os.replace(tmp, path)
+            return
+        except OSError as exc:
+            last = exc
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+            if getattr(exc, "errno", None) not in (13, 22) or attempt == 11:
+                raise
+            time.sleep(min(2.0, 0.25 * (attempt + 1)))
+    raise last
+
+
+def save(path, nf):
+    _write_atomic(path, dumps(nf))
 
 
 def gzip_in_place(path):
@@ -248,7 +274,7 @@ def gzip_in_place(path):
     raw = read_raw(path)
     if raw[:2] == b"\x1f\x8b":
         return False
-    Path(path).write_bytes(gzip.compress(raw, mtime=0))
+    _write_atomic(path, gzip.compress(raw, mtime=0))
     return True
 
 

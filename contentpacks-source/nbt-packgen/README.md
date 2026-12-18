@@ -21,7 +21,7 @@ MC 1.21.1 / NeoForge 21.1.241（**20261214 实例专属**）的纯数据 Content
 | `containers` | 试炼笼 `loot_tables_to_eject` 引用、宝库 `loot_table` 引用；生成 `combo108` spawner 表 |
 | `content` | 拷入 lootcombo 内容基线（179 张，参考包 v8.2-preview2）与 2 张 `combo108` 表（`t6_basic_pool` / `t6_loot_pool`）；已存在的同名文件优先 |
 | `chests` | 箱子 `LootTable` 改写为 `lootcombo:chests/{theme}_x_t{tier}_{class}` |
-| `arm` | 按结构 tier 给生物写 TACZ 枪（`HandItems` + `ammo_amount`） |
+| `arm` | 按结构 tier 给生物写 TACZ 枪（`HandItems` + `ammo_amount`）；结构 T1→枪 T0 起，枪表由 sagittarius 科技树导出 |
 | `validate` | 机械断言；loot 引用按「输出包自身 ∪ 可选 `reference_pack`」校验，缺失直接失败 |
 | `package` | `target: contentpack`：只校验 `MANIFEST.MF` 与 `data/`，不产 zip；jar 交给 Gradle |
 
@@ -69,6 +69,6 @@ cd ..\..\..
 
 1. 复制 `generator/configs/20261214.json` 为 `configs/<新实例>.json`，改 `instance`、`mods_dir`、`gunpack_roots`；
 2. 按新实例 mod 集合重新生成/裁剪 `generator/inputs/building_tier.csv`（结构评级）与 `generator/inputs/chest_map.json`（原表→档位映射）；
-3. `generator/inputs/guns.json`（枪→tier 表）与 `generator/inputs/loot_content/`（lootcombo 内容基线）与实例无关，可继续用；
+3. `generator/inputs/guns.json` 由 `generator/export_guns_from_tech_tree.py` 从 `contentpacks-source/sagittarius-pack/techs/tree.json` 导出（当前 81 把、T0..T5）；`generator/inputs/loot_content/`（lootcombo 内容基线）与实例无关，可继续用；
 4. 跑全链 `run.py -c configs/<新实例>.json`，再构建 jar；
 5. 旧实例的 `20260714` / `20261215` 配置继续保留作参考。

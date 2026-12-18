@@ -18,7 +18,9 @@
 |---|---|---|
 | 旧 CSV 合并条目 `heavenly_challenger/conqueror/rider` 匹配不到 sibling | [质检报告_v7.16.md:55](file:///D:/喵喵/PCL/.minecraft/versions/20260714/temp/质检报告_v7.16.md#L55) | `TierTable.match` 取最长命中，支持 `heavenly_rider` 这类 `_comp` 后缀 |
 | 读 `orig_tier` 列导致“无评级”降 T0 | [质检报告_v7.16.md:62](file:///D:/喵喵/PCL/.minecraft/versions/20260714/temp/质检报告_v7.16.md#L62) | 只读 `normalized_tier`（第 3 列） |
-| 无评级建筑默认 T0 | 提交 `1737dc10` | 同上；`top_dirs` 报告 CSV 漏项 |
+| 无评级建筑默认 T0 | 提交 `1737dc10` | 显式 `无评级` 仍按 T0；**未标定**（CSV 未命中/空白/非法）→ `None`，不替换 |
+| CSV 未命中被静默当 T0 → 未标定结构箱子/宝库改成 t0，报告无记录 | 2026-12-17 用户发现 `grim_kingdoms:structure/forest/gnome_tall_tower` | `TierTable.match` 返回 None；containers/chests/arm 跳过、保留原表；`chests.json`/`chest_rewrites.json`/`containers.json` 记录未标定清单；validate 对未标定结构的原样空 eject/vault 只计数不判错 |
+| 结构级键 `ns:structure/...` 沿用旧组件匹配 → 同目录结构全被误判 tier（`forest/camp1` 的 `forest` 组件命中所有 `forest/*`） | 2026-12-17：`grim_kingdoms:structure/forest/gnome_tall_tower` 被 camp1 的 T1 误命中 | `TierTable` 对带 `structure/` / `structures/` 前缀的键做**严格全路径匹配**（去掉前缀后比对），旧 588 组键保留原组件匹配；`export_tier_from_excel.py` 保留 Excel 的 `ns:structure/...` 写法 |
 
 ## 刷怪笼 / 宝库
 
@@ -43,6 +45,7 @@
 | 只换主手、副手被清空 | [equip_guns_v2.py:441](file:///D:/喵喵/PCL/.minecraft/versions/20260714/temp/equip_guns_v2.py#L441) | 保留 `HandItems[1]`，递归 `Passengers` |
 | v8 白名单不含 vindicator / piglin_brute | 2026-08-29 实测（pirate_junk、foundry） | 默认保持 v8 行为；`extra_mobs` 可加 |
 | `ccrp:g28` 未注册（实际 `ccrp:hk_g28`） | 2026-08-29 实测；v8.2 仍有 10 把 | 已修；启动校验会拦住同类 |
+| 枪表 `guns.json` 落后于 sagittarius 科技树（旧 v8 64 把 T1..T5；新树 81 把 T0..T5，且多把改档） | 2026-12-17 用户：新枪已进科技树、现在有 T0 | 新增 `export_guns_from_tech_tree.py` 从 `techs/tree.json` 导出；`arm` 允许 T0 枪池、`min_structure_tier` 改 1（结构 T1→枪 T0，结构 T0/未标定仍不武装） |
 
 ## 部署
 
@@ -84,3 +87,9 @@ v8 的箱子重定向规则没有留在旧脚本里；`configs/chest_map-bootstr
 | 内容包加载器挂载 `data/` 不需要 `pack.mcmeta`；旧的「数据包 zip + level.dat 启用」路线每个世界都要手工做 | `ContentPackRepositorySource` 用 `FilePackResources` 直接构造 `Pack`（required=true / TOP）；`ContentPackManifest` 无 `Module-Entry` 即纯数据包 | 产物改为 ContentPack：`MANIFEST.MF`（`Module-Type: contentpack`、无 `Module-Entry`）+ `data/`，jar 放 `20261214/contentpacks/` 自动挂载；世界里的旧 zip 应摘掉 |
 | 宿主 mixin 注入 `RandomizableContainerBlockEntity` 的 `unpackLootTable` 找不到目标 → 1214 启动前崩溃（`InvalidInjectionException: @Inject ... could not find any targets matching 'unpackLootTable'`） | 1214 真实客户端 `crash-2026-12-16_17.13.06-client.txt`；`javap` 确认 1.21.1 的 `unpackLootTable(Player)` 是 `net.minecraft.world.RandomizableContainer` 接口的 default 方法，`RandomizableContainerBlockEntity` 不声明它（只有 get/set LootTable/Seed） | `cc768fa` 新加的 notifyLootGenerated 钩子拆到 `RandomizableContainerLootNotifyMixin`（`@Mixin(RandomizableContainer.class)`，接口 mixin），原 `RandomizableContainerCanPlaceMixin` 只保留 `canPlaceItem`；新宿主 jar `332B98BDD2C7` 已部署 |
 | lootcombo 的 v8.2 内容基线在 1214 有 43 张表 `LootDataType` 解析失败（Unknown registry key in item）：引用 1214 不存在的物品（kubejs:press_mold_* / unrepaired_*、upgrade_aquatic:thrasher_tooth、casualnessdelight:capsicum_seeds、ends_delight:purpur_knife 等）；另有 sagittarius 23 / idas 5 / hollowmarch 2 张 | 1214 客户端日志（devrun evidence `client.out` 2026-12-16 17:16:45-46）；共 73 条 | 已在宿主解决（2026-12-16）：`LootTableSanitizingPackResources` 包装所有 ContentPack 的 `ResourcesSupplier`，`LootTableItemSanitizer` 在 MC 解析前删掉未注册物品的掉落条目（其余保留），并由宿主按表打 `ContentPackLoot` ERROR；实测 contentpack 解析失败 73 → 0，剩 `idas` 5 / `hollowmarch` 2（mod 自带包，不在 ContentPack 包装范围）。本链 `validate` 仍只校验 loot 表 id 存在性（213 张已知表） |
+
+## 通知钩子注入点（2026-12-17）
+
+| 坑 | 证据 | 如何处理 |
+|---|---|---|
+| `RandomizableContainerLootNotifyMixin` 用 `@At("TAIL")` 注入 `unpackLootTable` → 1214「新的世界」进图即崩 `StackOverflowError: Ticking block entity`（漏斗 (120,73,56)）。1.21.1 的 `RandomizableContainerBlockEntity#getItem` **每次读取都无条件**调 `unpackLootTable(null)`（javap `client-1.21.1-...-srg.jar`：getItem 头两条字节码就是 invokevirtual unpackLootTable），接口默认方法在「已开箱（无表）」时立即 return，但 **TAIL 在每次调用都触发（含空转 return）**；container-overhaul 的 `tagLootContents` 又经 `getItem(i)` 读物品 → 「通知→读→再通知」无限递归 | 1214 `crash-reports\crash-2026-12-17_12.07.14-server.txt`（6 帧循环 ×约 350 圈）；12-16 17:45 验证场景未覆盖「漏斗对着容器读物品」路径所以当时 PASS | 注入点从 TAIL 改为 `INVOKE LootTable#fill(...) shift=AFTER`（只有真生成战利品的「已正确打开」路径才通知；空转调用不经过 fill，天然不触发）。新宿主 jar 717396 B / SHA256 `1600B19C7F68…` 已部署 `20261214/mods/catoxidesbattlerebuild-0.2.0-alpha.jar`，旧版备份 `.bak-20261217-soe`（`B0E22F901658`） |

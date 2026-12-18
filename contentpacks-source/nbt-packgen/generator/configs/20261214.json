@@ -17,7 +17,7 @@
   "chests": {
     "enabled": true,
     "mapping_file": "../inputs/chest_map.json",
-    "workers": 6,
+    "workers": 12,
     "default_theme": "normal",
     "target_pattern": "lootcombo:chests/{theme}_x_t{tier}_{class}"
   },
@@ -37,7 +37,7 @@
       }
     },
     "arm": {
-      "min_structure_tier": 2,
+      "min_structure_tier": 1,
       "gun_tier_offset": -1,
       "preload_barrel": false,
       "include_mod_mobs": true,

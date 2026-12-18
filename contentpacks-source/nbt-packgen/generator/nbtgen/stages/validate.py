@@ -16,7 +16,7 @@ from pathlib import Path
 from .. import entities, nbtio
 from ..gunreg import GunRegistry
 from ..report import Report
-from ..tiers import split_structure_rel
+from ..tiers import TierTable, split_structure_rel
 
 
 def _walk_gun_holders(nf):
@@ -58,6 +58,7 @@ def run(cfg):
     report = Report("validate", out)
     errors = []
     warns = Counter()
+    tiers = TierTable.from_csv(cfg["tier_csv"])
 
     guns = GunRegistry()
     for root in cfg["gunpack_roots"]:
@@ -77,6 +78,8 @@ def run(cfg):
     cages_no_eject = 0
     vaults = 0
     vaults_no_lt = 0
+    unrated_no_eject = 0
+    unrated_vaults_no_lt = 0
     loot_refs = Counter()
 
     # 引用检查要覆盖本链自己生成的表命名空间（combo108:spawner/*），
@@ -110,6 +113,9 @@ def run(cfg):
             continue
 
         rel = fp.relative_to(data_dir).as_posix()
+        ns, path = split_structure_rel(rel)
+        tier, _, _ = tiers.match(ns, path) if ns is not None else (None, None, 0)
+        unrated = tier is None
         for comp in _walk_gun_holders(nf):
             n_guns += 1
             gid, count, barrel = entities.gun_state(comp)
@@ -138,14 +144,20 @@ def run(cfg):
                 lst = bnbt.get("loot_tables_to_eject")
                 if (lst is not None and hasattr(lst, "tags") and lst.tags) or has:
                     continue
-                cages_no_eject += 1
+                if unrated:
+                    unrated_no_eject += 1
+                else:
+                    cages_no_eject += 1
         if b"minecraft:vault" in dec:
             for vault in nbtio.vault_block_nbt(nf):
                 vaults += 1
                 config = vault.get("config")
                 lt = config.get("loot_table") if config is not None and hasattr(config, "get") else None
                 if lt is None or not getattr(lt, "value", ""):
-                    vaults_no_lt += 1
+                    if unrated:
+                        unrated_vaults_no_lt += 1
+                    else:
+                        vaults_no_lt += 1
 
     if bad_ids:
         errors.append("未注册 GunId: %s" % dict(bad_ids))
@@ -188,6 +200,8 @@ def run(cfg):
     report.add("cages_no_eject", cages_no_eject)
     report.add("vaults", vaults)
     report.add("vaults_no_loot_table", vaults_no_lt)
+    report.add("unrated_trial_spawners_without_eject", unrated_no_eject)
+    report.add("unrated_vaults_without_loot_table", unrated_vaults_no_lt)
     report.add("utf8_lenient_decodes", nbtio.sanitized_hits)
     report.add("errors", errors)
     for e in errors:
