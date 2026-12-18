@@ -181,6 +181,7 @@
   "catoxidesbattlerebuild.configuration.map-pack-v2.preview.region.maxCellsPerAxis.tooltip": "单个预测区域每轴最多采多少格。\n实际步长会自动放大以适配这个上限；数值越大越清晰，服务端开销也越大。",
   "catoxidesbattlerebuild.configuration.map-pack-v2.preview.region.persist": "预测结果存盘",
   "catoxidesbattlerebuild.configuration.map-pack-v2.preview.region.persist.tooltip": "把收到的预测区域按世界存到本地磁盘。\n再次看同一片区域或重进世界时直接复用，不再向服务端重复请求。",
+  "catoxidesbattlerebuild.configuration.map-pack-v2.preview.region.fullMapRadiusBlocks": "全图模式预载半径（方块）",
 
   "key.skyrimcompasshud.toggle": "切换罗盘显示",
   "key.categories.skyrimcompasshud": "罗盘",

@@ -145,6 +145,7 @@
   "catoxidesbattlerebuild.configuration.map-pack-v2.preview.region.radiusBlocks": "Prediction radius (blocks)",
   "catoxidesbattlerebuild.configuration.map-pack-v2.preview.region.maxCellsPerAxis": "Samples per axis",
   "catoxidesbattlerebuild.configuration.map-pack-v2.preview.region.persist": "Store predictions on disk",
+  "catoxidesbattlerebuild.configuration.map-pack-v2.preview.region.fullMapRadiusBlocks": "Full-map preload radius (blocks)",
 
   "key.skyrimcompasshud.toggle": "Toggle compass HUD",
   "key.categories.skyrimcompasshud": "Skyrim Compass HUD",
