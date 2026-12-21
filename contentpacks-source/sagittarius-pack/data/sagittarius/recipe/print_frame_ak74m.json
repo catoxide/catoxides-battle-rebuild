@@ -1,0 +1,46 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:andesite_alloy"
+  },
+  "loops": 1,
+  "transitional_item": {
+    "id": "create:andesite_alloy"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create:andesite_alloy"
+        },
+        {
+          "item": "sagittarius:frame_ak74m_blueprint"
+        }
+      ],
+      "results": [
+        {
+          "id": "create:andesite_alloy"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "create:andesite_alloy"
+        }
+      ],
+      "results": [
+        {
+          "id": "create:andesite_alloy"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "sagittarius:frame_ak74m"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:iron_ingot"
+  },
+  "loops": 1,
+  "transitional_item": {
+    "id": "minecraft:iron_ingot"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot"
+        },
+        {
+          "item": "sagittarius:bolt_smg_t0_blueprint"
+        }
+      ],
+      "results": [
+        {
+          "id": "minecraft:iron_ingot"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot"
+        }
+      ],
+      "results": [
+        {
+          "id": "minecraft:iron_ingot"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot"
+        },
+        {
+          "item": "createbigcannons:recoil_spring"
+        }
+      ],
+      "results": [
+        {
+          "id": "minecraft:iron_ingot"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot"
+        },
+        {
+          "item": "createdieselgenerators:engine_piston"
+        }
+      ],
+      "results": [
+        {
+          "id": "minecraft:iron_ingot"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot"
+        },
+        {
+          "item": "minecraft:iron_nugget"
+        }
+      ],
+      "results": [
+        {
+          "id": "minecraft:iron_ingot"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "sagittarius:bolt_smg_t0"
+    }
+  ]
+}

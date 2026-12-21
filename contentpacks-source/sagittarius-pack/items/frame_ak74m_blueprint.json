@@ -1,0 +1,12 @@
+{
+  "id": "frame_ak74m_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: AK74M Frame",
+    "zh_cn": "AK74M枪身蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

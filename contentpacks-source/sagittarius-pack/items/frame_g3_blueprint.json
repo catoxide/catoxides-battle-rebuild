@@ -1,0 +1,12 @@
+{
+  "id": "frame_g3_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: G3 Frame",
+    "zh_cn": "G3枪身蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

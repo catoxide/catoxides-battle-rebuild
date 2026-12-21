@@ -17,6 +17,7 @@
   "chests": {
     "enabled": true,
     "mapping_file": "../inputs/chest_map.json",
+    "worth_map_file": "../inputs/chest_worth_by_building.json",
     "workers": 12,
     "default_theme": "normal",
     "target_pattern": "lootcombo:chests/{theme}_x_t{tier}_{class}"

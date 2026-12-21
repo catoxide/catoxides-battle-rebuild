@@ -1,0 +1,16 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "createbigcannons:steel_ingot"
+    },
+    {
+      "item": "sagittarius:barrel_338_drill"
+    }
+  ],
+  "results": [
+    {
+      "id": "sagittarius:barrel_338"
+    }
+  ]
+}

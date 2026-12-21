@@ -1,0 +1,12 @@
+{
+  "id": "bolt_ar_t2_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: AR Bolt T2",
+    "zh_cn": "AR枪机T2蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

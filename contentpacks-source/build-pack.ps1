@@ -43,6 +43,14 @@ if ($pkgPath) { New-Item -ItemType Directory -Force -Path (Join-Path $temp $pkgP
 
 # 3. Copy MANIFEST + resources + entry classes
 Copy-Item $manifestPath (Join-Path $temp "META-INF/MANIFEST.MF")
+# 保证 manifest 以换行结尾：最后一行没有终止符时 jar 工具会静默丢掉该属性
+# （2026-12-18 实测：dev-feature-pack 源文件无尾 LF，jar cfm 把 Module-Entry 丢了，打包零警告）
+$mfTemp = Join-Path $temp "META-INF/MANIFEST.MF"
+$mfBytes = [System.IO.File]::ReadAllBytes($mfTemp)
+if ($mfBytes.Length -gt 0 -and $mfBytes[-1] -ne 0x0A) {
+    [System.IO.File]::AppendAllText($mfTemp, "`n")
+    Write-Output "  [manifest] 源文件缺尾换行，已补（否则 jar 会丢最后一个属性）"
+}
 $srcEntities = Join-Path $srcAbs "entities"
 if (Test-Path $srcEntities) {
     Copy-Item (Join-Path $srcEntities "*") (Join-Path $temp "entities/")

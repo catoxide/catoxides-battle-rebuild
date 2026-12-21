@@ -74,5 +74,14 @@
   "tech_tree_pack.tooltip.table_state.researching": "Researching: %s",
   "block.tech_tree_pack.research_table": "Research Table",
   "block.tech_tree_pack.stress_converter": "Stress Converter",
-  "itemGroup.tech_tree_pack:pack_tech_tree_pack": "Tech Tree"
+  "itemGroup.tech_tree_pack:pack_tech_tree_pack": "Tech Tree",
+  "tech_tree_pack.ui.mode.research": "Research mode",
+  "tech_tree_pack.ui.mode.print": "Print mode",
+  "tech_tree_pack.ui.btn.to.research": "To research",
+  "tech_tree_pack.ui.btn.to.print": "To print",
+  "tech_tree_pack.ui.btn.print": "Print blueprint",
+  "tech_tree_pack.msg.printed": "Blueprint printed",
+  "tech_tree_pack.msg.print_not_unlocked": "Node not researched yet; cannot print",
+  "tech_tree_pack.msg.no_blueprint": "No printable blueprint for this node",
+  "tech_tree_pack.msg.no_paper": "No paper in the delivery slot"
 }

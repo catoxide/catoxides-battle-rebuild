@@ -10,5 +10,13 @@
   "item.sagittarius.chest_upgrade_5x9": "箱子升级：5×9",
   "item.sagittarius.crafting_upgrade_3x3": "工作台升级：3×3",
   "item.sagittarius.inventory_upgrade_9x1": "背包升级：9×1",
-  "item.sagittarius.keep_upgrade_smithing_template": "保留升级锻造模板"
+  "item.sagittarius.keep_upgrade_smithing_template": "保留升级锻造模板",
+  "catoxidesbattlerebuild.configuration.section.container.overhaul.pack.common.toml": "容器大改",
+  "catoxidesbattlerebuild.configuration.section.container.overhaul.pack.common.toml.title": "容器大改",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials": "保留材料",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials.button": "保留材料",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials.ingotValues": "金属锭价值表（modid:item=数值）",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials.genericValues": "通用材料价值表（modid:item=数值）",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials.fallback": "兜底材料",
+  "containeroverhaul.smithing.keep_hint": "保留材料：%s"
 }

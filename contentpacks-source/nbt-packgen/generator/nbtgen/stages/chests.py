@@ -74,12 +74,13 @@ def _split_rel(rel):
     return parts[0], "/".join(parts[2:])[:-4]
 
 
-def _init(data_dir, tier_entries, mapping, index):
+def _init(data_dir, tier_entries, mapping, index, worth_map=None):
     _G["data_dir"] = Path(data_dir)
     _G["tiers"] = TierTable(tier_entries)
     _G["mapping"] = mapping
     _G["index"] = index
     _G["cache"] = {}
+    _G["worth_map"] = worth_map or {}
 
 
 def _work(rel):
@@ -97,7 +98,7 @@ def _work(rel):
         return None
 
     mapping = _G["mapping"]
-    tier, _, _ = _G["tiers"].match(ns, path)
+    tier, matched_key, _ = _G["tiers"].match(ns, path)
     unrated = tier is None
     t = tier_num(tier)
     nf = nbtio.load_bytes(raw)
@@ -123,7 +124,9 @@ def _work(rel):
         if mapping is None:
             details.append(item)
             continue
-        cls = mapping["table_class"].get(table)
+        cls = _G["worth_map"].get("%s|%s" % (matched_key, table))
+        if cls is None:
+            cls = mapping["table_class"].get(table)
         if cls is None:
             unmapped += 1
             item["status"] = "unmapped"
@@ -166,6 +169,19 @@ def run(cfg):
         report.log("箱子映射: %d 个原表 → 档位" % len(mapping["table_class"]))
     else:
         report.log("未提供 chests.mapping_file：只产出清单，不改 NBT")
+
+    worth_map = {}
+    if cc.get("worth_map_file"):
+        wm_path = Path(cc["worth_map_file"])
+        if wm_path.exists():
+            wm_data = jsonlen.loads(wm_path.read_text(encoding="utf-8"))
+            for k, v in (wm_data.get("building_table_class") or {}).items():
+                cls = CLASS_ALIASES.get(str(v).lower())
+                if cls:
+                    worth_map[k] = cls
+            report.log("per-(建筑,表) worth 映射: %d 条（优先于 chest_map 按表档）" % len(worth_map))
+        else:
+            report.log("worth_map_file 不存在: %s（回落 chest_map 按表档）" % wm_path)
 
     rels = [p.relative_to(data_dir).as_posix() for p in sorted(data_dir.rglob("*.nbt"))]
     index = original_index(cfg["mods_dir"])
@@ -212,13 +228,13 @@ def run(cfg):
 
     if workers > 1:
         with ProcessPoolExecutor(max_workers=workers, initializer=_init,
-                                 initargs=(str(data_dir), tiers.entries, mapping, index)) as ex:
+                                 initargs=(str(data_dir), tiers.entries, mapping, index, worth_map)) as ex:
             for i, res in enumerate(ex.map(_work, rels, chunksize=8)):
                 consume(res)
                 if i % 500 == 0:
                     print("  箱子进度 %d/%d" % (i, len(rels)), flush=True)
     else:
-        _init(str(data_dir), tiers.entries, mapping, index)
+        _init(str(data_dir), tiers.entries, mapping, index, worth_map)
         for rel in rels:
             consume(_work(rel))
 

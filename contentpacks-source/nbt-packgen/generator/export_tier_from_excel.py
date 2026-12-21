@@ -12,7 +12,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 HERE = Path(__file__).resolve().parent
-XLSX = HERE / "analysis" / "BUILDING_CALIBRATION_20261215_v2.xlsx"
+XLSX = HERE / "analysis" / "BUILDING_CALIBRATION_20261215_v3.xlsx"
 OUT = HERE / "inputs" / "building_tier.csv"
 
 

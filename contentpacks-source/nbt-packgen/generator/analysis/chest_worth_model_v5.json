@@ -1,0 +1,32 @@
+{
+ "chosen": "BASE（无交互）",
+ "features": [
+  "height_ratio",
+  "enclosure",
+  "local_density",
+  "centroid_dist",
+  "monster_dist",
+  "door_dist",
+  "count_norm"
+ ],
+ "weights": [
+  0.0,
+  -0.75,
+  0.0,
+  -0.25,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "bias": 1.0,
+ "t1": 0.5,
+ "t2": 1.5,
+ "grim_rows": 139,
+ "cv": 0.4460431654676259,
+ "in_sample": 0.5107913669064749,
+ "ctx_old_acc": 0.9505649717514124,
+ "base_cv": 0.4460431654676259,
+ "ext_cv": 0.41007194244604317,
+ "source": "1214 mod jars, grim-only fit"
+}

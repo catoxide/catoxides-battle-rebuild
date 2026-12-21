@@ -1,0 +1,12 @@
+{
+  "id": "bolt_hk_t2_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: HK Bolt T2",
+    "zh_cn": "HK枪机T2蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

@@ -23,6 +23,17 @@ import java.util.Optional;
  * <p>数据阶段验证只能证明 recipe JSON 解析成功；{@code matches}/{@code assemble} 的语义
  * 没有别的地方会检查。这里在 {@link ServerStartedEvent}（datapack 已加载）做一次合成级断言，
  * 失败时打 {@code FAILURES=n} —— {@code scripts/validate-game.ps1} 的 data 阶段会直接红。
+ *
+ * <p>2026-12-20 重做（D7 运行时材料规则）后的断言面：
+ * <ul>
+ *   <li>合成配方路线：铁剑（配方材料=铁锭）要铁锭不要钻石；钻石剑（配方无锭、有钻石）要钻石；</li>
+ *   <li><b>锻造配方路线</b>：下界合金剑 = 原版 smithing（下界合金锭+钻石剑）产物——
+ *       这条同时验证「锻造配方的材料能用公开 API 试探到」（SmithingTransformRecipe 不覆写
+ *       getIngredients()，走 isBaseIngredient/isAdditionIngredient 反查，运行时抓配方的前提）；</li>
+ *   <li>兜底路线：鞘翅没有任何配方 → 钻石；</li>
+ *   <li>资格路线： sticks（非耐久可附魔物品）不给打；</li>
+ *   <li>老纪律：已带保留不再匹配、模板是必需格、产物是原物品+keep。</li>
+ * </ul>
  */
 public final class KeepSmithingSelfTest {
 
@@ -64,12 +75,18 @@ public final class KeepSmithingSelfTest {
 
         Level level = server.overworld();
         ItemStack template = new ItemStack(templateItem);
-        ItemStack diamondSword = new ItemStack(Items.DIAMOND_SWORD);
         ItemStack diamond = new ItemStack(Items.DIAMOND);
-        ItemStack netheriteSword = new ItemStack(Items.NETHERITE_SWORD);
-        ItemStack netheriteIngot = new ItemStack(Items.NETHERITE_INGOT);
+        ItemStack ironIngot = new ItemStack(Items.IRON_INGOT);
 
-        // 兜底档：任意耐久物品 + 钻石
+        // —— 合成配方路线：铁剑 = 1 铁锭 + 2 木棍 → 第三格要价值最高的锭 = 铁锭 ——
+        ItemStack ironSword = new ItemStack(Items.IRON_SWORD);
+        check("iron sword + iron ingot matches",
+                recipe.matches(new SmithingRecipeInput(template, ironSword, ironIngot), level));
+        check("iron sword + diamond does NOT match",
+                !recipe.matches(new SmithingRecipeInput(template, ironSword, diamond), level));
+
+        // —— 合成配方无锭：钻石剑 = 2 钻石 + 木棍 → 通用材料兜底到钻石 ——
+        ItemStack diamondSword = new ItemStack(Items.DIAMOND_SWORD);
         check("diamond sword + diamond matches",
                 recipe.matches(new SmithingRecipeInput(template, diamondSword, diamond), level));
         ItemStack kept = recipe.assemble(
@@ -78,17 +95,26 @@ public final class KeepSmithingSelfTest {
         check("result has the keep enchantment", Soulbound.hasKeep(kept));
         check("result is a single item", kept.getCount() == 1);
 
-        // 高档：下界合金装备要下界合金锭；给钻石不匹配
+        // —— 锻造配方路线（运行时抓配方的关键验证）：下界合金剑 = 原版 smithing（下界合金锭+钻石剑）
+        //    → 第三格要下界合金锭。这条挂了 = 锻造配方的材料试探（isBase/isAdditionIngredient）失效。 ——
+        ItemStack netheriteSword = new ItemStack(Items.NETHERITE_SWORD);
+        ItemStack netheriteIngot = new ItemStack(Items.NETHERITE_INGOT);
         check("netherite sword + netherite ingot matches",
                 recipe.matches(new SmithingRecipeInput(template, netheriteSword, netheriteIngot), level));
         check("netherite sword + diamond does NOT match",
                 !recipe.matches(new SmithingRecipeInput(template, netheriteSword, diamond), level));
 
-        // 已经带「保留」：不允许再打一次
+        // —— 兜底路线：鞘翅没有任何合成/锻造配方 → 默认钻石 ——
+        check("elytra (no recipe) + diamond matches",
+                recipe.matches(new SmithingRecipeInput(template, new ItemStack(Items.ELYTRA), diamond), level));
+
+        // —— 资格路线：木棍不是耐久可附魔物品，不给打 ——
+        check("stick (not eligible) does NOT match",
+                !recipe.matches(new SmithingRecipeInput(template, new ItemStack(Items.STICK), diamond), level));
+
+        // —— 老纪律 ——
         check("already-keep base does NOT match",
                 !recipe.matches(new SmithingRecipeInput(template, kept, diamond), level));
-
-        // 模板是必需格
         check("missing template does NOT match",
                 !recipe.matches(new SmithingRecipeInput(ItemStack.EMPTY, diamondSword, diamond), level));
 
@@ -110,7 +136,8 @@ public final class KeepSmithingSelfTest {
     private static void report() {
         if (failures == 0) {
             LogManager.serverInfo(TAG,
-                    "pack self-test OK: %d checks (tiers, keep component, already-keep guard)", checks);
+                    "pack self-test OK: %d checks (runtime recipe materials, smithing route, fallback, eligibility, keep guard)",
+                    checks);
         } else {
             LogManager.serverError(TAG, "FAILURES=%d / %d keep-smithing checks failed", failures, checks);
         }

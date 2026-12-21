@@ -34,6 +34,8 @@ public final class TechNetwork {
                     TechNetwork::handleUnlock);
             registrar.playToServer(TechSubmitPayload.TYPE, TechSubmitPayload.CODEC,
                     TechNetwork::handleSubmit);
+            registrar.playToServer(TechPrintPayload.TYPE, TechPrintPayload.CODEC,
+                    TechNetwork::handlePrint);
             registrar.playToServer(TechResearchTargetPayload.TYPE, TechResearchTargetPayload.CODEC,
                     TechNetwork::handleResearchTarget);
         });
@@ -92,6 +94,34 @@ public final class TechNetwork {
                 case TOO_FAR -> message(player, "tech_tree_pack.msg.too_far");
                 case NO_TARGET -> message(player, "tech_tree_pack.msg.no_target");
                 case COMPLETE -> message(player, "tech_tree_pack.msg.research_complete");
+            }
+        });
+    }
+
+    private static void handlePrint(TechPrintPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            // 与 handleSubmit 同口径：交付槽在当前打开的菜单里；坐标以菜单为准，防止拿别处的槽付这张台子的账。
+            Container delivery = null;
+            if (player.containerMenu instanceof TechTreeMenu menu) {
+                if (!menu.tablePos().equals(payload.pos())) {
+                    message(player, "tech_tree_pack.msg.not_table");
+                    return;
+                }
+                delivery = menu.deliveryContainer();
+            }
+            TechService.PrintResult result =
+                    TechService.printBlueprint(player, payload.nodeId(), payload.pos(), delivery);
+            switch (result) {
+                case OK -> message(player, "tech_tree_pack.msg.printed");
+                case UNKNOWN_NODE -> message(player, "tech_tree_pack.msg.unknown");
+                case NOT_AT_TABLE -> message(player, "tech_tree_pack.msg.not_table");
+                case TOO_FAR -> message(player, "tech_tree_pack.msg.too_far");
+                case NODE_NOT_UNLOCKED -> message(player, "tech_tree_pack.msg.print_not_unlocked");
+                case NO_BLUEPRINT -> message(player, "tech_tree_pack.msg.no_blueprint");
+                case NO_PAPER -> message(player, "tech_tree_pack.msg.no_paper");
             }
         });
     }

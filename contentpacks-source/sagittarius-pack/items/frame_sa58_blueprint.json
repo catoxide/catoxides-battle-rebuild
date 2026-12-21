@@ -1,0 +1,12 @@
+{
+  "id": "frame_sa58_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: SA58 Frame",
+    "zh_cn": "SA58枪身蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

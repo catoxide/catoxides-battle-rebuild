@@ -23,6 +23,7 @@ import example.contentpack.containeroverhaul.client.CuriosAreaRenderer;
 import example.contentpack.containeroverhaul.client.EffectColumnShift;
 import example.contentpack.containeroverhaul.client.RecipeBookPanel;
 import example.contentpack.containeroverhaul.client.SidePanelLayout;
+import example.contentpack.containeroverhaul.client.SmithingKeepHintRenderer;
 import example.contentpack.containeroverhaul.client.SurvivalInventoryScreen;
 import example.contentpack.containeroverhaul.client.SurvivalMenuScreen;
 import example.contentpack.containeroverhaul.client.SurvivalMenuScreens;
@@ -82,7 +83,7 @@ public final class ContainerOverhaulPack implements ContentPack {
 
     @Override
     public String getVersion() {
-        return "0.3.0";
+        return "0.4.0";
     }
 
     @Override
@@ -97,7 +98,9 @@ public final class ContainerOverhaulPack implements ContentPack {
         context.registerItemsAndBlocksDeferred();
         LootChests.registerRegistries(context.getModEventBus());
         Soulbound.register(context.getModEventBus());
-        // 「保留」附魔的获取途径：锻造模板 + 阶梯材料（配方在 data/.../recipe/keep_upgrade_smithing.json）
+        // 「保留」附魔的获取途径：锻造模板 + 运行时材料规则（配方在 data/.../recipe/keep_upgrade_smithing.json；
+        // 材料 = base 物品第一层配方里价值最高的锭/通用材料/兜底，规则与价值表见 KeepMaterialRules + config）
+        KeepMaterialRules.bind(context.config("keep_materials"));
         KeepSmithing.register(context.getModEventBus());
         // 可升级箱子（命名空间 sagittarius）：方块 / 物品 / 方块实体 / 自定义菜单（0 格起 + 升级槽）
         UpgradableChests.register(context.getModEventBus());
@@ -121,6 +124,8 @@ public final class ContainerOverhaulPack implements ContentPack {
             CreativeInventorySlots.install();
             UpgradableChestClient.register(context.getModEventBus());
             ContainerUiRenderer.init();
+            // 锻造台「保留材料」提示：base 有资格时屏上画「保留材料：X」（动态材料规则的配套）
+            SmithingKeepHintRenderer.init();
             SidePanelLayout.register();
             ContainerCut.register();
             // 合成块与 Curios 无关：生存菜单上一直在（Q2 拆块），F8 可拖

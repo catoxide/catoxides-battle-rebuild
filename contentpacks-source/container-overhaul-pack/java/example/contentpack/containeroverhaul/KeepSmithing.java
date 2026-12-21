@@ -9,16 +9,17 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 「保留」附魔的锻造获取途径：模板 + 阶梯材料。
+ * 「保留」附魔的锻造获取途径：模板 + 运行时材料规则。
  *
  * <p>附魔本体（{@code container-overhaul-pack:keep}）不可从附魔台/交易/战利品获得；
- * 唯一应用方式是锻造台里的自定义配方 {@link KeepSmithingRecipe}。配方按 base 物品
- * 命中<b>第一个</b> cost 档：高价值物品（下界合金装备 / 鞘翅 / 三叉戟 / 重锤）要下界合金锭，
- * 其余任意耐久物品要钻石。模板本身按原版一次性消耗。
+ * 唯一应用方式是锻造台里的自定义配方 {@link KeepSmithingRecipe}。2026-12-20 重做（D7）：
+ * 第三格材料不再静态写档，由 {@link KeepMaterialRules} 运行时抓活配方注册表现算——
+ * base 物品第一层配方里价值最高的金属锭 ＞ 价值最高的通用材料 ＞ 兜底（默认钻石）。
+ * 资格（工具/装备/饰品）由 {@code container-overhaul-pack:keep_base} 标签把住，
+ * 价值表是 HOT 配置 {@code keep_materials}（声明在包根 {@code config-declarations.json}）。
  *
  * <p>本类只负责注册 recipe serializer；配方内容在
- * {@code data/container-overhaul-pack/recipe/keep_upgrade_smithing.json}，
- * 高档标签在 {@code data/container-overhaul-pack/tags/item/keep_cost/high.json}。
+ * {@code data/container-overhaul-pack/recipe/keep_upgrade_smithing.json}。
  */
 public final class KeepSmithing {
 

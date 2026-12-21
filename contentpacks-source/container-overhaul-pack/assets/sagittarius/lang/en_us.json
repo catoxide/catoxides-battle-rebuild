@@ -10,5 +10,13 @@
   "item.sagittarius.chest_upgrade_5x9": "Chest Upgrade: 5x9",
   "item.sagittarius.crafting_upgrade_3x3": "Crafting Upgrade: 3x3",
   "item.sagittarius.inventory_upgrade_9x1": "Inventory Upgrade: 9x1",
-  "item.sagittarius.keep_upgrade_smithing_template": "Keep Upgrade Smithing Template"
+  "item.sagittarius.keep_upgrade_smithing_template": "Keep Upgrade Smithing Template",
+  "catoxidesbattlerebuild.configuration.section.container.overhaul.pack.common.toml": "Container Overhaul",
+  "catoxidesbattlerebuild.configuration.section.container.overhaul.pack.common.toml.title": "Container Overhaul",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials": "Keep Materials",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials.button": "Keep Materials",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials.ingotValues": "Metal ingot values (modid:item=value)",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials.genericValues": "Generic material values (modid:item=value)",
+  "catoxidesbattlerebuild.configuration.container-overhaul-pack.keep_materials.keep_materials.fallback": "Fallback material",
+  "containeroverhaul.smithing.keep_hint": "Keep material: %s"
 }

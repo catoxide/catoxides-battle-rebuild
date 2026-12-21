@@ -78,6 +78,8 @@ def load(path, overrides=None):
     chests = cfg.get("chests") or {}
     if chests.get("mapping_file"):
         chests["mapping_file"] = str(resolve(chests["mapping_file"]))
+    if chests.get("worth_map_file"):
+        chests["worth_map_file"] = str(resolve(chests["worth_map_file"]))
     cfg["chests"] = chests
     if overrides:
         cfg = _merge(cfg, overrides)

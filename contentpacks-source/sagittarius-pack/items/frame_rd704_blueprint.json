@@ -1,0 +1,12 @@
+{
+  "id": "frame_rd704_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: RD704 Frame",
+    "zh_cn": "RD704枪身蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

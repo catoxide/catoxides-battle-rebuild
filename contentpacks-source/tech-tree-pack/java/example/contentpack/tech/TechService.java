@@ -14,6 +14,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -244,6 +245,53 @@ public final class TechService {
         lastTable.put(player.getUUID(), context);
         sync(player, context);
         return Math.min(consume, (accepted + value - 1) / value);
+    }
+
+    // ==================== 打印模式（蓝图打印） ====================
+
+    /**
+     * 打印模式：交付槽消耗 1 张纸，发放所选节点对应的蓝图/钻头（{@link TechNode#printOutput()}）。
+     *
+     * <p>门槛（D8）：节点必须<b>已研发（已解锁）</b>；节点必须有可打印输出（ammo 等没有）。
+     * 模式是客户端状态，服务端只校验「物品种类 ↔ 动作 ↔ 节点状态」，不信任客户端模式标签：
+     * 交付槽只认纸、一次按压只消耗一张、全部校验通过后才扣。
+     */
+    public static PrintResult printBlueprint(ServerPlayer player, String nodeId, BlockPos tablePos,
+                                             @Nullable Container delivery) {
+        TableCheck check = checkTable(player, tablePos);
+        if (check == TableCheck.NOT_A_TABLE) {
+            return PrintResult.NOT_AT_TABLE;
+        }
+        if (check == TableCheck.TOO_FAR) {
+            return PrintResult.TOO_FAR;
+        }
+        TechNode node = tree.node(nodeId);
+        if (node == null) {
+            return PrintResult.UNKNOWN_NODE;
+        }
+        if (!isUnlocked(player, nodeId)) {
+            return PrintResult.NODE_NOT_UNLOCKED;
+        }
+        ResourceLocation output = node.printOutput();
+        Item item = output == null ? null : TechItems.resolve(output);
+        if (item == null) {
+            if (output != null) {
+                LogManager.serverWarn(TAG, "打印输出物品不存在: %s（节点 %s）", output, nodeId);
+            }
+            return PrintResult.NO_BLUEPRINT;
+        }
+        if (delivery == null) {
+            return PrintResult.NOT_AT_TABLE;
+        }
+        ItemStack stack = delivery.getItem(0);
+        if (!stack.is(Items.PAPER)) {
+            return PrintResult.NO_PAPER;
+        }
+        stack.shrink(1);
+        delivery.setChanged();
+        ItemReturns.give(player, new ItemStack(item));
+        sync(player);
+        return PrintResult.OK;
     }
 
     // ==================== 科技点 ====================
@@ -825,5 +873,15 @@ public final class TechService {
         MISSING_REQUIREMENT,
         NOT_AT_TABLE,
         TOO_FAR
+    }
+
+    public enum PrintResult {
+        OK,
+        UNKNOWN_NODE,
+        NOT_AT_TABLE,
+        TOO_FAR,
+        NODE_NOT_UNLOCKED,
+        NO_BLUEPRINT,
+        NO_PAPER
     }
 }

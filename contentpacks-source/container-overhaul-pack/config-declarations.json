@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "configs": [
+    {
+      "id": "keep_materials",
+      "scope": "COMMON",
+      "file": "container-overhaul-pack-common",
+      "defaultTier": "HOT",
+      "sections": [
+        {
+          "key": "keep_materials",
+          "values": [
+            {
+              "key": "ingotValues",
+              "type": "string_list",
+              "default": [
+                "minecraft:netherite_ingot=100",
+                "legendary_monsters:enderitium_ingot=96",
+                "iceandfire:dragonsteel_fire_ingot=94",
+                "iceandfire:dragonsteel_ice_ingot=94",
+                "iceandfire:dragonsteel_lightning_ingot=94",
+                "iceandfire:ghost_ingot=92",
+                "mythicmetals:adamantite_ingot=90",
+                "mythicmetals:durasteel_ingot=89",
+                "mythicmetals:stormyx_ingot=88",
+                "mythicmetals:celestium_ingot=86",
+                "mythicmetals:prometheum_ingot=84",
+                "mythicmetals:metallurgium_ingot=83",
+                "mythicmetals:orichalcum_ingot=82",
+                "mythicmetals:runite_ingot=80",
+                "mythicmetals:kyber_ingot=78",
+                "mythicmetals:mythril_ingot=76",
+                "mythicmetals:quadrillum_ingot=74",
+                "mythicmetals:banglum_ingot=72",
+                "mythicmetals:palladium_ingot=70",
+                "mythicmetals:osmium_ingot=68",
+                "mythicmetals:carmot_ingot=66",
+                "mythicmetals:aquarium_ingot=64",
+                "mythicmetals:bronze_ingot=62",
+                "gobber2:gobber2_ingot_nether=60",
+                "gobber2:gobber2_ingot_end=59",
+                "gobber2:gobber2_ingot=58",
+                "cataclysm:ancient_metal_ingot=56",
+                "cataclysm:witherite_ingot=54",
+                "cataclysm:cursium_ingot=52",
+                "cataclysm:ignitium_ingot=50",
+                "cataclysm:black_steel_ingot=48",
+                "createbigcannons:nethersteel_ingot=44",
+                "createbigcannons:steel_ingot=42",
+                "createbigcannons:cast_iron_ingot=40",
+                "createbigcannons:bronze_ingot=38",
+                "createaddition:electrum_ingot=36",
+                "create:brass_ingot=34",
+                "iceandfire:silver_ingot=32",
+                "legendary_monsters:molten_metal_ingot=30",
+                "let_it_walk:klaxium_ingot=28",
+                "create:zinc_ingot=26",
+                "minecraft:gold_ingot=24",
+                "minecraft:iron_ingot=20",
+                "minecraft:copper_ingot=10"
+              ],
+              "tier": "HOT",
+              "comment": [
+                "「保留」材料规则：金属锭价值表，格式 \"modid:item=数值\"（越大越值钱）。",
+                "打保留时第三格要放该物品合成配方里价值最高的金属锭；表外物品不参与。",
+                "⚠ 当前数值是 2026-12-20 扫描报告（.scratch/keep-recipe-scan）的草案排序，推算、待人定稿。",
+                "Keep material rule: metal ingot value table, format \"modid:item=value\" (higher = pricier).",
+                "Applying keep requires the priciest ingot from the target item's recipe; unlisted items never match."
+              ]
+            },
+            {
+              "key": "genericValues",
+              "type": "string_list",
+              "default": [
+                "minecraft:nether_star=70",
+                "minecraft:diamond=50",
+                "minecraft:emerald=45"
+              ],
+              "tier": "HOT",
+              "comment": [
+                "「通用材料」价值表：配方里没有金属锭时，取这里价值最高的通用材料；格式同上。",
+                "清单本身是 2026-12-20 的保守草案（只有原版三件高价值材料），扩不扩、扩哪些待人定。",
+                "Generic material value table: used when the recipe has no metal ingot. List is a conservative draft."
+              ]
+            },
+            {
+              "key": "fallback",
+              "type": "string",
+              "default": "minecraft:diamond",
+              "tier": "HOT",
+              "comment": [
+                "兜底材料：物品没有任何可用配方（枪、loot-only 物品等）或配方材料全不在表里时，第三格要放的物品。",
+                "Fallback material when the item has no usable recipe or none of its materials are listed."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "frame_ks1_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: KS-1 Frame",
+    "zh_cn": "KS-1枪身蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}
