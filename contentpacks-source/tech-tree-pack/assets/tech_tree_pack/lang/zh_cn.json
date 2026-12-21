@@ -74,5 +74,14 @@
   "tech_tree_pack.tooltip.table_state.researching": "正在研究：%s",
   "block.tech_tree_pack.research_table": "研究台",
   "block.tech_tree_pack.stress_converter": "应力研究转换器",
-  "itemGroup.tech_tree_pack:pack_tech_tree_pack": "科技树"
+  "itemGroup.tech_tree_pack:pack_tech_tree_pack": "科技树",
+  "tech_tree_pack.ui.mode.research": "研究模式",
+  "tech_tree_pack.ui.mode.print": "打印模式",
+  "tech_tree_pack.ui.btn.to.research": "切到研究",
+  "tech_tree_pack.ui.btn.to.print": "切到打印",
+  "tech_tree_pack.ui.btn.print": "打印蓝图",
+  "tech_tree_pack.msg.printed": "蓝图已打印",
+  "tech_tree_pack.msg.print_not_unlocked": "该节点尚未研发，不能打印",
+  "tech_tree_pack.msg.no_blueprint": "该节点没有可打印的蓝图",
+  "tech_tree_pack.msg.no_paper": "交付槽里没有纸"
 }

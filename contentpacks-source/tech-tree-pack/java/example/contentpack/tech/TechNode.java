@@ -60,4 +60,29 @@ public record TechNode(
         researchCost = Math.max(0, researchCost);
         researchItems = researchItems == null ? List.of() : List.copyOf(researchItems);
     }
+
+    /**
+     * 可打印输出物品（研究台「打印模式」发放的物品；门槛 = 节点已研发/已解锁）。
+     *
+     * <p>推导约定（现行枪械部件蓝图/钻头命名；本包 MANIFEST 已硬依赖 sagittarius-pack）：
+     * <ul>
+     *   <li>guns 页 → 奖励物品（如 {@code sagittarius:frame_ak74}）同命名空间 + {@code _blueprint}；</li>
+     *   <li>bolts 页 → 图标同命名空间 + {@code _blueprint}；</li>
+     *   <li>barrels 页 → 图标同命名空间 + {@code _drill}；</li>
+     *   <li>其它页（ammo 等）无可打印输出（null）。</li>
+     * </ul>
+     * 命名空间跟着数据走（奖励/图标自带），不硬编码。树数据改命名时本方法与物品生成器同步改。
+     */
+    public ResourceLocation printOutput() {
+        return switch (page) {
+            case "guns" -> rewards.isEmpty() ? null : withSuffix(rewards.get(0).item(), "_blueprint");
+            case "bolts" -> icon == null ? null : withSuffix(icon, "_blueprint");
+            case "barrels" -> icon == null ? null : withSuffix(icon, "_drill");
+            default -> null;
+        };
+    }
+
+    private static ResourceLocation withSuffix(ResourceLocation base, String suffix) {
+        return ResourceLocation.fromNamespaceAndPath(base.getNamespace(), base.getPath() + suffix);
+    }
 }

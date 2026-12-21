@@ -18,6 +18,7 @@ import example.contentpack.tech.client.layout.TechLayoutEdits;
 import example.contentpack.tech.client.layout.TechLayoutEdits.DividerMode;
 import example.contentpack.tech.client.layout.TechLayoutLoader;
 import example.contentpack.tech.client.layout.TechLayoutStore;
+import example.contentpack.tech.network.TechPrintPayload;
 import example.contentpack.tech.network.TechResearchTargetPayload;
 import example.contentpack.tech.network.TechStateRequestPayload;
 import example.contentpack.tech.network.TechSubmitPayload;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -181,6 +183,10 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
     private UiRect delivery;
     private UiRect targetButton;
     private UiRect unlockButton;
+    /** 交付框双模式（D7/D8）：false = 研究模式（券→进度），true = 打印模式（纸→蓝图）。纯客户端状态，服务端不认。 */
+    private boolean printMode;
+    private UiRect modeToggleBtn;
+    private UiRect printBtn;
 
     /** 当前求解用的树；拖拽期间用 {@link #layoutOverride} 覆盖 store。 */
     private LayoutNode layoutTree;
@@ -276,6 +282,21 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
                 : new UiRect(progress.x() + BUTTON_INSET,
                         progress.y() + Math.max(22, progress.height() - UNLOCK_BUTTON_H - 4),
                         Math.max(0, progress.width() - BUTTON_INSET * 2), UNLOCK_BUTTON_H);
+
+        // 交付框双模式按钮（D8）：切换钮 + 打印钮，放在交付槽右侧（原提示文字位），同一行。
+        modeToggleBtn = null;
+        printBtn = null;
+        if (delivery != null && delivery.width() >= 120) {
+            int bx = delivery.x() + BUTTON_INSET + SLOT_CELL + 6;
+            int by = delivery.y() + 12;
+            int bh = 14;
+            int toggleW = 54;
+            int printW = delivery.x() + delivery.width() - 4 - (bx + toggleW + 4);
+            if (printW >= 40) {
+                modeToggleBtn = new UiRect(bx, by, toggleW, bh);
+                printBtn = new UiRect(bx + toggleW + 4, by, printW, bh);
+            }
+        }
 
         positionSlots();
 
@@ -1489,13 +1510,40 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
             return;
         }
         fillPanel(graphics, delivery);
-        graphics.drawString(font, tr("tech_tree_pack.ui.delivery"),
+        // 模式化标签（D7）：研究模式 / 打印模式；原来的长提示文字位让给两个按钮。
+        graphics.drawString(font, printMode
+                        ? tr("tech_tree_pack.ui.mode.print")
+                        : tr("tech_tree_pack.ui.mode.research"),
                 delivery.x() + BUTTON_INSET, delivery.y() + 2, TEXT_DIM, false);
-        int tx = delivery.x() + BUTTON_INSET + SLOT_CELL + 6;
-        int tw = delivery.x() + delivery.width() - tx - 4;
-        graphics.drawString(font, font.plainSubstrByWidth(
-                        tr("tech_tree_pack.ui.delivery_hint"), Math.max(0, tw)),
-                tx, delivery.y() + 14, TEXT_DIM, false);
+        if (modeToggleBtn != null) {
+            drawButton(graphics, modeToggleBtn.x(), modeToggleBtn.y(), modeToggleBtn.width(),
+                    modeToggleBtn.height(), BUTTON_ENABLED,
+                    tr(printMode ? "tech_tree_pack.ui.btn.to.research"
+                            : "tech_tree_pack.ui.btn.to.print"),
+                    0xFFFFFFFF);
+        }
+        if (printBtn != null) {
+            boolean ready = canPrint();
+            drawButton(graphics, printBtn.x(), printBtn.y(), printBtn.width(), printBtn.height(),
+                    ready ? BUTTON_ENABLED : BUTTON_DISABLED,
+                    tr("tech_tree_pack.ui.btn.print"),
+                    ready ? 0xFFFFFFFF : TEXT);
+        }
+    }
+
+    /**
+     * 打印钮可用性（客户端预判，服务端 {@code TechService.printBlueprint} 重校验）：
+     * 所选节点已研发 + 有可打印输出且物品已注册 + 交付槽里有纸。
+     */
+    private boolean canPrint() {
+        if (selected == null || !TechClientState.isUnlocked(selected.id())) {
+            return false;
+        }
+        ResourceLocation output = selected.printOutput();
+        if (output == null || TechItems.resolve(output) == null) {
+            return false;
+        }
+        return TechCost.count(menu.deliveryContainer(), Items.PAPER) >= 1;
     }
 
     /** 所有可见槽的 18×18 底框：原版 renderSlot 只画物品，格底由屏自己补。 */
@@ -1622,6 +1670,18 @@ public final class TechTreeScreen extends AbstractContainerScreen<TechTreeMenu> 
         }
         if (button != 0) {
             return super.mouseClicked(mouseX, mouseY, button);
+        }
+        // 交付框双模式按钮（D8）：切换钮纯客户端；打印钮发服务端（服务端重校验解锁/纸/输出）。
+        if (modeToggleBtn != null && modeToggleBtn.contains(mouseX, mouseY)) {
+            printMode = !printMode;
+            return true;
+        }
+        if (printBtn != null && printBtn.contains(mouseX, mouseY)) {
+            if (selected != null && TechClientState.boundPos() != null) {
+                PacketDistributor.sendToServer(new TechPrintPayload(
+                        selected.id(), TechClientState.boundPos()));
+            }
+            return true;
         }
         UiRect collapse = collapseButtonRect();
         if (collapse != null && collapse.contains(mouseX, mouseY)) {
