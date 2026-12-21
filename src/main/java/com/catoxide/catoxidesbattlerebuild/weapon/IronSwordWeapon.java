@@ -116,8 +116,10 @@ public class IronSwordWeapon extends Item implements ICustomModelItem {
         ItemAnimatable animatable = getRenderInstance(stack, level, context);
         var controller = animatable.getAnimController();
 
-        for (var layer : controller.getLayers().values()) {
-            for (var anim : layer.getAnimations()) {
+        // 快照遍历，不碰活 CHM：与 crash-2026-12-18_21.45.43 同暴露面类（遍历 × 并发结构修改），
+        // 且本方法紧接着 enter()+playAnimation()（同帧写）。发布物访问器来自 spark-core catoxide.3+（46c0b7b）。
+        for (var layer : controller.getLayerSnapshot()) {
+            for (var anim : layer.getSnapshot().getFlat()) {
                 if (animName.equals(anim.getAnimIndex().getName())) {
                     return;
                 }
