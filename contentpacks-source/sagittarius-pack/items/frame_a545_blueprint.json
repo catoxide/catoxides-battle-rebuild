@@ -1,0 +1,12 @@
+{
+  "id": "frame_a545_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: A-545 Frame",
+    "zh_cn": "A-545枪身蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

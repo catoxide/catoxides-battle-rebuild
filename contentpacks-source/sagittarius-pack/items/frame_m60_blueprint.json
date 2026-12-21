@@ -1,0 +1,12 @@
+{
+  "id": "frame_m60_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: M60 Frame",
+    "zh_cn": "M60枪身蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

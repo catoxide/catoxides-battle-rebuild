@@ -1,0 +1,12 @@
+{
+  "id": "bolt_nr_t5_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: NR Bolt T5",
+    "zh_cn": "NR枪机T5蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

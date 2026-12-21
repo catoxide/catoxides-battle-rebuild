@@ -1,0 +1,12 @@
+{
+  "id": "frame_am17_blueprint",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Blueprint: AM17 Frame",
+    "zh_cn": "AM17枪身蓝图"
+  },
+  "stackSize": 1,
+  "rarity": "common",
+  "creative": true,
+  "fireResistant": false
+}

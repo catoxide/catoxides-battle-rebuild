@@ -1,0 +1,12 @@
+{
+  "id": "barrel_58mm_drill",
+  "namespace": "sagittarius",
+  "lang": {
+    "en_us": "Drill: 5.8mm Barrel",
+    "zh_cn": "5.8mm枪管钻头"
+  },
+  "stackSize": 1,
+  "rarity": "uncommon",
+  "creative": true,
+  "fireResistant": false
+}

@@ -1,0 +1,16 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "sagittarius:barrel_1143mm_drill"
+    }
+  ],
+  "results": [
+    {
+      "id": "sagittarius:barrel_1143mm"
+    }
+  ]
+}

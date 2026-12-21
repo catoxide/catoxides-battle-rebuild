@@ -1,0 +1,94 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "createbigcannons:steel_ingot"
+  },
+  "loops": 1,
+  "transitional_item": {
+    "id": "createbigcannons:steel_ingot"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "createbigcannons:steel_ingot"
+        },
+        {
+          "item": "sagittarius:bolt_hk_t3_blueprint"
+        }
+      ],
+      "results": [
+        {
+          "id": "createbigcannons:steel_ingot"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "createbigcannons:steel_ingot"
+        }
+      ],
+      "results": [
+        {
+          "id": "createbigcannons:steel_ingot"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "createbigcannons:steel_ingot"
+        },
+        {
+          "item": "createbigcannons:recoil_spring"
+        }
+      ],
+      "results": [
+        {
+          "id": "createbigcannons:steel_ingot"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "createbigcannons:steel_ingot"
+        },
+        {
+          "item": "createdieselgenerators:engine_piston"
+        }
+      ],
+      "results": [
+        {
+          "id": "createbigcannons:steel_ingot"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "createbigcannons:steel_ingot"
+        },
+        {
+          "item": "createbigcannons:steel_scrap"
+        }
+      ],
+      "results": [
+        {
+          "id": "createbigcannons:steel_ingot"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "sagittarius:bolt_hk_t3"
+    }
+  ]
+}
