@@ -1,0 +1,35 @@
+{
+ "chosen": "EXT（+双峰交互）",
+ "features": [
+  "height_ratio",
+  "enclosure",
+  "local_density",
+  "centroid_dist",
+  "monster_dist",
+  "door_dist",
+  "count_norm",
+  "exposed_high",
+  "hidden_sealed"
+ ],
+ "weights": [
+  0.0,
+  -0.5,
+  -0.25,
+  -0.25,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.25,
+  0.75
+ ],
+ "bias": 0.75,
+ "t1": 0.7000000000000001,
+ "t2": 1.5,
+ "base_gen": 0.37410071942446044,
+ "ext_gen": 0.37410071942446044,
+ "base_in_sample": 0.8559622195985832,
+ "ext_in_sample": 0.8559622195985832,
+ "n_rows": 847,
+ "source": "1214 mod jars (pre-migration originals)"
+}

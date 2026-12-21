@@ -1,0 +1,76 @@
+{
+ "chosen": "EXT（+exposed_high/hidden_sealed 双峰交互）",
+ "features": [
+  "height_ratio",
+  "enclosure",
+  "local_density",
+  "centroid_dist",
+  "monster_dist",
+  "door_dist",
+  "count_norm",
+  "exposed_high",
+  "hidden_sealed"
+ ],
+ "weights": [
+  1.75,
+  -1.5,
+  0.0,
+  0.25,
+  0.25,
+  1.75,
+  -1.25,
+  0.25,
+  0.0,
+  0.0
+ ],
+ "bias": 1.0,
+ "t1": 0.5,
+ "t2": 1.5,
+ "base_variant": {
+  "label": "BASE（无交互）",
+  "w": [
+   1.75,
+   -1.75,
+   0.0,
+   0.25,
+   1.25,
+   2.0,
+   -1.25,
+   0.0
+  ],
+  "bias": 1.0,
+  "t1": 0.9,
+  "t2": 2.1,
+  "gen_acc": 0.26277372262773724,
+  "in_sample": 0.5628415300546448,
+  "grim_in_sample": 0.5255474452554745,
+  "n_fit": 46,
+  "n_test": 137,
+  "n_rows": 183
+ },
+ "ext_variant": {
+  "label": "EXT（+exposed_high/hidden_sealed 双峰交互）",
+  "w": [
+   1.75,
+   -1.5,
+   0.0,
+   0.25,
+   0.25,
+   1.75,
+   -1.25,
+   0.25,
+   0.0,
+   0.0
+  ],
+  "bias": 1.0,
+  "t1": 0.5,
+  "t2": 1.5,
+  "gen_acc": 0.26277372262773724,
+  "in_sample": 0.5409836065573771,
+  "grim_in_sample": 0.48905109489051096,
+  "n_fit": 46,
+  "n_test": 137,
+  "n_rows": 183
+ },
+ "n_rows": 183
+}
