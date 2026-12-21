@@ -9,8 +9,10 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
@@ -19,7 +21,9 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -30,68 +34,48 @@ import java.util.Optional;
  * 通过 {@code RecipeType.SMITHING} 收集配方并调用 {@link #assemble}，因此配方照样出现在
  * 原版锻造台里，不需要改菜单。
  *
- * <p>阶梯成本：{@code costs} 按顺序匹配 base，<b>第一个</b>命中的档位决定第三格要放什么。
- * 高档放前面、兜底放最后（例如高价值 → 下界合金锭，其余耐久物品 → 钻石）。
- * 已经带「保留」的物品不再匹配，避免白吞模板和材料。
+ * <p><b>材料规则（2026-12-20 重做，D7）</b>：第三格要放什么不再由配方 JSON 静态写死，
+ * 而是 {@link KeepMaterialRules} <b>运行时抓活配方注册表</b>现算——base 物品第一层配方里
+ * 价值最高的金属锭 ＞ 价值最高的通用材料 ＞ 兜底（默认钻石）。被删/被换原料/死引用/KubeJS
+ * 动态改动的配方天然排除（活注册表里没有或已是改后形态）。资格由 {@code base} 标签把住
+ * （工具/装备/饰品；当前 = {@code container-overhaul-pack:keep_base}，内容 = 全部耐久可附魔物品）。
+ *
+ * <p>已经带「保留」的物品不再匹配，避免白吞模板和材料。
+ *
+ * <p>缓存纪律：{@link #recipeCache} 按物品存「产出它的第一层配方列表」，
+ * 挂在配方实例上——datapack reload 会重建配方实例，缓存随之作废，不需要手动失效。
+ * 价值表是 HOT 配置，每次 matches 现读（选择步骤便宜，贵的那步已被缓存挡住）。
  */
 public final class KeepSmithingRecipe implements SmithingRecipe {
 
     private final Ingredient template;
-    private final List<Cost> costs;
+    private final Ingredient base;
 
-    public KeepSmithingRecipe(Ingredient template, List<Cost> costs) {
+    /** item → 产出该物品的第一层配方列表（懒收集；配方实例随 reload 重建 = 缓存自然失效）。 */
+    private final Map<Item, List<Recipe<?>>> recipeCache = new HashMap<>();
+
+    public KeepSmithingRecipe(Ingredient template, Ingredient base) {
         this.template = template;
-        this.costs = List.copyOf(costs);
-    }
-
-    /** 单档成本：命中 {@code base} 时，第三格必须是 {@code addition}。 */
-    public record Cost(Ingredient base, Ingredient addition) {
-
-        private static final Codec<Cost> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Ingredient.CODEC.fieldOf("base").forGetter(Cost::base),
-                Ingredient.CODEC.fieldOf("addition").forGetter(Cost::addition)
-        ).apply(instance, Cost::new));
-
-        private static final StreamCodec<RegistryFriendlyByteBuf, Cost> STREAM_CODEC = new StreamCodec<>() {
-            @Override
-            public Cost decode(RegistryFriendlyByteBuf buf) {
-                Ingredient base = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
-                Ingredient addition = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
-                return new Cost(base, addition);
-            }
-
-            @Override
-            public void encode(RegistryFriendlyByteBuf buf, Cost cost) {
-                Ingredient.CONTENTS_STREAM_CODEC.encode(buf, cost.base());
-                Ingredient.CONTENTS_STREAM_CODEC.encode(buf, cost.addition());
-            }
-        };
+        this.base = base;
     }
 
     private static final MapCodec<KeepSmithingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Ingredient.CODEC.fieldOf("template").forGetter(KeepSmithingRecipe::template),
-            Cost.CODEC.listOf().fieldOf("costs").forGetter(KeepSmithingRecipe::costs)
+            Ingredient.CODEC.fieldOf("base").forGetter(KeepSmithingRecipe::base)
     ).apply(instance, KeepSmithingRecipe::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, KeepSmithingRecipe> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public KeepSmithingRecipe decode(RegistryFriendlyByteBuf buf) {
             Ingredient template = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
-            int count = buf.readVarInt();
-            List<Cost> costs = new ArrayList<>(count);
-            for (int i = 0; i < count; i++) {
-                costs.add(Cost.STREAM_CODEC.decode(buf));
-            }
-            return new KeepSmithingRecipe(template, costs);
+            Ingredient base = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
+            return new KeepSmithingRecipe(template, base);
         }
 
         @Override
         public void encode(RegistryFriendlyByteBuf buf, KeepSmithingRecipe recipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.template);
-            buf.writeVarInt(recipe.costs.size());
-            for (Cost cost : recipe.costs) {
-                Cost.STREAM_CODEC.encode(buf, cost);
-            }
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.base);
         }
     };
 
@@ -99,8 +83,8 @@ public final class KeepSmithingRecipe implements SmithingRecipe {
         return this.template;
     }
 
-    public List<Cost> costs() {
-        return this.costs;
+    public Ingredient base() {
+        return this.base;
     }
 
     @Override
@@ -108,12 +92,32 @@ public final class KeepSmithingRecipe implements SmithingRecipe {
         if (input.base().isEmpty() || input.addition().isEmpty() || !this.template.test(input.template())) {
             return false;
         }
-        // 已经带「保留」：再打一次只会白耗模板 + 材料，直接不匹配。
-        if (Soulbound.hasKeep(input.base())) {
-            return false;
+        Optional<ItemStack> required = hintFor(input.base(), level);
+        return required.isPresent() && required.get().getItem() == input.addition().getItem();
+    }
+
+    /**
+     * 客户端提示入口（2026-12-21，人拍板：锻造台屏幕叠加）：base 物品有资格且没带保留时，
+     * 返回第三格必须放的材料；不资格/已保留/空物品返回 empty。
+     *
+     * <p>与 {@link #matches} 同一套资格判定、同一份配方缓存、同一套价值表——提示与真实
+     * 判定永远一致（不会出现「提示说放铁锭、实际要钻石」）。客户端渲染器见
+     * {@code client/SmithingKeepHintRenderer}。
+     */
+    public Optional<ItemStack> hintFor(ItemStack base, Level level) {
+        if (base.isEmpty() || !this.base.test(base) || Soulbound.hasKeep(base)) {
+            return Optional.empty();
         }
-        Cost cost = costFor(input.base());
-        return cost != null && cost.addition().test(input.addition());
+        return KeepMaterialRules.requiredAddition(producingRecipesFor(base.getItem(), level));
+    }
+
+    private List<Recipe<?>> producingRecipesFor(Item item, Level level) {
+        return recipeCache.computeIfAbsent(item,
+                key -> {
+                    List<Recipe<?>> collected = new ArrayList<>();
+                    KeepMaterialRules.collectProducingRecipes(key, level, collected);
+                    return collected;
+                });
     }
 
     @Override
@@ -125,16 +129,8 @@ public final class KeepSmithingRecipe implements SmithingRecipe {
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
-        // 只用于配方展示：取第一档 base 的第一个物品做样例。
-        for (Cost cost : this.costs) {
-            for (ItemStack sample : cost.base().getItems()) {
-                if (!sample.isEmpty()) {
-                    ItemStack result = sample.copyWithCount(1);
-                    applyKeep(result, registries);
-                    return result;
-                }
-            }
-        }
+        // 动态材料规则没有「固定样例产物」：第三格材料随 base 物品的配方而变。
+        // 只用于配方展示的地方拿 EMPTY（本配方不进配方书，展示面为零）。
         return ItemStack.EMPTY;
     }
 
@@ -145,61 +141,32 @@ public final class KeepSmithingRecipe implements SmithingRecipe {
 
     @Override
     public boolean isBaseIngredient(ItemStack stack) {
-        for (Cost cost : this.costs) {
-            if (cost.base().test(stack)) {
-                return true;
-            }
-        }
-        return false;
+        return this.base.test(stack);
     }
 
     @Override
     public boolean isAdditionIngredient(ItemStack stack) {
-        for (Cost cost : this.costs) {
-            if (cost.addition().test(stack)) {
-                return true;
-            }
-        }
-        return false;
+        // 材料是运行时算的：凡是「可能是合法第三格」的物品（价值表全体 + 兜底）都认。
+        return KeepMaterialRules.isPossibleAddition(stack);
     }
 
     @Override
     public boolean isIncomplete() {
-        if (this.template.hasNoItems() || this.costs.isEmpty()) {
-            return true;
-        }
-        for (Cost cost : this.costs) {
-            if (cost.base().hasNoItems() || cost.addition().hasNoItems()) {
-                return true;
-            }
-        }
-        return false;
+        return this.template.hasNoItems() || this.base.hasNoItems();
     }
 
     @Override
     public NonNullList<Ingredient> getIngredients() {
+        // 动态材料列不全（随 base 物品变），只列固定的模板 + 资格两样。
         NonNullList<Ingredient> ingredients = NonNullList.create();
         ingredients.add(this.template);
-        for (Cost cost : this.costs) {
-            ingredients.add(cost.base());
-            ingredients.add(cost.addition());
-        }
+        ingredients.add(this.base);
         return ingredients;
     }
 
     @Override
     public RecipeSerializer<?> getSerializer() {
         return KeepSmithing.SERIALIZER.get();
-    }
-
-    /** 第一个命中的档位；都不命中返回 {@code null}。 */
-    private Cost costFor(ItemStack base) {
-        for (Cost cost : this.costs) {
-            if (cost.base().test(base)) {
-                return cost;
-            }
-        }
-        return null;
     }
 
     /** 把「保留」附魔写进物品；附魔未注册时保持原样（{@link Soulbound} 已在开服时响亮报错）。 */
